@@ -5,7 +5,7 @@
   var KEY = 'eeen.';
   function get(k, d) { try { var v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { } }
-  var st = get('prog2', {}), notes = get('notes', {}), sn = get('sn', '25382076'), mode = get('mode', 'core'), paperOn = get('paper', false);
+  var st = get('prog2', {}), notes = get('notes', {}), sn = get('sn', ''), mode = get('mode', 'core'), paperOn = get('paper', false);
 
   // ---------- contents: parts > topics > questions, built from the question data ----------
   var RULES = '<dl class="rules">' + LK.rules.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>';
@@ -152,7 +152,7 @@
       off: '<i>Only if you need the warm-up.</i> Single-skill DC questions. Finish the exam path first.' }[mode];
     n.appendChild(el('div', 'cut', cut));
     var sb = el('label', 'snbox', 'Student number (sets α…λ on the 2021–22 papers and the homework)');
-    var inp = document.createElement('input'); inp.inputMode = 'numeric'; inp.maxLength = 8; inp.value = sn;
+    var inp = document.createElement('input'); inp.inputMode = 'numeric'; inp.maxLength = 8; inp.value = sn; inp.placeholder = 'e.g. 12345678 (saved on this device only)';
     inp.onchange = function () { sn = inp.value.replace(/\D/g, '').slice(0, 8); set('sn', sn); vals = null; shown = 0; render(); };
     sb.appendChild(inp); n.appendChild(sb);
     n.scrollTop = keep;

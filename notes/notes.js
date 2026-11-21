@@ -2,7 +2,8 @@
 // Each section = the method (exam recipe) + the Learn-it notes + worked examples taken from the site's question data.
 (function () {
   var U = window.U, LK = window.LK, B = window.B, D = B.D, T = String.raw;
-  var SN = '25382076';
+  // your student number comes from this browser (set it on the website); it is never stored in the repo
+  var SN = (function () { try { return JSON.parse(localStorage.getItem('eeen.sn')) || ''; } catch (e) { return ''; } })();
 
   // ---------------------------------------------------------------- section content
   var SECTIONS = {

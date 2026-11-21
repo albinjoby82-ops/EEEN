@@ -12,7 +12,7 @@ const cmp = (id, k, got, exp, tol) => { checks++; if (!(Math.abs(got - exp) <= t
 
 for (const q of LK.Q) {
   if (only && !q.id.includes(only)) continue;
-  const sets = []; const sym = U.symbols('25382076', q.symset || 'exam');
+  const sets = []; const sym = U.symbols(process.env.SN || '12345678', q.symset || 'exam');
   const base = {}; for (const [k, p] of Object.entries(q.params)) base[k] = p.base; sets.push(base);
   const mine = {}; for (const [k, p] of Object.entries(q.params)) mine[k] = p.sym ? +(p.base + sym[p.sym] * p.step).toPrecision(12) : p.base; sets.push(mine);
   const nr = q.tran ? 6 : 60;
