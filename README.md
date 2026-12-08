@@ -2,24 +2,38 @@
 
 Exam-cram site for EEEN20020 (UCD). Open `index.html` in a browser, or host the repo root as a static site (no build step).
 
-Same layout as MATH_Lock-In: contents on the left, one problem per screen, steps revealed one at a time.
+**Exam path** is built for pattern recognition: six topics (big banners in the contents), each split into **question types**, most common first. Topics run in study order, biggest marks first (DC and phasors go first because everything else is built on them).
 
-**Modes**
-- **Exam path** — six topics that cover every question on the 10 past papers (2021–2025), then two fresh mocks. Each topic opens with a Notes box and check questions.
-- **Past papers** — each past paper in order, fully worked, with exam rules and pacing.
-- **Off path** — Homework 0 and basics drills.
+One page per question type:
+- **Spot it**: how to recognise the type on the paper. **The pattern**: the steps that never change (closed until opened).
+- The **first question is worked** step by step. The **next two are done alone** on the same page, then ticked. Extra past-paper questions of the same type are folded away under "More of this type".
+- **Notes from zero** (closed): a tap-and-watch demo for the topic, a "Start here" card, then the basics with check questions.
+- Tags: ★★★ = in 5 or more of the 10 past papers, ★★ = 3 or 4, ★ = 2, **NEW 2025** = first seen on the latest paper (AUT25), **RARE** = one old paper (left out of the plan).
+- Every type shows a study budget in minutes. The **Plan** page lays the types out day by day up to the exam.
 
-Every past-paper question (and every mock question) has a **See it on the exam paper** button: it opens the question exactly as printed, side by side with the worked version (bottom half on a phone). Images are in `papers/q/`, rebuilt with `python3 tests/paper_crops.py`.
+Where a type has fewer than three past-paper questions, **new exam-style questions** fill it (`data/t7_new.js`): either the same circuit asking for something else (what every resit does) or a changed circuit that needs the same method.
 
-Every question has a **Similar question** button (same method, new numbers) and a **My notes** box. Progress (Got it / Redo later) is saved in the browser. Keyboard: `Space` next step, `A` full solution, `S` similar question, `O` back to original, `P` exam paper, `←`/`→` previous / next problem.
+**Other modes**
+- **Past papers**: each past paper in order, one question per page, fully worked.
+- **Off path**: Homework 0 and basics drills.
+- Two fresh **mock exams** sit at the end of the exam path, each on one page.
 
-**Checking the maths:** `node tests/verify.mjs` runs every worked answer against an independent circuit simulation (DC and phasor nodal analysis, time stepping for transients and diodes), on the paper values plus random sets.
+Every past-paper question has a **See it on the exam paper** button: it opens the question exactly as printed, side by side with the worked version (bottom half on a phone). Images are in `papers/q/`, rebuilt with `python3 tests/paper_crops.py`.
+
+Every question has: ✓ Got it, ↺ Redo later, ✗ Not studied, ☆ bookmark, a **Similar question** button (same method, new numbers) and a note box. Progress is saved in the browser. The ✎ Notes button (bottom right) opens **Notes as we go** (`data/mynotes.js`). **Andy** sits under the contents: XP for every tick, a sprint timer, and a box to park stray thoughts.
+
+Keyboard (acts on the question with the coloured bar): `Space` next step, `A` full solution, `H` hide, `G` got it, `X` not studied, `B` bookmark, `S` similar question, `O` back to original, `P` exam paper, `N` notes as we go, `←`/`→` previous / next page.
+
+**Checking the maths:** `node tests/verify.mjs` runs every worked answer (past-paper and new) against an independent circuit simulation (DC and phasor nodal analysis, time stepping for transients and diodes), on the paper values plus random sets.
 
 **Files**
-- `data/t1…t6_*.js` — questions and solutions per topic; `data/exams.js` — Learn-it boxes, sample exams, mocks, data version
-- `homework/`, `papers/` — source PDFs
-- `vendor/katex/` — maths rendering (KaTeX, MIT licence)
+- `data/types.js`: the exam path (topics in study order, question types, spot-it lines, patterns, the day plan)
+- `data/t1…t6_*.js`: past-paper questions and solutions per topic; `data/t7_new.js`: the new exam-style questions
+- `data/exams.js`: Learn-it cards, sample exams, mocks, data version; `data/mynotes.js`: Notes as we go
+- `js/app.js` the site, `js/demos.js` the try-it demos, `js/buddy.js` Andy, `js/extras.js` the notes pop-up
+- `homework/`, `papers/`: source PDFs
+- `vendor/katex/`: maths rendering (KaTeX, MIT licence)
 
 When data changes, bump `LK.version` in `data/exams.js` and the `?v=` strings in `index.html`.
 
-**Printable notes** (`notes/`): open-book exam notes, one section per topic, same look and numbering as the site. Each section has the method, a formula sheet, and the core questions taken straight from the exam paper with full solutions and my own notes. `notes/index.html` shows every section; `notes/sectionN.html` shows one. Content lives in `notes/notes.js`. `SN=<student number> python3 notes/build.py index EEEN_Notes.html` (with the repo served on port 8765) builds one self-contained file to print to PDF. Keep that file off GitHub: it holds values worked out from your student number.
+**Printable notes** (`notes/`): open-book exam notes, one section per topic (still on the site's old numbering: section 1 = DC circuits, section 2 = transients). Each section has the method, a formula sheet, and the core questions taken straight from the exam paper with full solutions and my own notes. `notes/index.html` shows every section; `notes/sectionN.html` shows one. Content lives in `notes/notes.js`. `SN=<student number> python3 notes/build.py index EEEN_Notes.html` (with the repo served on port 8765) builds one self-contained file to print to PDF. Keep that file off GitHub: it holds values worked out from your student number.

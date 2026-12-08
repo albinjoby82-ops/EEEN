@@ -117,7 +117,7 @@
     fig: (v) => F.rc(v),
     calc: (v) => { const tau = v.R2 * v.C3; return { tau, e2: v.Vf + (v.Vi - v.Vf) * E(-(v.t - v.t0) / tau) }; },
     answers: [{ k: 'e2', label: 'e<sub>2</sub>(t)', unit: 'V' }],
-    tran: (v) => ({ net: [['V', '1', '0', (t) => (t < v.t0 ? v.Vi : v.Vf)], ['R', '1', '2', v.R2], ['C', '2', '0', v.C3]], t0: v.t0 - 12 * v.R2 * v.C3, t1: v.t, probe: (r) => ({ e2: r.end('2') }) }),
+    tran: (v) => ({ net: [['V', '1', '0', (t) => (t < v.t0 ? v.Vi : v.Vf)], ['R', '1', '2', v.R2], ['C', '2', '0', v.C3]], t0: v.t0 - 12 * v.R2 * v.C3, t1: v.t, steps: 40000, probe: (r) => ({ e2: r.end('2') }) }),
     hints: ['Capacitor voltage cannot jump: e<sub>2</sub> just after the switch equals e<sub>2</sub> just before.', 'Time is measured from the switching instant: use (t − t<sub>0</sub>).'],
     sol: (v, a) => step('1 · Start value', D(T`e_2(t_0) = ${gt(v.Vi, 'V')}`), 'Before the switch the capacitor was fully charged to V<sub>1</sub> (no current, so no drop on R<sub>2</sub>). Capacitor voltage cannot jump.') +
       step('2 · Final value', D(T`e_2(\infty) = ${gt(v.Vf, 'V')}`), 'Given enough time the capacitor charges to the new source voltage.') +
@@ -141,7 +141,7 @@
     fig: (v) => F.rlstep(v),
     calc: (v) => { const Rs = v.R2 + v.R4, tau = v.L3 / Rs, Ii = v.Vi / Rs, If = v.Vf / Rs, i = If + (Ii - If) * E(-(v.t - v.t0) / tau); return { tau, Ii, If, i, e3: i * v.R4 }; },
     answers: variant === 'e3' ? [{ k: 'e3', label: 'e<sub>3</sub>(t)', unit: 'V' }] : [{ k: 'i', label: 'I(R<sub>4</sub>)(t)', unit: 'A' }],
-    tran: (v) => ({ net: [['V', '1', '0', (t) => (t < v.t0 ? v.Vi : v.Vf)], ['R', '1', '2', v.R2], ['L', '2', '3', v.L3], ['R', '3', '0', v.R4]], t0: v.t0 - 12 * v.L3 / (v.R2 + v.R4), t1: v.t, probe: (r) => ({ e3: r.end('3'), i: r.end('3') / v.R4 }) }),
+    tran: (v) => ({ net: [['V', '1', '0', (t) => (t < v.t0 ? v.Vi : v.Vf)], ['R', '1', '2', v.R2], ['L', '2', '3', v.L3], ['R', '3', '0', v.R4]], t0: v.t0 - 12 * v.L3 / (v.R2 + v.R4), t1: v.t, steps: 40000, probe: (r) => ({ e3: r.end('3'), i: r.end('3') / v.R4 }) }),
     hints: ['Everything is in series, so one current. Find it before the step and long after.', 'τ = L / (R<sub>2</sub> + R<sub>4</sub>).'],
     sol: (v, a) => step('1 · Current before the step', D(T`i(t_0) = \frac{${U.num(v.Vi)}\,\mathrm{V}}{R_2 + R_4} = \frac{${U.num(v.Vi)}}{${v.R2}+${v.R4}} = ${st(a.Ii, 'A')}`), 'V<sub>1</sub> was steady for a long time, so the inductor is a wire and the current is V/(R<sub>2</sub>+R<sub>4</sub>). Inductor current cannot jump, so this is also the start value.') +
       step('2 · Final current', D(T`i(\infty) = \frac{${U.num(v.Vf)}\,\mathrm{V}}{${v.R2}+${v.R4}} = ${st(a.If, 'A')}`), 'Same idea with the new source voltage.') +
@@ -193,7 +193,7 @@
     fig: (v) => F.rcsq(v),
     calc: sq,
     answers: [{ k: 'T', label: 'Period', unit: 's' }, { k: 'Vmax', label: 'V<sub>c,max</sub>', unit: 'V' }, { k: 'Vmin', label: 'V<sub>c,min</sub>', unit: 'V' }],
-    tran: (v) => ({ net: [['V', '1', '0', (t) => (((t * v.f) % 1 + 1) % 1 < 0.5 ? v.Vl : v.Vh)], ['R', '1', '2', v.R], ['C', '2', '0', v.C]], t0: 0, t1: Math.ceil(12 * v.R * v.C * v.f + 2) / v.f, steps: 40000,
+    tran: (v) => ({ net: [['V', '1', '0', (t) => (((t * v.f) % 1 + 1) % 1 < 0.5 ? v.Vl : v.Vh)], ['R', '1', '2', v.R], ['C', '2', '0', v.C]], t0: 0, t1: Math.ceil(12 * v.R * v.C * v.f + 2) / v.f, steps: 40000, abs: 2e-5,
       probe: (r) => ({ Vmax: r.max('2', r.t1 - 1 / v.f, r.t1), Vmin: r.min('2', r.t1 - 1 / v.f, r.t1) }) }),
     hints: ['Steady state means the waveform repeats: where it ends one half-cycle is where it starts the next.', 'Write one exponential for the rising half and one for the falling half. Two equations, two unknowns (V<sub>max</sub>, V<sub>min</sub>).'],
     sol: (v, a) => step('(b) · Period', D(T`T = \frac{1}{f} = \frac{1}{${gt(v.f, 'Hz')}} = \boxed{${st(a.T, 's')}}`), 'A linear circuit driven by a periodic source settles to a waveform with the <b>same period</b> as the source.') +

@@ -3,12 +3,12 @@ import fs from 'fs'; import vm from 'vm'; import path from 'path';
 import { ac, tran, cx } from './sim.mjs';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const ctx = { console, Math }; ctx.globalThis = ctx; vm.createContext(ctx);
-const files = ['js/schem.js', 'js/util.js', 'data/base.js', ...fs.readdirSync(path.join(root, 'data')).filter(f => /^t\d/.test(f)).sort().map(f => 'data/' + f), 'data/exams.js'].filter(f => fs.existsSync(path.join(root, f)));
+const files = ['js/schem.js', 'js/util.js', 'data/base.js', ...fs.readdirSync(path.join(root, 'data')).filter(f => /^t\d/.test(f)).sort().map(f => 'data/' + f), 'data/exams.js', 'data/types.js'].filter(f => fs.existsSync(path.join(root, f)));
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const { U, LK } = ctx;
 const only = process.argv[2];
 let fails = 0, checks = 0; const TOL = { dc: 1e-6, ac: 1e-6, tran: 6e-3 };
-const cmp = (id, k, got, exp, tol) => { checks++; if (!(Math.abs(got - exp) <= tol * Math.max(Math.abs(exp), 1e-9) + 1e-12)) { fails++; if (fails < 40) console.log('  MISMATCH', id, k, 'sim', got, 'formula', exp); return false; } return true; };
+const cmp = (id, k, got, exp, tol, abs = 0) => { checks++; if (!(Math.abs(got - exp) <= tol * Math.max(Math.abs(exp), 1e-9) + 1e-12 + abs)) { fails++; if (fails < 40) console.log('  MISMATCH', id, k, 'sim', got, 'formula', exp); return false; } return true; };
 
 for (const q of LK.Q) {
   if (only && !q.id.includes(only)) continue;
@@ -27,7 +27,7 @@ for (const q of LK.Q) {
     if (q.ac) { const s = q.ac(v); const sol = ac(s.net, s.w); const pr = s.probe(sol, cx); kinds.push('ac');
       for (const [k, val] of Object.entries(pr)) cmp(q.id, k, val, a[k], TOL.ac); }
     if (q.tran) { const s = q.tran(v); const r = tran(s.net, s.t0, s.t1, s.steps || 8000); const pr = s.probe(r); kinds.push('tran');
-      for (const [k, val] of Object.entries(pr)) cmp(q.id, k, val, a[k], s.tol || TOL.tran); }
+      for (const [k, val] of Object.entries(pr)) cmp(q.id, k, val, a[k], s.tol || TOL.tran, s.abs); }
     if (q.chk) { kinds.push('chk'); for (const [k, got, exp, tol] of q.chk(v, a, { ac, tran, cx })) cmp(q.id, k, got, exp, tol || 1e-6); }
   }
   const a = q.calc(mine);

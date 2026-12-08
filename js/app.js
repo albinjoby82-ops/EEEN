@@ -1,61 +1,80 @@
-// EEEN Lock-In — same layout as MATH_Lock-In: contents on the left, one problem per screen,
-// steps revealed one at a time, Got it / Redo later, similar question with new numbers, my notes.
+// EEEN Lock-In.
+// Exam path: six topics (big) > question types > questions (small). One PAGE per question type:
+// the first question is worked, the next two are done alone on the same page, extras are folded away.
+// Past papers and Off path keep one question per page.
 (function () {
   var U = window.U, LK = window.LK;
   var KEY = 'eeen.';
   function get(k, d) { try { var v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { } }
   var st = get('prog2', {}), notes = get('notes', {}), sn = get('sn', ''), mode = get('mode', 'core'), paperOn = get('paper', false);
-
-  // ---------- contents: parts > topics > questions, built from the question data ----------
-  var RULES = '<dl class="rules">' + LK.rules.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>';
-  var INSIGHT = '<ul class="ins">' +
-    '<li><b>Q2 is always a transfer function</b> (50 marks). Nine of ten use an op-amp. Topics 3 and 5 deserve the most time.</li>' +
-    '<li><b>Each resit reuses the autumn circuits</b> and asks for a different quantity (AUT24 → SPR25, AUT23 → SPR24, and so on). Learn every quantity in each circuit, not just the one asked.</li>' +
-    '<li><b>The autumn paper changes most years.</b> AUT25 brought in a controlled-source Thévenin, a bridge rectifier and a square wave into RC. Expect one or two new twists on the same six topics.</li>' +
-    '<li><b>Q3 rotates:</b> diodes (5 papers), g<sub>m</sub> amplifier (2), transformer with RLC load (2), RC square wave (1).</li>' +
-    '<li>Every paper has a DC part, a transient part and a diode part.</li></ul>';
-  var qs = function (ids) { return ids.map(function (id) { return LK.byId[id]; }); };
-  var DATA = { core: [], papers: [], off: [] };
-  LK.topics.forEach(function (t) {
-    var topics = [{ title: 'Core questions', src: t.where + ' · one of each exam-style variation', cards: t.cards, label: 'Notes — learn it first', open: true, qs: qs(t.core) }];
-    if (t.more.length) topics.push({ title: 'More of the same', src: t.where + ' · the rest of the past-paper parts', cards: t.cards, label: 'Notes', qs: qs(t.more) });
-    DATA.core.push({ title: t.name, topics: topics });
-  });
-  DATA.core.push({ title: 'Mock exams', topics: LK.mocks.map(function (m) {
-    return { title: m.name, src: '7 parts · 200 marks · 120 minutes · new numbers, same style as the real papers', html: RULES, label: 'Exam rules and pacing', open: true, qs: qs(m.qs) };
-  }) });
-  LK.papers.forEach(function (p, i) {
-    DATA.papers.push({ title: p.code, topics: [{ title: p.name, src: 'Past paper, in order, fully worked', html: RULES + '<p><b>What the papers tell you</b></p>' + INSIGHT, label: 'Exam rules and pacing', open: i === 0, qs: qs(p.qs) }] });
-  });
-  DATA.off.push({ title: 'Homework 0', topics: [{ title: 'Practice sheet', src: 'Homework 0 · single-skill warm-ups for Topic 1', label: 'Why this is off the exam path', open: true,
-    html: '<p>The Homework 0 questions are single-skill versions of Topic 1 (DC circuits). The exam path uses the exam versions instead, so these sit here as warm-ups.</p><p>The LTspice parts of the homework are left out. The exam is on paper, so you cannot be asked to simulate.</p><p>Only Homework 0 has been added so far.</p>',
-    qs: qs(LK.homework.ids) }] });
-  DATA.off.push({ title: 'Basics drills', topics: [{ title: 'Basics drills', src: 'Random numbers every time', cards: LK.topics[0].cards, label: 'Notes', qs: qs(LK.homework.drills) }] });
-  if (!DATA[mode]) mode = 'core';
-
-  var list, cur = 0, shown = 0, sim = false, vals = null, steps = null, ansr = null;
-  function load() {
-    list = [];
-    DATA[mode].forEach(function (p, pi) { p.topics.forEach(function (t, ti) { t.qs.forEach(function (q, qi) {
-      list.push({ p: p, t: t, q: q, pi: pi + 1, ti: ti + 1, qi: qi + 1, num: (pi + 1) + '.' + (ti + 1) + '.' + (qi + 1), first: qi === 0 });
-    }); }); });
-  }
-  function restore() { cur = 0; var h = get('at-' + mode, null); for (var i = 0; i < list.length; i++) if (list[i].q.id === h) { cur = i; break; } }
-  load(); restore();
+  var bms = get('bm', []), bmOpen = get('bmo', false);
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  var col = function (pi) { return 'c' + ((pi - 1) % 6 + 1); };
   var fn = function (x, v) { return typeof x === 'function' ? x(v) : x || ''; };
   var isDrill = function (q) { return q.src.type === 'drill'; };
-  function short(q) { return isDrill(q) ? q.title : mode === 'core' && q.src.type === 'exam' ? q.src.label.replace(' · ', ' ') : q.src.label.split(' · ').pop(); }
-  function refOf(q) { return isDrill(q) ? 'Basics drill' : q.src.label + (q.src.marks ? ', ' + q.src.marks : ''); }
-  function mark(id) { return st[id] === 'got' ? '✓' : st[id] === 'redo' ? '↺' : ''; }
-  // shrink any display equation wider than the page
-  function fit(root) {
-    [].forEach.call(root.querySelectorAll('.m'), function (m) { m.style.fontSize = ''; var k = m.firstElementChild; if (!k) return; var need = k.scrollWidth, have = m.clientWidth - 2; if (need > have && have > 40) m.style.fontSize = Math.max(55, Math.floor(100 * have / need)) + '%'; });
+  var plain = function (s) { return String(s).replace(/<[^>]+>/g, ''); };
+  function short(q) { return isDrill(q) ? plain(q.title) : q.src.type === 'new' ? 'New · ' + q.src.q : q.src.label.replace(' · ', ' '); }
+  function refOf(q) { return isDrill(q) ? 'Basics drill, new numbers every time' : q.src.label + (q.src.marks ? ', ' + q.src.marks : ''); }
+  function hm(m) { return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + ('0' + m % 60).slice(-2) : ''); }
+
+  // ---------- contents ----------
+  var RULES = '<dl class="rules">' + LK.rules.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>';
+  var INSIGHT = '<ul class="ins">' +
+    '<li><b>Q2 is always a transfer function</b> (50 marks). Nine of ten use an op-amp. Phasors and op-amps deserve the most time.</li>' +
+    '<li><b>Each resit reuses the autumn circuits</b> and asks for a different quantity (AUT24 → SPR25, AUT23 → SPR24, and so on). Learn every quantity in each circuit, not just the one asked.</li>' +
+    '<li><b>The autumn paper changes most years.</b> AUT25 was new all the way through: a bridge, a controlled-source Thévenin, a bridge rectifier, a square wave into RC. Types tagged NEW 2025 come from it.</li>' +
+    '<li><b>Q3 rotates:</b> diodes (5 papers), g<sub>m</sub> amplifier (2), transformer with RLC load (2), RC square wave (1).</li>' +
+    '<li>Every paper has a DC part and a diode part. Nine of ten have a transient part.</li></ul>';
+  var item = function (role) { return function (id) { return { q: LK.byId[id], role: role }; }; };
+  var DATA = { core: [], papers: [], off: [] };
+  DATA.core.push({ title: 'Plan', col: 'c0', n: 0, rows: [{ key: 'plan', kind: 'plan', title: 'Lock-in plan', num: '', items: [], more: [] }] });
+  LK.path.forEach(function (t) {
+    DATA.core.push({ title: t.name, col: t.col, n: t.n, topic: t, days: t.days, rows: t.types.map(function (y) {
+      return { key: y.id, kind: 'type', title: y.name, type: y, num: y.num, mins: y.mins,
+        items: y.qs.map(function (id, i) { return item(i === 0 ? 'worked' : 'alone')(id); }), more: y.more.map(item('more')) };
+    }) });
+  });
+  DATA.core.push({ title: 'Mock exams', col: 'c1', n: LK.path.length + 1, days: 'Mon 14', rows: LK.mocks.map(function (m, i) {
+    return { key: 'mock:' + m.code, kind: 'mock', title: m.name, num: (LK.path.length + 1) + '.' + (i + 1), mins: 120, items: m.qs.map(item('mock')), more: [] };
+  }) });
+  var single = function (g, k) { return function (id, i) { var q = LK.byId[id]; return { key: id, kind: 'single', title: short(q), num: (k + 1) + '.' + (i + 1), items: [{ q: q, role: 'solo' }], more: [], big: q.src.marks === '50 marks' }; }; };
+  LK.papers.forEach(function (p, k) {
+    DATA.papers.push({ title: p.code, sub: p.name, col: 'c' + (k % 6 + 1), n: k + 1, src: 'Past paper, in order, fully worked', html: RULES + '<p><b>What the papers tell you</b></p>' + INSIGHT, label: 'Exam rules and pacing', rows: p.qs.map(single(p, k)) });
+  });
+  DATA.off.push({ title: 'Homework 0', col: 'c1', n: 1, src: 'Homework 0 · single-skill warm-ups for DC circuits', label: 'Why this is off the exam path',
+    html: '<p>The Homework 0 questions are single-skill versions of DC circuits. The exam path uses the exam versions instead, so these sit here as warm-ups.</p><p>The LTspice parts of the homework are left out. The exam is on paper, so you cannot be asked to simulate.</p><p>Only Homework 0 has been added so far.</p>',
+    rows: LK.homework.ids.map(single(null, 0)) });
+  DATA.off.push({ title: 'Basics drills', col: 'c2', n: 2, src: 'Random numbers every time', cards: LK.path[0].cards, label: 'Notes', rows: LK.homework.drills.map(single(null, 1)) });
+  if (!DATA[mode]) mode = 'core';
+
+  var pages, cur = 0, bs = {}, active = null, paperFor = null, openG = {}, moreOpen = false, allOpen = false;
+  function load() { pages = []; DATA[mode].forEach(function (g, gi) { g.rows.forEach(function (r, ri) { r.g = g; r.gi = gi; r.ri = ri; r.idx = pages.length; pages.push(r); }); }); }
+  function ids(pg, withMore) { return pg.items.concat(withMore ? pg.more : []).map(function (it) { return it.q.id; }); }
+  function findPage(id) { for (var i = 0; i < pages.length; i++) if (pages[i].key === id || ids(pages[i], true).indexOf(id) >= 0) return i; return -1; }
+  function restore() { cur = 0; var i = findPage(get('at2-' + mode, null)); if (i < 0) i = findPage(get('at-' + mode, null)); if (i >= 0) cur = i; }
+  load(); restore();
+  (function () { var h = (location.hash || '').slice(1); if (!h) return; ['core', 'papers', 'off'].some(function (m) { var keep = mode; mode = m; load(); var i = findPage(h); if (i >= 0) { cur = i; return true; } mode = keep; load(); return false; }); })();
+
+  // ---------- progress ----------
+  function done(pg) { return pg.items.length > 0 && pg.items.every(function (it) { return st[it.q.id] === 'got'; }); }
+  function count(list) { var seen = {}, n = 0, d = 0; list.forEach(function (pg) { pg.items.forEach(function (it) { if (seen[it.q.id]) return; seen[it.q.id] = 1; n++; if (st[it.q.id] === 'got') d++; }); }); return { n: n, d: d }; }
+  function save() { set('prog2', st); emit(); }
+  // tell the lock-in buddy (buddy.js) how much is done: whole pages and single questions on the exam path
+  function emit() {
+    var core = []; DATA.core.forEach(function (g) { g.rows.forEach(function (r) { if (r.kind === 'type') core.push(r); }); });
+    var c = count(core), pd = core.filter(done).length, pg = pages[cur], n = pg.items.length, m = pg.items.filter(function (it) { return st[it.q.id] === 'got'; }).length;
+    try { document.dispatchEvent(new CustomEvent('lockin-progress', { detail: { pd: pd, pg: core.length, sd: c.d, sm: c.n, simOnPage: n, simDoneOnPage: m } })); } catch (e) { }
   }
-  window.addEventListener('resize', function () { fit(document); });
+  function setSt(id, v) { if (st[id] === v) delete st[id]; else st[id] = v; save(); }
+
+  // ---------- bookmarks ----------
+  function saveBm() { set('bm', bms); set('bmo', bmOpen); }
+  function bmIdx(id) { for (var i = 0; i < bms.length; i++) if (bms[i].id === id) return i; return -1; }
+  function isBm(id) { return bmIdx(id) >= 0; }
+  function toggleBm(id) { var i = bmIdx(id); if (i >= 0) bms.splice(i, 1); else { bms.push({ id: id, m: mode }); bmOpen = true; } saveBm(); redraw(id); nav(); }
+  function bmWhere(b) { var r = null; (DATA[b.m] || []).forEach(function (g) { g.rows.forEach(function (pg) { if (!r && ids(pg, true).indexOf(b.id) >= 0) r = pg; }); }); return r; }
+  function goBm(b) { if (b.m !== mode) { mode = b.m; set('mode', mode); load(); } var i = findPage(b.id); if (i >= 0) go(i, b.id); }
 
   // ---------- numbers ----------
   function hasSym(q) { return Object.keys(q.params).some(function (k) { return q.params[k].sym; }); }
@@ -75,24 +94,31 @@
     });
     return items.length ? '<div class="given"><span class="gl">Given</span>' + items.join('') + '</div>' : '';
   }
-  // work the current problem: values, steps and answer
-  function work() {
-    var q = list[cur].q;
-    if (!vals) vals = (sim || isDrill(q)) ? randValues(q) : paperValues(q);
-    var a = q.calc(vals), t = document.createElement('template');
-    t.innerHTML = q.sol(vals, a, q);
-    steps = [];
+  // one question's state on this page: steps shown, similar-question numbers, worked steps
+  function S(q) { return bs[q.id] || (bs[q.id] = { shown: 0, sim: false, vals: null, steps: null, ansr: null, note: !!notes[q.id] }); }
+  function work(q) {
+    var s = S(q); if (s.steps && s.vals) return s;
+    s.vals = (s.sim || isDrill(q)) ? randValues(q) : paperValues(q);
+    var a = q.calc(s.vals), t = document.createElement('template');
+    t.innerHTML = q.sol(s.vals, a, q);
+    s.steps = [];
     [].forEach.call(t.content.children, function (c) {
       if (q.src.type === 'mock' && c.classList.contains('flagbox')) return;
       if (c.classList.contains('step')) {
         var h = c.querySelector('h4'), title = h ? h.innerHTML.replace(/^\d+\s*·\s*/, '') : ''; if (h) h.remove();
-        steps.push({ t: title, b: c.innerHTML });
-      } else if (steps.length) steps[steps.length - 1].b += c.outerHTML;
-      else steps.push({ t: 'Before you start', b: c.outerHTML });
+        s.steps.push({ t: title, b: c.innerHTML });
+      } else if (s.steps.length) s.steps[s.steps.length - 1].b += c.outerHTML;
+      else s.steps.push({ t: 'Before you start', b: c.outerHTML });
     });
-    ansr = q.answers.map(function (an) { return an.label + ' = <b>' + U.si(a[an.k], an.unit) + '</b>'; }).join(' &nbsp;·&nbsp; ') +
+    s.ansr = q.answers.map(function (an) { return an.label + ' = <b>' + U.si(a[an.k], an.unit) + '</b>'; }).join(' &nbsp;·&nbsp; ') +
       (q.src.basedOn ? '<span class="like">Same style as ' + q.src.basedOn + '.</span>' : '');
+    return s;
   }
+  // shrink any display equation wider than the page
+  function fit(root) {
+    [].forEach.call(root.querySelectorAll('.m'), function (m) { m.style.fontSize = ''; var k = m.firstElementChild; if (!k) return; var need = k.scrollWidth, have = m.clientWidth - 2; if (need > have && have > 40) m.style.fontSize = Math.max(55, Math.floor(100 * have / need)) + '%'; });
+  }
+  window.addEventListener('resize', function () { fit(document); });
 
   // ---------- exam paper view: the question exactly as printed, in a split screen ----------
   function paperOf(q) {
@@ -101,159 +127,312 @@
     var key = s.paper + '-' + s.q.replace(/[()]/g, ''), pg = (LK.paperPages || {})[key];
     var pp = LK.papers.filter(function (x) { return x.code === s.paper; })[0];
     if (!pg || !pp) return null;
-    return { key: key, label: s.label, page: pg, name: pp.name, pdf: pp.file, img: 'papers/q/' + key + '.png', mock: q.src.type === 'mock' };
+    return { key: key, label: s.label, page: pg, name: pp.name, pdf: pp.file, img: 'papers/q/' + key + '.png', other: q.src.type !== 'exam' };
   }
   var pane = el('aside', ''); pane.id = 'paper'; pane.hidden = true; document.body.appendChild(pane);
-  function togglePaper() { if (!paperOf(list[cur].q)) return; paperOn = !paperOn; set('paper', paperOn); render(); }
+  function togglePaper(q) {
+    if (!q || !paperOf(q)) return;
+    if (paperOn && paperFor === q.id) paperOn = false; else { paperOn = true; paperFor = q.id; }
+    set('paper', paperOn); showPaper(); pages[cur].items.concat(pages[cur].more).forEach(function (it) { redraw(it.q.id); });
+  }
   function showPaper() {
-    var r = paperOf(list[cur].q), on = paperOn && !!r;
+    var q = paperFor && LK.byId[paperFor], r = q && paperOf(q), on = paperOn && !!r;
     document.body.classList.toggle('split', on); pane.hidden = !on;
-    if (!on || pane.dataset.key === r.key + r.mock) return;
-    pane.dataset.key = r.key + r.mock;
+    if (!on || pane.dataset.key === r.key + r.other) return;
+    pane.dataset.key = r.key + r.other;
     pane.innerHTML = '<div class="ph"><div><b>' + r.label + '</b> <span>as printed on the exam paper</span><small>' + r.name + ' · page ' + r.page + '</small></div>' +
       '<button class="b" aria-label="Close the exam paper">✕</button></div>' +
-      (r.mock ? '<p class="mk">This mock question copies this exam question. The layout is the same; your numbers are different.</p>' : '') +
+      (r.other ? '<p class="mk">This question copies this exam question. The layout is the same; your numbers are different.</p>' : '') +
       '<img src="' + r.img + '" alt="' + r.label + ' as printed on the exam paper">' +
       '<a class="pdf" href="' + r.pdf + '#page=' + r.page + '" target="_blank" rel="noopener">Open the whole paper at page ' + r.page + ' ↗</a>';
-    pane.querySelector('button').onclick = togglePaper;
+    pane.querySelector('button').onclick = function () { togglePaper(LK.byId[paperFor]); };
     pane.scrollTop = 0;
   }
 
-  function go(i) { cur = Math.max(0, Math.min(list.length - 1, i)); shown = 0; sim = false; vals = null; document.getElementById('nav').classList.remove('open'); render(); window.scrollTo(0, 0); }
-  function similar() { sim = true; vals = null; shown = 0; render(); window.scrollTo(0, 0); }
-  function original() { if (!sim) return; sim = false; vals = null; shown = 0; render(); window.scrollTo(0, 0); }
+  // ---------- moving about ----------
+  function firstOpen(pg) { for (var i = 0; i < pg.items.length; i++) if (st[pg.items[i].q.id] !== 'got') return pg.items[i].q.id; return pg.items.length ? pg.items[0].q.id : null; }
+  function go(i, focusId) {
+    cur = Math.max(0, Math.min(pages.length - 1, i)); bs = {}; moreOpen = false;
+    var pg = pages[cur]; active = focusId || firstOpen(pg);
+    if (focusId && pg.more.some(function (it) { return it.q.id === focusId; })) moreOpen = true;
+    if (paperOn) { var w = pg.items.concat(pg.more).filter(function (it) { return paperOf(it.q); })[0]; paperFor = w ? w.q.id : null; }
+    document.getElementById('nav').classList.remove('open'); render(); emit();
+    if (focusId) jump(focusId); else window.scrollTo(0, 0);
+  }
+  function jump(id) { var b = document.getElementById('b-' + id); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start' }); }
+  function setMode(m) { if (mode === m) return; mode = m; set('mode', mode); load(); restore(); go(cur); }
+  function nextTodo() { for (var k = 0; k < pages.length; k++) if (pages[k].kind !== 'plan' && pages[k].items.length && !done(pages[k]) && !(pages[k].kind === 'type' && pages[k].type.tag === 'rare')) return k; return -1; }
 
+  // ---------- contents (left) ----------
   function nav() {
-    var n = document.getElementById('nav'), keep = n.scrollTop; n.innerHTML = '';
-    var ids = {}, done = 0; list.forEach(function (x) { if (!ids[x.q.id]) { ids[x.q.id] = 1; if (st[x.q.id] === 'got') done++; } }); var total = Object.keys(ids).length;
+    var n = document.getElementById('nav'), keep = n.scrollTop; n.innerHTML = ''; n.className = (n.classList.contains('open') ? 'open ' : '') + 'big';
+    var c = count(pages);
     n.appendChild(el('h1', '', 'EEEN Lock-In'));
     n.appendChild(el('div', 'sub sc', 'eeen20020 · electrical &amp; electronic circuits'));
     var ms = el('div', 'mode');
     [['core', 'Exam path'], ['papers', 'Past papers'], ['off', 'Off path']].forEach(function (m) {
-      var b = el('button', mode === m[0] ? 'on' : '', m[1]);
-      b.onclick = function () { if (mode === m[0]) return; mode = m[0]; set('mode', mode); load(); restore(); shown = 0; sim = false; vals = null; render(); window.scrollTo(0, 0); };
-      ms.appendChild(b);
+      var b = el('button', mode === m[0] ? 'on' : '', m[1]); b.onclick = function () { setMode(m[0]); }; ms.appendChild(b);
     });
     n.appendChild(ms);
-    n.appendChild(el('div', 'prog', '<span>' + done + ' / ' + total + '</span><span class="bar"><i style="width:' + (100 * done / total) + '%"></i></span>'));
+    n.appendChild(el('div', 'prog', '<span>' + c.d + ' / ' + c.n + '</span><span class="bar"><i style="width:' + (100 * c.d / Math.max(1, c.n)) + '%"></i></span>'));
+    var nx = nextTodo();
+    if (mode === 'core' && nx >= 0 && nx !== cur) { var cb = el('button', 'cont', '<b>Continue →</b> ' + pages[nx].num + '<small>' + pages[nx].title + '</small>'); cb.onclick = function () { go(nx); }; n.appendChild(cb); }
+    var live = bms.filter(bmWhere);
+    var bh = el('button', 'bmg' + (bmOpen ? ' open' : ''), '<span>' + (bmOpen ? '▾' : '▸') + '</span><span>★ Bookmarks</span><span class="gp">' + live.length + '</span>');
+    bh.onclick = function () { bmOpen = !bmOpen; saveBm(); nav(); }; n.appendChild(bh);
+    if (bmOpen) {
+      var bl = el('div', 'bml');
+      if (!live.length) bl.appendChild(el('div', 'empty', 'Tap ☆ on any question (or press B) to save it here.'));
+      live.forEach(function (b) {
+        var pg = bmWhere(b), e = el('button', 'qlink', '<span class="r"><b>' + pg.num + '</b> · ' + short(LK.byId[b.id]) + (b.m !== mode ? ' <i>(' + { core: 'exam path', papers: 'past papers', off: 'off path' }[b.m] + ')</i>' : '') + '</span><span class="rm" title="Remove bookmark">×</span>');
+        e.onclick = function (ev) { if (ev.target.classList.contains('rm')) { ev.stopPropagation(); toggleBm(b.id); return; } goBm(b); }; bl.appendChild(e);
+      });
+      n.appendChild(bl);
+    }
     n.appendChild(el('div', 'toc-h sc', 'contents'));
-    var lastP = null, lastT = null;
-    list.forEach(function (x, i) {
-      if (x.p !== lastP) { lastP = x.p; n.appendChild(el('div', 'part ' + col(x.pi), '<span class="num">' + x.pi + '</span><span>' + x.p.title + '</span>')); }
-      if (x.t !== lastT) { lastT = x.t; n.appendChild(el('div', 'topic ' + col(x.pi), '<span class="num">' + x.pi + '.' + x.ti + '</span><span>' + x.t.title + '</span>')); }
-      var big = x.q.src.marks === '50 marks';
-      var b = el('button', 'qlink ' + col(x.pi) + (big ? ' big' : '') + (i === cur ? ' on' : '') + (st[x.q.id] ? ' ' + st[x.q.id] : ''),
-        '<span class="num">' + x.num + '</span><span class="r">' + short(x.q) + '</span>' + (notes[x.q.id] ? '<span class="nt" title="You wrote a note">✎</span>' : '') + '<span class="m">' + mark(x.q.id) + '</span>');
-      b.onclick = function () { go(i); };
-      n.appendChild(b);
+    var fo = el('div', 'fold'), fa = el('button', '', 'Unfold all'), fc = el('button', '', 'Fold all');
+    fa.onclick = function () { allOpen = true; openG = {}; nav(); }; fc.onclick = function () { allOpen = false; openG = {}; nav(); };
+    fo.appendChild(fa); fo.appendChild(fc); n.appendChild(fo);
+
+    DATA[mode].forEach(function (g, gi) {
+      var isCur = pages[cur].gi === gi, open = openG[gi] != null ? openG[gi] : (allOpen || isCur), gc = count(g.rows);
+      var mins = 0; g.rows.forEach(function (r) { mins += r.mins || 0; });
+      var meta = mode === 'core' && g.n ? '<span class="gm">' + (g.days ? '<b>' + g.days + '</b> · ' : '') + (mins ? hm(mins) + ' · ' : '') + g.rows.length + (g.topic ? ' question types' : ' papers') + '</span>' : (g.sub ? '<span class="gm">' + g.sub + '</span>' : '');
+      var gb = el('button', 'part ' + g.col + (open ? ' open' : '') + (isCur ? ' cur' : '') + (gc.n && gc.d === gc.n ? ' alld' : ''),
+        '<span class="num">' + (g.n || '') + '</span><span class="tl">' + g.title + '</span>' + (gc.n ? '<span class="cnt' + (gc.d === gc.n ? ' all' : '') + '">' + (gc.d === gc.n ? '✓' : gc.d + '/' + gc.n) + '</span>' : '') + meta);
+      gb.onclick = function () { if (g.rows.length === 1 && g.rows[0].kind === 'plan') { go(g.rows[0].idx); return; } openG[gi] = !open; nav(); };
+      n.appendChild(gb);
+      if (!open) return;
+      g.rows.forEach(function (pg) {
+        if (pg.kind === 'plan') return;
+        var on = pg.idx === cur;
+        if (pg.kind === 'single') { n.appendChild(qlink(pg, pg.items[0], pg.num, on, function () { go(pg.idx); })); return; }
+        var y = pg.type, pc = count([pg]), dn = done(pg);
+        var tb = el('button', 'topic ' + g.col + (on ? ' cur' : '') + (dn ? ' alld' : '') + (y && y.tag === 'rare' ? ' rare' : ''),
+          '<span class="num">' + pg.num + '</span><span class="tl">' + pg.title + '</span><span class="cnt' + (dn ? ' all' : '') + '">' + (dn ? '✓' : pc.d + '/' + pc.n) + '</span>' +
+          '<span class="tm">' + (y ? '<span class="tag ' + y.tag + '" title="' + y.freq + '">' + y.stars + '</span>' + (y.tag === 'new' || y.tag === 'rare' ? '' : y.count + ' of ' + LK.papers.length + ' papers') + (y.big ? ' · <b class="q50">50 marks</b>' : '') : '7 questions · 200 marks') + (pg.mins ? ' · <b>' + hm(pg.mins) + '</b>' : y ? ' · if time' : '') + '</span>');
+        tb.onclick = function () { go(pg.idx); };
+        n.appendChild(tb);
+        if (!on) return;
+        pg.items.forEach(function (it, k) { n.appendChild(qlink(pg, it, pg.num + '.' + (k + 1), active === it.q.id, function () { act(it.q.id); jump(it.q.id); document.getElementById('nav').classList.remove('open'); })); });
+        if (pg.more.length) { var mb = el('button', 'qlink morel ' + g.col, '<span class="num"></span><span class="r">+ ' + pg.more.length + ' more of this type</span>'); mb.onclick = function () { openMore(pg.more[0].q.id); }; n.appendChild(mb); }
+      });
     });
-    var cut = { core: '<i>Six topics cover every question on all 10 past papers (2021 to 2025).</i> Bold = a 50-mark question (Q2 or Q3). Do the two mocks last: timed, on paper.',
+    var cut = { core: '<i>Read the question, try it, follow the worked solution. Then do the next two alone.</i> ★★★ = in 5 or more of the 10 past papers. ★★ = 3 or 4. ★ = 2. <b>NEW 2025</b> = first seen on the latest paper. <b>RARE</b> = one old paper: leave it till last.',
       papers: '<i>Every past paper in order, newest first.</i> These are the same questions as the exam path, so your ticks carry over.',
       off: '<i>Only if you need the warm-up.</i> Single-skill DC questions. Finish the exam path first.' }[mode];
-    n.appendChild(el('div', 'cut', cut));
+    n.appendChild(el('div', 'cut', cut + '<br>Content version ' + LK.version + '.'));
     var sb = el('label', 'snbox', 'Student number (sets α…λ on the 2021–22 papers and the homework)');
     var inp = document.createElement('input'); inp.inputMode = 'numeric'; inp.maxLength = 8; inp.value = sn; inp.placeholder = 'e.g. 12345678 (saved on this device only)';
-    inp.onchange = function () { sn = inp.value.replace(/\D/g, '').slice(0, 8); set('sn', sn); vals = null; shown = 0; render(); };
+    inp.onchange = function () { sn = inp.value.replace(/\D/g, '').slice(0, 8); set('sn', sn); bs = {}; render(true); };
     sb.appendChild(inp); n.appendChild(sb);
     n.scrollTop = keep;
-    var on = n.querySelector('.qlink.on');
-    if (on) { var r = on.getBoundingClientRect(), nr = n.getBoundingClientRect(); if (r.top < nr.top + 40 || r.bottom > nr.bottom - 20) n.scrollTop += r.top - nr.top - nr.height / 3; }
+    var onEl = n.querySelector('.topic.cur') || n.querySelector('.qlink.on');
+    if (onEl) { var r = onEl.getBoundingClientRect(), nr = n.getBoundingClientRect(); if (r.top < nr.top + 40 || r.bottom > nr.bottom - 20) n.scrollTop += r.top - nr.top - nr.height / 3; }
+  }
+  // a small question line in the contents, with its own tick, cross and bookmark
+  function qlink(pg, it, num, on, onGo) {
+    var q = it.q, s = st[q.id];
+    var b = el('button', 'qlink ' + pg.g.col + (pg.big || q.src.marks === '50 marks' ? ' big' : '') + (on ? ' on' : '') + (s ? ' ' + s : ''),
+      '<span class="num">' + num + '</span><span class="r">' + (it.role === 'worked' ? '<i class="rw">worked</i> ' : '') + short(q) + '</span>' + (notes[q.id] ? '<span class="nt" title="You wrote a note">✎</span>' : '') +
+      '<span class="m">' + (s === 'redo' ? '↺' : '') + '</span><span class="bk' + (isBm(q.id) ? ' on' : '') + '" title="Bookmark">' + (isBm(q.id) ? '★' : '☆') + '</span>' +
+      '<span class="tk" title="Got it (click again to clear)">✓</span><span class="xk" title="Not studied (click again to clear)">✗</span>');
+    b.onclick = function (ev) {
+      var c = ev.target.classList;
+      if (c.contains('bk')) { ev.stopPropagation(); toggleBm(q.id); return; }
+      if (c.contains('tk')) { ev.stopPropagation(); setSt(q.id, 'got'); redraw(q.id); nav(); doneBar(); return; }
+      if (c.contains('xk')) { ev.stopPropagation(); setSt(q.id, 'skip'); redraw(q.id); nav(); doneBar(); return; }
+      onGo();
+    };
+    return b;
   }
 
-  function notesBox(x) {
-    var t = x.t, d = el('details', 'notes', '<summary>' + t.label + '</summary>'), db = el('div', 'body');
-    if (t.html) db.innerHTML = t.html;
-    if (t.cards) t.cards().forEach(function (c, k) {
+  // ---------- notes boxes ----------
+  function cardsInto(db, cards) {
+    cards.forEach(function (c) {
       var cd = el('details', 'card', '<summary>' + c.h + '</summary>'), cb = el('div', 'cb', c.body);
       if (c.check) {
         var ck = el('div', 'check', '<span class="h">Check.</span> ' + c.check.q), b = el('button', 'b', 'Show answer'), ca = el('div', 'ca', c.check.a);
         ca.hidden = true; b.onclick = function () { ca.hidden = false; b.hidden = true; }; ck.appendChild(b); ck.appendChild(ca); cb.appendChild(ck);
       }
-      cd.appendChild(cb); if (k === 0) cd.open = true;
-      cd.addEventListener('toggle', function () { if (cd.open) fit(cd); });
-      db.appendChild(cd);
+      cd.appendChild(cb); cd.addEventListener('toggle', function () { if (cd.open) fit(cd); }); db.appendChild(cd);
     });
-    d.appendChild(db);
-    if (t.open && x.first && !sim) d.open = true;
-    d.addEventListener('toggle', function () { if (d.open) fit(d); });
-    return d;
   }
+  function box(label, cls) { var d = el('details', 'notes ' + (cls || ''), '<summary>' + label + '</summary>'), db = el('div', 'body'); d.appendChild(db); d.addEventListener('toggle', function () { if (d.open) fit(d); }); return { d: d, body: db }; }
 
-  function render() {
-    set('at-' + mode, list[cur].q.id);
-    nav();
-    var x = list[cur], q = x.q, v = document.getElementById('view'); v.innerHTML = ''; v.className = col(x.pi);
-    work();
-    var rand = sim || isDrill(q);
-    v.appendChild(el('div', 'head', '<span class="sc">' + x.pi + ' · ' + x.p.title.toLowerCase() + '</span><span>Problem <b>' + (cur + 1) + '</b> of ' + list.length + '</span>'));
-    v.appendChild(el('h2', '', '<span class="num">' + x.pi + '.' + x.ti + '</span>' + x.t.title));
-    v.appendChild(el('div', 'src', x.t.src));
-    v.appendChild(notesBox(x));
-
-    var pr = el('div', 'prob'), ref = paperOf(q);
+  // ---------- one question on the page ----------
+  var ROLE = { worked: ['Worked example', 'Read it, have a go, then follow the solution one step at a time.'], alone: ['Your turn', 'On paper, on your own. Then check it.'], more: ['Extra practice', 'Same type again.'], mock: ['', ''], solo: ['', ''] };
+  function numOf(pg, q) { var all = pg.items.concat(pg.more); for (var k = 0; k < all.length; k++) if (all[k].q.id === q.id) return pg.kind === 'single' ? pg.num : pg.num + '.' + (k + 1); return pg.num; }
+  function act(id) { if (active === id) return; var old = active; active = id; [old, id].forEach(function (x) { var b = x && document.getElementById('b-' + x); if (b) b.classList.toggle('act', x === id); }); if (pages[cur].kind !== 'single') nav(); }
+  function redraw(id) { var pg = pages[cur], it = pg.items.concat(pg.more).filter(function (x) { return x.q.id === id; })[0], old = document.getElementById('b-' + id); if (!it || !old) return; var nb = block(pg, it); old.replaceWith(nb); fit(nb); }
+  function block(pg, it) {
+    var q = it.q, s = work(q), rand = s.sim || isDrill(q), status = st[q.id];
+    var bx = el('section', 'qb ' + it.role + (status ? ' ' + status : '') + (active === q.id ? ' act' : '') + (isBm(q.id) ? ' bm' : '')); bx.id = 'b-' + q.id;
+    bx.addEventListener('pointerdown', function () { act(q.id); });
+    var role = ROLE[it.role];
+    if (it.role === 'mock') bx.appendChild(el('div', 'role', '<b>Q' + q.src.q + '</b><span>' + (q.src.marks === '50 marks' ? '50 marks · about 30 min' : '20 marks · about 12 min') + '</span>'));
+    else if (role[0]) bx.appendChild(el('div', 'role', '<b>' + role[0] + '</b><span>' + role[1] + '</span>'));
+    var pr = el('div', 'prob'), ref = paperOf(q), pon = paperOn && paperFor === q.id;
     if (ref) {
-      var pb = el('button', 'b paperb' + (paperOn ? ' on' : ''), paperOn ? '✕ Hide exam paper' : (ref.mock ? '▤ See the original exam question' : '▤ See it on the exam paper'));
-      pb.title = 'Opens the question exactly as it looks on the real paper, side by side (shortcut: P)'; pb.onclick = togglePaper; pr.appendChild(pb);
+      var pb = el('button', 'b paperb' + (pon ? ' on' : ''), pon ? '✕ Hide exam paper' : (ref.other ? '▤ See the original exam question' : '▤ See it on the exam paper'));
+      pb.title = 'Opens the question exactly as it looks on the real paper, side by side (shortcut: P)'; pb.onclick = function () { togglePaper(q); }; pr.appendChild(pb);
     }
-    if (sim) pr.appendChild(el('div', 'simtag', 'Similar question · same method, new numbers'));
-    pr.appendChild(el('div', 'qtext', '<span class="lead">Problem ' + x.num + (sim ? '′' : '') + '</span> <span class="ref">(' + (sim ? 'like ' : '') + refOf(q) + ')</span>. <b>' + q.title + '.</b>' +
-      (q.note ? '<p>' + fn(q.note, vals) + '</p>' : '') + (q.lead ? '<p>' + fn(q.lead, vals) + '</p>' : '') + '<p>' + fn(q.ask, vals) + '</p>'));
-    pr.appendChild(el('div', '', given(q, vals, !rand && hasSym(q))));
-    pr.appendChild(el('div', 'fig', q.fig(vals)));
+    if (s.sim) pr.appendChild(el('div', 'simtag', 'Similar question · same method, new numbers'));
+    pr.appendChild(el('div', 'qtext', '<span class="lead">Problem ' + numOf(pg, q) + (s.sim ? '′' : '') + '</span> <span class="ref">(' + (s.sim ? 'like ' : '') + refOf(q) + ')</span>. <b>' + q.title + '.</b>' +
+      (q.note ? '<p>' + fn(q.note, s.vals) + '</p>' : '') + (q.lead ? '<p>' + fn(q.lead, s.vals) + '</p>' : '') + '<p>' + fn(q.ask, s.vals) + '</p>'));
+    pr.appendChild(el('div', '', given(q, s.vals, !rand && hasSym(q))));
+    pr.appendChild(el('div', 'fig', q.fig(s.vals)));
     if (q.form) pr.appendChild(el('p', 'form', 'Answer format: ' + q.form));
-    v.appendChild(pr);
+    bx.appendChild(pr);
 
-    var n = steps.length, all = shown > n;
-    if (shown === 0) v.appendChild(el('div', 'try', 'Try it on paper first, then reveal one step at a time.'));
-    if (shown > 0) {
+    var n = s.steps.length, all = s.shown > n;
+    if (s.shown > 0) {
       var sol = el('div', 'sol', '<div class="lab">Solution.</div>');
-      steps.slice(0, shown).forEach(function (s, i) { sol.appendChild(el('div', 'step', '<span class="n">' + (i + 1) + '.</span><div><h3>' + s.t + '</h3>' + s.b + '</div>')); });
-      if (all) { sol.appendChild(el('div', 'ans', '<span class="l">Answer.</span>' + ansr)); sol.appendChild(el('div', 'qed', '∎')); }
-      v.appendChild(sol);
+      s.steps.slice(0, s.shown).forEach(function (x, i) { sol.appendChild(el('div', 'step', '<span class="n">' + (i + 1) + '.</span><div><h3>' + x.t + '</h3>' + x.b + '</div>')); });
+      if (all) { sol.appendChild(el('div', 'ans', '<span class="l">Answer.</span>' + s.ansr)); sol.appendChild(el('div', 'qed', '∎')); }
+      bx.appendChild(sol);
     }
     var row = el('div', 'row');
+    var up = function () { redraw(q.id); var nb = document.getElementById('b-' + q.id), last = nb && (nb.querySelector('.ans') || nb.querySelectorAll('.sol > .step')[S(q).shown - 1]); if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
     if (!all) {
-      var b1 = el('button', 'b pri', shown === 0 ? 'Show step 1' : (shown < n ? 'Next step (' + (shown + 1) + '/' + n + ')' : 'Show answer'));
-      b1.onclick = function () { shown++; render(); }; row.appendChild(b1);
-      var b2 = el('button', 'b', 'Full solution'); b2.onclick = function () { shown = n + 1; render(); }; row.appendChild(b2);
+      var b1 = el('button', 'b pri', s.shown === 0 ? (it.role === 'worked' ? 'Show step 1' : 'Check: step 1') : (s.shown < n ? 'Next step (' + (s.shown + 1) + '/' + n + ')' : 'Show answer'));
+      b1.onclick = function () { s.shown++; up(); }; row.appendChild(b1);
+      var b2 = el('button', 'b', 'Full solution'); b2.onclick = function () { s.shown = n + 1; up(); }; row.appendChild(b2);
+      if (s.shown > 0) { var b3 = el('button', 'b', 'Hide'); b3.onclick = function () { s.shown = 0; redraw(q.id); }; row.appendChild(b3); }
     } else {
-      var g = el('button', 'b ok', '✓ Got it'); g.onclick = function () { st[q.id] = 'got'; set('prog2', st); go(cur + 1); }; row.appendChild(g);
-      var a = el('button', 'b warn', '↺ Redo later'); a.onclick = function () { st[q.id] = 'redo'; set('prog2', st); go(cur + 1); }; row.appendChild(a);
-      var h = el('button', 'b', 'Hide solution'); h.onclick = function () { shown = 0; render(); }; row.appendChild(h);
+      var h = el('button', 'b', 'Hide solution'); h.onclick = function () { s.shown = 0; redraw(q.id); jump(q.id); }; row.appendChild(h);
     }
-    var sb = el('button', 'b simb', sim || isDrill(q) ? 'New numbers ↻' : 'Similar question ↻'); sb.onclick = similar; row.appendChild(sb);
-    if (sim && !isDrill(q)) { var ob = el('button', 'b simb', '← Back to original'); ob.onclick = original; row.appendChild(ob); }
-    v.appendChild(row);
+    var g = el('button', 'b ok' + (status === 'got' ? ' set' : ''), status === 'got' ? '✓ Got it' : '✓ Got it'); g.onclick = function () { mark(q, 'got'); }; row.appendChild(g);
+    var a = el('button', 'b warn' + (status === 'redo' ? ' set' : ''), '↺ Redo later'); a.onclick = function () { mark(q, 'redo'); }; row.appendChild(a);
+    var xb = el('button', 'b skipb' + (status === 'skip' ? ' set' : ''), status === 'skip' ? 'Clear ✗' : '✗ Not studied'); xb.onclick = function () { setSt(q.id, 'skip'); redraw(q.id); nav(); doneBar(); }; row.appendChild(xb);
+    var bk = isBm(q.id), bmb = el('button', 'b bmb' + (bk ? ' on' : ''), bk ? '★' : '☆'); bmb.title = bk ? 'Remove bookmark (B)' : 'Bookmark this question (B)'; bmb.onclick = function () { toggleBm(q.id); }; row.appendChild(bmb);
+    var sb = el('button', 'b simb', rand ? 'New numbers ↻' : 'Similar question ↻'); sb.onclick = function () { similar(q); }; row.appendChild(sb);
+    if (s.sim && !isDrill(q)) { var ob = el('button', 'b simb', '← Original'); ob.onclick = function () { original(q); }; row.appendChild(ob); }
+    bx.appendChild(row);
 
-    var nb = el('div', 'mynotes', '<label for="note">✎ My notes on this question</label>');
-    var ta = document.createElement('textarea'); ta.id = 'note'; ta.rows = 3; ta.placeholder = 'Type anything you want to remember here. It saves by itself.'; ta.value = notes[q.id] || '';
-    function grow() { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
-    ta.oninput = function () { var had = !!notes[q.id]; if (ta.value.trim()) notes[q.id] = ta.value; else delete notes[q.id]; set('notes', notes); grow(); if (had !== !!notes[q.id]) nav(); };
-    nb.appendChild(ta); v.appendChild(nb); setTimeout(grow, 0);
+    var nt = el('div', 'mynotes' + (s.note ? ' open' : ''));
+    var nl = el('button', 'nlab', '✎ My note on this question' + (notes[q.id] ? '' : ' <small>(tap to write one)</small>')); nl.onclick = function () { s.note = !s.note; redraw(q.id); if (s.note) { var t2 = document.querySelector('#b-' + CSS.escape(q.id) + ' textarea'); if (t2) t2.focus(); } };
+    nt.appendChild(nl);
+    if (s.note) {
+      var ta = document.createElement('textarea'); ta.rows = 2; ta.placeholder = 'Type anything you want to remember here. It saves by itself.'; ta.value = notes[q.id] || '';
+      var grow = function () { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
+      ta.oninput = function () { var had = !!notes[q.id]; if (ta.value.trim()) notes[q.id] = ta.value; else delete notes[q.id]; set('notes', notes); grow(); if (had !== !!notes[q.id]) nav(); };
+      nt.appendChild(ta); setTimeout(grow, 0);
+    }
+    bx.appendChild(nt);
+    return bx;
+  }
+  function mark(q, v) {
+    var was = st[q.id]; setSt(q.id, v); redraw(q.id); nav(); doneBar();
+    if (st[q.id] !== 'got' && st[q.id] !== 'redo') return;
+    var pg = pages[cur];
+    if (pg.kind === 'single') { if (was !== st[q.id]) go(cur + 1); return; }
+    var all = pg.items.concat(moreOpen ? pg.more : []), k = all.map(function (it) { return it.q.id; }).indexOf(q.id), nx = all[k + 1];
+    if (nx) { act(nx.q.id); var b = document.getElementById('b-' + nx.q.id); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    else { var d = document.getElementById('donebar'); if (d && d.scrollIntoView) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+  function similar(q) { var s = S(q); s.sim = true; s.vals = null; s.steps = null; s.shown = 0; redraw(q.id); jump(q.id); }
+  function original(q) { var s = S(q); if (!s.sim) return; s.sim = false; s.vals = null; s.steps = null; s.shown = 0; redraw(q.id); jump(q.id); }
+  function openMore(focusId) { moreOpen = true; render(true); if (focusId) { act(focusId); jump(focusId); } }
+  // the strip under the last question: what is left on this page, and the way on
+  function doneBar() {
+    var d = document.getElementById('donebar'), pg = pages[cur]; if (!d || pg.kind === 'single') return;
+    var c = count([pg]), nxt = pages[cur + 1], dn = c.d === c.n;
+    d.className = 'donebar' + (dn ? ' all' : '');
+    d.innerHTML = '<span>' + (dn ? '<b>✓ ' + (pg.kind === 'mock' ? 'Mock done.' : 'Type done.') + '</b> ' + (pg.kind === 'mock' ? 'Mark it honestly, then redo anything you dropped marks on.' : 'You have the pattern. Move on.') : '<b>' + c.d + ' of ' + c.n + '</b> ticked on this page.' + (pg.mins ? ' Budget: ' + hm(pg.mins) + '.' : '')) + '</span>';
+    if (nxt) { var b = el('button', 'b' + (dn ? ' pri' : ''), 'Next: ' + nxt.num + ' ' + plain(nxt.title) + ' →'); b.onclick = function () { go(cur + 1); }; d.appendChild(b); }
+  }
 
-    var pg = el('div', 'pager');
-    function lbl(i) { var y = list[i]; return '<span>' + y.num + ' · ' + y.t.title + '</span><small>' + short(y.q) + '</small>'; }
-    var pv = el('button', 'pv' + (cur > 0 ? ' ' + col(list[cur - 1].pi) : ''), cur > 0 ? '<small>← Previous</small>' + lbl(cur - 1) : ''); pv.disabled = cur === 0; pv.onclick = function () { go(cur - 1); }; pg.appendChild(pv);
-    var nx = el('button', 'nx' + (cur < list.length - 1 ? ' ' + col(list[cur + 1].pi) : ''), cur < list.length - 1 ? '<small>Next →</small>' + lbl(cur + 1) : ''); nx.disabled = cur === list.length - 1; nx.onclick = function () { go(cur + 1); }; pg.appendChild(nx);
-    v.appendChild(pg);
-    v.appendChild(el('div', 'keys', 'Space: next step · A: full solution · S: similar question (new numbers) · O: back to original · P: exam paper · ← / →: previous / next problem'));
+  // ---------- the plan page ----------
+  function planPage(v) {
+    var today = new Date(), iso = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+    var byKey = {}; pages.forEach(function (pg) { byKey[pg.key] = pg; });
+    v.appendChild(el('h2', '', 'Lock-in plan'));
+    v.appendChild(el('div', 'src', 'Exam: Tuesday 15 December · 120 minutes · 200 marks · open book (paper notes only)'));
+    v.appendChild(el('div', 'how', '<b>How every page works</b><ol><li><b>Read the first question and try it.</b> Two minutes of struggle is the point.</li><li><b>Follow the worked solution</b> one step at a time. Stuck on why? Open "The pattern" box.</li><li><b>Do the next two alone</b>, on paper. Check each one, then tick it.</li><li><b>Move on when the minutes are up</b>, ticked or not. Mark it ↺ and come back on Monday.</li></ol>'));
+    var h = '<table class="plan"><thead><tr><th>Day</th><th>Do these pages, in order</th><th>Time</th></tr></thead><tbody>';
+    LK.plan.forEach(function (d) {
+      var mins = 0, links = d.items.map(function (k) { var pg = byKey[k]; if (!pg) return ''; mins += pg.mins || 0; var dn = done(pg);
+        return '<a href="#' + pg.key + '" data-k="' + pg.key + '" class="' + pg.g.col + (dn ? ' dn' : '') + '">' + (dn ? '✓ ' : '') + pg.num + ' ' + pg.title + '</a>'; }).join('');
+      h += '<tr class="' + (d.date === iso ? 'today' : d.date < iso ? 'past' : '') + '"><td><b>' + d.day + '</b>' + (d.date === iso ? '<span class="now">today</span>' : '') + '</td><td><i>' + d.what + '</i>' + links + '</td><td>' + (mins ? hm(mins) : '') + '</td></tr>';
+    });
+    v.appendChild(el('div', 'planw', h + '</tbody></table>'));
+    [].forEach.call(v.querySelectorAll('.plan a'), function (a) { a.onclick = function (e) { e.preventDefault(); var i = findPage(a.getAttribute('data-k')); if (i >= 0) go(i); }; });
+    v.appendChild(el('p', 'src', 'Order: biggest marks first. DC and phasors go first only because everything else is built on them. Types tagged RARE are left out of the plan: do them on Monday if there is time.'));
+    var r = box('Exam rules and pacing'); r.body.innerHTML = RULES; v.appendChild(r.d);
+    var w = box('What the 10 past papers tell you'); w.body.innerHTML = INSIGHT; v.appendChild(w.d);
+    var row = el('div', 'row'), nx = nextTodo(), b = el('button', 'b pri', nx >= 0 ? 'Continue → ' + pages[nx].num + ' ' + plain(pages[nx].title) : 'All done'); b.onclick = function () { if (nx >= 0) go(nx); }; row.appendChild(b); v.appendChild(row);
+  }
+
+  // ---------- the page ----------
+  function render(keepY) {
+    var y0 = window.scrollY, pg = pages[cur], g = pg.g, v = document.getElementById('view');
+    set('at2-' + mode, pg.key);
+    nav();
+    v.innerHTML = ''; v.className = g.col;
+    v.appendChild(el('div', 'head', '<span class="sc">' + (g.n ? g.n + ' · ' : '') + g.title.toLowerCase() + '</span><span>' + (pg.kind === 'plan' ? '' : 'Page <b>' + (cur + (mode === 'core' ? 0 : 1)) + '</b> of ' + (pages.length - (mode === 'core' ? 1 : 0))) + '</span>'));
+    if (pg.kind === 'plan') { planPage(v); showPaper(); return; }
+    var y = pg.type;
+    v.appendChild(el('h2', '', '<span class="num">' + pg.num + '</span>' + (pg.kind === 'single' ? (g.sub || g.title) : pg.title)));
+    if (y) {
+      v.appendChild(el('div', 'src', '<span class="tag ' + y.tag + '">' + y.stars + '</span> ' + y.freq + (y.papers.length && y.tag !== 'new' ? ' (' + y.papers.join(', ') + ')' : '') + ' · ' + (y.big ? 'a 50-mark question, about 30 min in the exam' : 'a Q1 part, 20 marks, about 12 min in the exam') + (y.mins ? ' · study budget <b>' + hm(y.mins) + '</b>' : ' · only if there is time')));
+      v.appendChild(el('div', 'spot', '<b>Spot it</b>' + y.spot));
+      var pt = box('The pattern: the steps that never change <small>(open if you are stuck)</small>', 'pat');
+      pt.body.innerHTML = '<ol class="pat">' + y.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>'; v.appendChild(pt.d);
+      var tn = box('Notes from zero: ' + y.topic.name + ' <small>(' + (window.LKDEMO && window.LKDEMO[y.topic.id] ? 'try-it demo + ' : '') + 'the basics)</small>');
+      if (window.LKDEMO && window.LKDEMO[y.topic.id]) { var dm = el('div', 'demo'); tn.body.appendChild(dm); var mounted = false; tn.d.addEventListener('toggle', function () { if (tn.d.open && !mounted) { mounted = true; window.LKDEMO[y.topic.id](dm); } }); }
+      cardsInto(tn.body, y.topic.cards()); v.appendChild(tn.d);
+    } else if (pg.kind === 'mock') {
+      v.appendChild(el('div', 'src', '7 questions · 200 marks · 120 minutes · new numbers, same style as the real papers. Do it on paper, against the clock, before you open any solution.'));
+      var mr = box('Exam rules and pacing'); mr.body.innerHTML = RULES; v.appendChild(mr.d);
+    } else {
+      v.appendChild(el('div', 'src', g.src || ''));
+      if (g.html || g.cards) { var gb = box(g.label || 'Notes'); if (g.html) gb.body.innerHTML = g.html; if (g.cards) cardsInto(gb.body, g.cards()); v.appendChild(gb.d); }
+    }
+    if (!active || ids(pg, true).indexOf(active) < 0) active = firstOpen(pg);
+    pg.items.forEach(function (it) { v.appendChild(block(pg, it)); });
+    if (pg.more.length) {
+      var md = el('details', 'more', '<summary>More of this type: ' + pg.more.length + ' extra past-paper question' + (pg.more.length > 1 ? 's' : '') + ' <small>(' + pg.more.map(function (it) { return short(it.q); }).join(', ') + ')</small></summary>'), filled = false;
+      var fill = function () { if (filled) return; filled = true; pg.more.forEach(function (it) { md.appendChild(block(pg, it)); }); fit(md); };
+      md.addEventListener('toggle', function () { moreOpen = md.open; if (md.open) fill(); });
+      if (moreOpen) { md.open = true; fill(); }
+      v.appendChild(md);
+    }
+    if (pg.kind !== 'single') { var db = el('div', 'donebar'); db.id = 'donebar'; v.appendChild(db); doneBar(); }
+    var pgr = el('div', 'pager');
+    function lbl(i) { var p2 = pages[i]; return '<span>' + (p2.num ? p2.num + ' · ' : '') + plain(p2.kind === 'single' ? p2.g.title : p2.title) + '</span><small>' + (p2.kind === 'single' ? plain(p2.title) : p2.g.title) + '</small>'; }
+    var pv = el('button', 'pv' + (cur > 0 ? ' ' + pages[cur - 1].g.col : ''), cur > 0 ? '<small>← Previous</small>' + lbl(cur - 1) : ''); pv.disabled = cur === 0; pv.onclick = function () { go(cur - 1); }; pgr.appendChild(pv);
+    var nx = el('button', 'nx' + (cur < pages.length - 1 ? ' ' + pages[cur + 1].g.col : ''), cur < pages.length - 1 ? '<small>Next →</small>' + lbl(cur + 1) : ''); nx.disabled = cur === pages.length - 1; nx.onclick = function () { go(cur + 1); }; pgr.appendChild(nx);
+    v.appendChild(pgr);
+    v.appendChild(el('div', 'keys', 'Keys work on the question with the coloured bar. Space: next step · A: full solution · H: hide · G: got it · X: not studied · B: bookmark · S: similar question · O: back to original · P: exam paper · N: notes as we go · ← / →: previous / next page'));
     showPaper();
     fit(v);
-    if (shown > 0) { var last = v.querySelector('.ans') || v.querySelectorAll('.sol > .step')[shown - 1]; if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (keepY) window.scrollTo(0, y0);
   }
 
   document.getElementById('menu').onclick = function () { document.getElementById('nav').classList.toggle('open'); };
   document.addEventListener('keydown', function (e) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-    var n = steps ? steps.length : 0;
-    if (e.key === ' ') { e.preventDefault(); if (shown <= n) { shown++; render(); } }
-    else if (e.key === 'a' || e.key === 'A') { shown = n + 1; render(); }
-    else if (e.key === 's' || e.key === 'S') similar();
-    else if (e.key === 'o' || e.key === 'O') original();
-    else if (e.key === 'p' || e.key === 'P') togglePaper();
-    else if (e.key === 'ArrowRight') go(cur + 1);
-    else if (e.key === 'ArrowLeft') go(cur - 1);
+    if (e.target.closest && e.target.closest('.demo')) return;
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'ArrowRight') return go(cur + 1);
+    if (k === 'ArrowLeft') return go(cur - 1);
+    var pg = pages[cur], q = active && LK.byId[active]; if (pg.kind === 'plan') { if (k === ' ') { e.preventDefault(); var nx = nextTodo(); if (nx >= 0) go(nx); } return; }
+    if (!q) return;
+    var s = S(q), n = s.steps ? s.steps.length : 0;
+    var up = function () { redraw(q.id); var nb = document.getElementById('b-' + q.id), last = nb && (nb.querySelector('.ans') || nb.querySelectorAll('.sol > .step')[s.shown - 1] || nb); if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    if (k === ' ') { e.preventDefault(); if (s.shown <= n) { s.shown++; up(); } }
+    else if (k === 'a') { s.shown = n + 1; up(); }
+    else if (k === 'h') { s.shown = 0; redraw(q.id); jump(q.id); }
+    else if (k === 'g') mark(q, 'got');
+    else if (k === 'x') { setSt(q.id, 'skip'); redraw(q.id); nav(); doneBar(); }
+    else if (k === 'b') toggleBm(q.id);
+    else if (k === 's') similar(q);
+    else if (k === 'o') original(q);
+    else if (k === 'p') togglePaper(q);
   });
-  render();
+  active = firstOpen(pages[cur]);
+  if (paperOn) { var w0 = pages[cur].items.filter(function (it) { return paperOf(it.q); })[0]; paperFor = w0 ? w0.q.id : null; }
+  render(); emit();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(document); });
 })();
