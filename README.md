@@ -20,6 +20,8 @@ Where a type has fewer than three past-paper questions, **new exam-style questio
 
 Every past-paper question has a **See it on the exam paper** button: it opens the question exactly as printed, side by side with the worked version (bottom half on a phone). Images are in `papers/q/`, rebuilt with `python3 tests/paper_crops.py`.
 
+Every question has an **answer box** laid out like the one printed on the paper: type the number (prefixes work: `2.5m`, `2.5 mA`, `0.0025`), press Check. Right answers tick themselves; near misses say what kind of slip it is (wrong sign, wrong prefix, rounding). The step-by-step solution is still under every question.
+
 Every question has: ✓ Got it, ↺ Redo later, ✗ Not studied, ☆ bookmark, a **Similar question** button (same method, new numbers) and a note box. Progress is saved in the browser. The ✎ Notes button (bottom right) opens **Notes as we go** (`data/mynotes.js`). **Andy** sits under the contents: XP for every tick, a sprint timer, and a box to park stray thoughts.
 
 Keyboard (acts on the question with the coloured bar): `Space` next step, `A` full solution, `H` hide, `G` got it, `X` not studied, `B` bookmark, `S` similar question, `O` back to original, `P` exam paper, `N` notes as we go, `←`/`→` previous / next page.

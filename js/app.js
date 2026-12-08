@@ -54,7 +54,7 @@
   function findPage(id) { for (var i = 0; i < pages.length; i++) if (pages[i].key === id || ids(pages[i], true).indexOf(id) >= 0) return i; return -1; }
   function restore() { cur = 0; var i = findPage(get('at2-' + mode, null)); if (i < 0) i = findPage(get('at-' + mode, null)); if (i >= 0) cur = i; }
   load(); restore();
-  (function () { var h = (location.hash || '').slice(1); if (!h) return; ['core', 'papers', 'off'].some(function (m) { var keep = mode; mode = m; load(); var i = findPage(h); if (i >= 0) { cur = i; return true; } mode = keep; load(); return false; }); })();
+  (function () { var h = (location.hash || '').slice(1); try { h = decodeURIComponent(h); } catch (e) { } if (!h) return; ['core', 'papers', 'off'].some(function (m) { var keep = mode; mode = m; load(); var i = findPage(h); if (i >= 0) { cur = i; return true; } mode = keep; load(); return false; }); })();
 
   // ---------- progress ----------
   function done(pg) { return pg.items.length > 0 && pg.items.every(function (it) { return st[it.q.id] === 'got'; }); }
@@ -99,7 +99,7 @@
   function work(q) {
     var s = S(q); if (s.steps && s.vals) return s;
     s.vals = (s.sim || isDrill(q)) ? randValues(q) : paperValues(q);
-    var a = q.calc(s.vals), t = document.createElement('template');
+    var a = s.a = q.calc(s.vals), t = document.createElement('template');
     t.innerHTML = q.sol(s.vals, a, q);
     s.steps = [];
     [].forEach.call(t.content.children, function (c) {
@@ -261,7 +261,7 @@
   function box(label, cls) { var d = el('details', 'notes ' + (cls || ''), '<summary>' + label + '</summary>'), db = el('div', 'body'); d.appendChild(db); d.addEventListener('toggle', function () { if (d.open) fit(d); }); return { d: d, body: db }; }
 
   // ---------- one question on the page ----------
-  var ROLE = { worked: ['Worked example', 'Read it, have a go, then follow the solution one step at a time.'], alone: ['Your turn', 'On paper, on your own. Then check it.'], more: ['Extra practice', 'Same type again.'], mock: ['', ''], solo: ['', ''] };
+  var ROLE = { worked: ['Worked example', 'Read it, have a go, then follow the solution one step at a time.'], alone: ['Your turn', 'On paper, on your own. Type your answer in the box to check it.'], more: ['Extra practice', 'Same type again.'], mock: ['', ''], solo: ['', ''] };
   function numOf(pg, q) { var all = pg.items.concat(pg.more); for (var k = 0; k < all.length; k++) if (all[k].q.id === q.id) return pg.kind === 'single' ? pg.num : pg.num + '.' + (k + 1); return pg.num; }
   function act(id) { if (active === id) return; var old = active; active = id; [old, id].forEach(function (x) { var b = x && document.getElementById('b-' + x); if (b) b.classList.toggle('act', x === id); }); if (pages[cur].kind !== 'single') nav(); }
   function redraw(id) { var pg = pages[cur], it = pg.items.concat(pg.more).filter(function (x) { return x.q.id === id; })[0], old = document.getElementById('b-' + id); if (!it || !old) return; var nb = block(pg, it); old.replaceWith(nb); fit(nb); }
@@ -284,6 +284,7 @@
     pr.appendChild(el('div', 'fig', q.fig(s.vals)));
     if (q.form) pr.appendChild(el('p', 'form', 'Answer format: ' + q.form));
     bx.appendChild(pr);
+    bx.appendChild(ansBox(q, s));
 
     var n = s.steps.length, all = s.shown > n;
     if (s.shown > 0) {
@@ -322,6 +323,48 @@
     bx.appendChild(nt);
     return bx;
   }
+  // ---------- answer boxes: laid out like the box printed on the paper. Type the answer, press Check. ----------
+  var EG = { A: '2.5m', V: '3.3', 'Ω': '1.2k', Hz: '10.6k', s: '500u', F: '22n', W: '15m', S: '20m', '°': '-45', dB: '20' };
+  var SAY = { near: 'close, but over 1% out. Keep 4 digits in your working, round at the end.', sign: 'right size, wrong sign', prefix: 'right digits, wrong prefix (µ, m or k?)', flip: '180° out: check the minus sign', bad: '✗ not yet', none: 'type a number here' };
+  function judge(txt, truth, unit) {
+    var u = U.parse(txt, 1); if (!isFinite(u)) return 'none';
+    var d = u - truth;
+    if (unit === '°') { d = ((d % 360) + 540) % 360 - 180; return Math.abs(d) <= Math.max(0.6, Math.abs(truth) * 0.01) ? 'ok' : Math.abs(d) <= 3 ? 'near' : Math.abs(Math.abs(d) - 180) <= 1 ? 'flip' : 'bad'; }
+    if (unit === 'dB' && Math.abs(d) <= 0.06) return 'ok';
+    if (U.close(u, truth, 0.01)) return 'ok';
+    if (U.close(u, truth, 0.03)) return 'near';
+    if (U.close(-u, truth, 0.01)) return 'sign';
+    if ([1e3, 1e-3, 1e6, 1e-6].some(function (k) { return U.close(u * k, truth, 0.01); })) return 'prefix';
+    return 'bad';
+  }
+  function ansBox(q, s) {
+    var bx = el('div', 'abox'), t = el('table', ''); s.ans = s.ans || {};
+    bx.appendChild(el('div', 'ah', '<b>Your answer</b><span>as in the box on the paper: a number and its unit, to 3 significant figures</span>'));
+    q.answers.forEach(function (an) {
+      var r = s.res && s.res[an.k], tr = el('tr', r || ''), td = el('td', 'ai'), inp = document.createElement('input');
+      tr.appendChild(el('td', 'al', '<span>' + an.label + '</span>'));
+      inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.value = s.ans[an.k] || ''; inp.placeholder = EG[an.unit] ? 'e.g. ' + EG[an.unit] : 'number'; inp.setAttribute('aria-label', plain(an.label));
+      inp.oninput = function () { s.ans[an.k] = inp.value; };
+      inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); check(q); } };
+      td.appendChild(inp); if (an.unit) td.appendChild(el('span', 'au', an.unit)); tr.appendChild(td);
+      tr.appendChild(el('td', 'ar', r === 'ok' ? '✓ ' + U.si(s.a[an.k], an.unit) : r ? SAY[r] : ''));
+      t.appendChild(tr);
+    });
+    bx.appendChild(t);
+    var row = el('div', 'arow'), cb = el('button', 'b pri', 'Check'); cb.onclick = function () { check(q); }; row.appendChild(cb);
+    row.appendChild(el('span', 'ahelp', s.allOk ? '<b class="aok">Correct. Ticked for you.</b>' : 'Prefixes work: 2.5m, 2.5 mA, 0.0025 and 2.5e-3 are the same. Type u for µ.'));
+    bx.appendChild(row);
+    return bx;
+  }
+  function check(q) {
+    var s = S(q), all = true; s.res = {}; s.ans = s.ans || {};
+    q.answers.forEach(function (an) { var r = judge(s.ans[an.k], s.a[an.k], an.unit); s.res[an.k] = r; if (r !== 'ok') all = false; });
+    s.allOk = all;
+    if (all && st[q.id] !== 'got') { st[q.id] = 'got'; save(); }
+    redraw(q.id); nav(); doneBar();
+    var b = document.getElementById('b-' + q.id), bad = !all && b && b.querySelector('.abox tr:not(.ok) input'); if (bad) bad.focus();
+  }
+
   function mark(q, v) {
     var was = st[q.id]; setSt(q.id, v); redraw(q.id); nav(); doneBar();
     if (st[q.id] !== 'got' && st[q.id] !== 'redo') return;
@@ -331,8 +374,8 @@
     if (nx) { act(nx.q.id); var b = document.getElementById('b-' + nx.q.id); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     else { var d = document.getElementById('donebar'); if (d && d.scrollIntoView) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   }
-  function similar(q) { var s = S(q); s.sim = true; s.vals = null; s.steps = null; s.shown = 0; redraw(q.id); jump(q.id); }
-  function original(q) { var s = S(q); if (!s.sim) return; s.sim = false; s.vals = null; s.steps = null; s.shown = 0; redraw(q.id); jump(q.id); }
+  function similar(q) { var s = S(q); s.sim = true; s.vals = null; s.steps = null; s.shown = 0; s.ans = {}; s.res = null; s.allOk = false; redraw(q.id); jump(q.id); }
+  function original(q) { var s = S(q); if (!s.sim) return; s.sim = false; s.vals = null; s.steps = null; s.shown = 0; s.ans = {}; s.res = null; s.allOk = false; redraw(q.id); jump(q.id); }
   function openMore(focusId) { moreOpen = true; render(true); if (focusId) { act(focusId); jump(focusId); } }
   // the strip under the last question: what is left on this page, and the way on
   function doneBar() {
@@ -349,7 +392,7 @@
     var byKey = {}; pages.forEach(function (pg) { byKey[pg.key] = pg; });
     v.appendChild(el('h2', '', 'Lock-in plan'));
     v.appendChild(el('div', 'src', 'Exam: Tuesday 15 December · 120 minutes · 200 marks · open book (paper notes only)'));
-    v.appendChild(el('div', 'how', '<b>How every page works</b><ol><li><b>Read the first question and try it.</b> Two minutes of struggle is the point.</li><li><b>Follow the worked solution</b> one step at a time. Stuck on why? Open "The pattern" box.</li><li><b>Do the next two alone</b>, on paper. Check each one, then tick it.</li><li><b>Move on when the minutes are up</b>, ticked or not. Mark it ↺ and come back on Monday.</li></ol>'));
+    v.appendChild(el('div', 'how', '<b>How every page works</b><ol><li><b>Read the first question and try it.</b> Two minutes of struggle is the point.</li><li><b>Follow the worked solution</b> one step at a time. Stuck on why? Open "The pattern" box.</li><li><b>Do the next two alone</b>, on paper. Type each answer into its box and press Check. Right answers tick themselves.</li><li><b>Move on when the minutes are up</b>, ticked or not. Mark it ↺ and come back on Monday.</li></ol>'));
     var h = '<table class="plan"><thead><tr><th>Day</th><th>Do these pages, in order</th><th>Time</th></tr></thead><tbody>';
     LK.plan.forEach(function (d) {
       var mins = 0, links = d.items.map(function (k) { var pg = byKey[k]; if (!pg) return ''; mins += pg.mins || 0; var dn = done(pg);
@@ -383,7 +426,7 @@
       if (window.LKDEMO && window.LKDEMO[y.topic.id]) { var dm = el('div', 'demo'); tn.body.appendChild(dm); var mounted = false; tn.d.addEventListener('toggle', function () { if (tn.d.open && !mounted) { mounted = true; window.LKDEMO[y.topic.id](dm); } }); }
       cardsInto(tn.body, y.topic.cards()); v.appendChild(tn.d);
     } else if (pg.kind === 'mock') {
-      v.appendChild(el('div', 'src', '7 questions · 200 marks · 120 minutes · new numbers, same style as the real papers. Do it on paper, against the clock, before you open any solution.'));
+      v.appendChild(el('div', 'src', '7 questions · 200 marks · 120 minutes · new numbers, same style as the real papers. Do it on paper, against the clock. Type each answer into its box to mark it, before you open any solution.'));
       var mr = box('Exam rules and pacing'); mr.body.innerHTML = RULES; v.appendChild(mr.d);
     } else {
       v.appendChild(el('div', 'src', g.src || ''));
@@ -404,7 +447,7 @@
     var pv = el('button', 'pv' + (cur > 0 ? ' ' + pages[cur - 1].g.col : ''), cur > 0 ? '<small>← Previous</small>' + lbl(cur - 1) : ''); pv.disabled = cur === 0; pv.onclick = function () { go(cur - 1); }; pgr.appendChild(pv);
     var nx = el('button', 'nx' + (cur < pages.length - 1 ? ' ' + pages[cur + 1].g.col : ''), cur < pages.length - 1 ? '<small>Next →</small>' + lbl(cur + 1) : ''); nx.disabled = cur === pages.length - 1; nx.onclick = function () { go(cur + 1); }; pgr.appendChild(nx);
     v.appendChild(pgr);
-    v.appendChild(el('div', 'keys', 'Keys work on the question with the coloured bar. Space: next step · A: full solution · H: hide · G: got it · X: not studied · B: bookmark · S: similar question · O: back to original · P: exam paper · N: notes as we go · ← / →: previous / next page'));
+    v.appendChild(el('div', 'keys', 'Enter in an answer box: check it. Other keys work on the question with the coloured bar. Space: next step · A: full solution · H: hide · G: got it · X: not studied · B: bookmark · S: similar question · O: back to original · P: exam paper · N: notes as we go · ← / →: previous / next page'));
     showPaper();
     fit(v);
     if (keepY) window.scrollTo(0, y0);

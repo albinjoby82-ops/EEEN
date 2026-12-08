@@ -234,6 +234,28 @@ table.plan{width:100%;border-collapse:collapse;border-top:1.5px solid #111;borde
 .plan tr.past td:first-child b{color:var(--mute)}
 .plan .now{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#b45309;font-weight:700}
 
+/* ---------- answer boxes: the same two-cell box that is printed on the exam paper ---------- */
+.abox{margin:16px 0 4px}
+.abox .ah{font-size:15px;color:var(--mute);margin-bottom:5px}
+.abox .ah b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-right:10px}
+.abox table{border-collapse:collapse;width:100%}
+.abox td{padding:0;vertical-align:middle}
+.abox td.al{width:26%;text-align:center;padding:10px 10px;font-size:18px;border:1px solid #111}
+.abox td.ai{position:relative;border:1px solid #111;width:38%}
+.abox input{display:block;width:100%;border:0;font:inherit;font-size:20px;padding:12px 3em 12px 14px;background:#fff;color:var(--ink)}
+.abox input::placeholder{color:#bbb;font-style:italic}
+.abox input:focus{outline:2px solid var(--c);outline-offset:-2px}
+.abox .au{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.abox td.ar{padding:0 0 0 14px;font-size:15.5px;line-height:1.3;color:#b3261e}
+.abox tr.ok td.ar{color:var(--ok);font-weight:700;font-size:17px}
+.abox tr.ok input{background:#effaf3}
+.abox tr.near td.ar,.abox tr.sign td.ar,.abox tr.prefix td.ar,.abox tr.flip td.ar{color:var(--warn)}
+.abox tr.near input,.abox tr.sign input,.abox tr.prefix input,.abox tr.flip input{background:#fff7ed}
+.abox tr.bad input,.abox tr.none input{background:#fdf0ef}
+.abox .arow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
+.abox .ahelp{color:var(--mute);font-size:15px}
+.abox .aok{color:var(--ok)}
+
 /* ---------- notes as we go (bottom right) ---------- */
 .nbtn{position:fixed;right:22px;bottom:22px;z-index:20;background:var(--acc);color:#fff;padding:10px 18px;font-size:16px;border:1px solid var(--acc)}
 .nbtn:hover{filter:brightness(.92)}
@@ -298,6 +320,7 @@ body.split main{margin-right:48vw}
   .step{grid-template-columns:1.8em minmax(0,1fr)}
   .b.simb{margin-left:0}
   .qb{padding-left:10px;border-left-width:4px}
+  .abox tr{display:flex;flex-wrap:wrap}.abox td.al{width:36%;display:flex;align-items:center;justify-content:center}.abox td.ai{flex:1;width:auto}.abox td.ar{width:100%;padding:3px 0 8px}
   .nbtn{right:10px;bottom:10px;padding:8px 14px}.npanel{right:10px;bottom:62px}
   body.split .nbtn,body.split .npanel:not(.full){right:10px}
   #paper{top:auto;left:0;width:auto;height:50vh;border-left:0;border-top:2px solid var(--rule);padding:0 12px 20px}
