@@ -40,7 +40,7 @@
         ty('dc-super', 'Floating source (supernode)',
           'A voltage source with <b>neither end on ground</b>.',
           ['What do the sources fix? A source to ground pins its node.', 'The floating source pins the <b>difference</b>: e<sub>a</sub> − e<sub>b</sub> = V. So one unknown, not two.', 'Draw a bubble round the floating source. KCL for the currents leaving the whole bubble.', 'Solve for the one unknown.'],
-          45, ['aut21-1b', 'spr22-1b', 'new-dc-super']),
+          60, ['aut21-1b', 'spr22-1b', 'new-dc-super', 'new-dc-super2', 'new-dc-super3']),
         ty('dc-gm', 'g<sub>m</sub> amplifier',
           'A diamond source labelled g<sub>m</sub>·v<sub>gs</sub>, and a gate with i<sub>g</sub> = 0. Asks for H = V<sub>o</sub>/V<sub>s</sub> and a gain in dB.',
           ['i<sub>g</sub> = 0, so no drop on R<sub>s</sub>: v<sub>g</sub> = V<sub>s</sub>.', 'The diamond\'s current is the only current in R<sub>1</sub>: v<sub>R1</sub> = g<sub>m</sub>v<sub>gs</sub>R<sub>1</sub>.', 'v<sub>gs</sub> = v<sub>g</sub> − v<sub>R1</sub>. It contains itself, so collect and solve.', 'V<sub>o</sub> = −g<sub>m</sub>v<sub>gs</sub>R<sub>2</sub>. Divide by V<sub>s</sub> for H.', 'dB to a ratio: |H| = 10<sup>dB/20</sup>. Then solve for g<sub>m</sub>.'],

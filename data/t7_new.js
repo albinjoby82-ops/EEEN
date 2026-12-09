@@ -123,6 +123,73 @@
       tip('AUT21 asked for e<sub>2</sub> and SPR22 asked for e<sub>3</sub> on this circuit. A resit can ask for any current too. It is always the same supernode equation first.'),
   });
 
+  // ---- supernode between two sources, + on the RIGHT (changed circuit)
+  F.sup2 = (v, x = {}) => w(
+    S.V([40, 60], [40, 190], { lab: 'Va', side: 'left', val: val(x, v, 'Va', 'V') }) + S.R([40, 60], [150, 60], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) +
+    S.V([270, 60], [150, 60], { lab: 'Vx', side: 'top', val: val(x, v, 'Vx', 'V') }) +
+    S.R([270, 60], [270, 190], { lab: 'R3', val: val(x, v, 'R3', 'Ω') }) + S.R([270, 60], [380, 60], { lab: 'R4', val: val(x, v, 'R4', 'Ω') }) +
+    S.V([380, 60], [380, 190], { lab: 'Vb', val: val(x, v, 'Vb', 'V') }) + S.wire([[40, 190], [380, 190]]) + S.gnd([210, 190]) +
+    S.dot([150, 60]) + S.dot([270, 60]) + S.dot([270, 190]) + S.flag([150, 60], '1', 'up') + S.flag([270, 60], '2', 'up') + (x.extra || ''), 440, 235);
+  LK.add({
+    id: 'new-dc-super2', topic: 'dc', src: src('changed circuit', 'aut21-1b'),
+    title: 'Floating source between two grounded sources (+ on the right)',
+    params: { Va: p(9, 'V', null, 0, pk([5, 6, 9, 12])), Vb: p(3, 'V', null, 0, pk([2, 3, 4, 5])), Vx: p(2, 'V', null, 0, pk([1, 2, 3, 4])), R1: p(1000, 'Ω', null, 0, rR()), R3: p(2200, 'Ω', null, 0, rR()), R4: p(3300, 'Ω', null, 0, rR()) },
+    ask: 'Calculate the node voltages e<sub>1</sub> and e<sub>2</sub>. Hence calculate the current flowing from node 2 to ground through R<sub>3</sub>.',
+    fig: (v) => F.sup2(v),
+    calc: (v) => { const e1 = (v.Va / v.R1 - v.Vx / v.R3 + (v.Vb - v.Vx) / v.R4) / (1 / v.R1 + 1 / v.R3 + 1 / v.R4), e2 = e1 + v.Vx; return { e1, e2, i3: e2 / v.R3 }; },
+    answers: [{ k: 'e1', label: 'e<sub>1</sub>', unit: 'V' }, { k: 'e2', label: 'e<sub>2</sub>', unit: 'V' }, { k: 'i3', label: 'I(R<sub>3</sub>)', unit: 'A' }],
+    net: (v) => [['V', 'a', '0', v.Va], ['R', 'a', '1', v.R1], ['V', '2', '1', v.Vx], ['R', '2', '0', v.R3], ['R', '2', 'b', v.R4], ['V', 'b', '0', v.Vb]],
+    probe: (m, v) => ({ e1: m.v('1'), e2: m.v('2'), i3: m.v('2') / v.R3 }),
+    hints: ['Look at the + sign on V<sub>x</sub>. It is on the node 2 side this time, so node 2 is the higher one: e<sub>2</sub> = e<sub>1</sub> + V<sub>x</sub>.', 'Bubble round V<sub>x</sub>. R<sub>1</sub> leaves from node 1; R<sub>3</sub> and R<sub>4</sub> leave from node 2.'],
+    sol: (v, a) => step('1 · What do the sources fix?', D(T`e_2 = e_1 + V_x`), 'V<sub>a</sub> and V<sub>b</sub> go to ground, so they pin the outer ends. V<sub>x</sub> floats between nodes 1 and 2 with + on node 2, so node 2 sits V<sub>x</sub> <b>above</b> node 1. One unknown is left: e<sub>1</sub>.') +
+      step('2 · KCL out of the supernode: one term per branch',
+        `<p>Each coloured branch leaving the bubble gives one term: (voltage where it leaves − far end) ÷ R. V<sub>x</sub> is inside the bubble, so it stays black.</p>` +
+        cfig({ Va: 'a', R1: 'a', R3: 'b', R4: 'c', Vb: 'c' }, () => F.sup2(v, { noval: true,
+          extra: S.arrow([135, 60], 'l', '', { c: CH.a }) + S.arrow([270, 84], 'd', '', { c: CH.b }) + S.arrow([292, 60], 'r', '', { c: CH.c }) +
+            S.nodeV([150, 60], 'e₁', { dx: 6, dy: 34 }) + S.nodeV([270, 60], 'e₁ + Vₓ', { dx: -44, dy: 34 }) })) +
+        D(T`${ca(T`\frac{e_1 - V_a}{R_1}`)} + ${cb(T`\frac{(e_1 + V_x) - 0}{R_3}`)} + ${cc(T`\frac{(e_1 + V_x) - V_b}{R_4}`)} = 0`),
+        'R<sub>1</sub> leaves from node 1 (at e<sub>1</sub>). R<sub>3</sub> and R<sub>4</sub> leave from node 2, which is at e<sub>1</sub> + V<sub>x</sub>.') +
+      step('3 · Solve for e<sub>1</sub>', D(T`e_1\left(\frac{1}{R_1}+\frac{1}{R_3}+\frac{1}{R_4}\right) = \frac{V_a}{R_1} - \frac{V_x}{R_3} + \frac{V_b - V_x}{R_4}`) +
+        D(T`e_1 = \frac{\dfrac{${gt(v.Va, 'V')}}{${U.num(v.R1, 4)}} - \dfrac{${gt(v.Vx, 'V')}}{${U.num(v.R3, 4)}} + \dfrac{${gt(v.Vb, 'V')} - ${gt(v.Vx, 'V')}}{${U.num(v.R4, 4)}}}{\dfrac{1}{${U.num(v.R1, 4)}}+\dfrac{1}{${U.num(v.R3, 4)}}+\dfrac{1}{${U.num(v.R4, 4)}}} = \boxed{${st(a.e1, 'V')}}`), 'Keep the e<sub>1</sub> terms on the left. Every number without e<sub>1</sub> goes to the right with its sign flipped.') +
+      step('4 · Node 2, then the current', D(T`e_2 = e_1 + V_x = ${st(a.e1, 'V', 4)} + ${gt(v.Vx, 'V')} = \boxed{${st(a.e2, 'V')}}`) + D(T`I(R_3) = \frac{e_2}{R_3} = \frac{${st(a.e2, 'V', 4)}}{${U.num(v.R3, 4)}} = \boxed{${st(a.i3, 'A')}}`), 'R<sub>3</sub> runs from node 2 to ground.') +
+      trap('The + is on the right this time, so it is e<sub>1</sub> <b>+</b> V<sub>x</sub>, not minus. Always read the + sign before writing the link.') +
+      tip('Same three moves as AUT21: link the two nodes with the floating source, one bubble, one KCL. Two outer sources just means two "far ends" that are not 0.'),
+  });
+
+  // ---- supernode fed by a current source, floating source standing upright (changed circuit)
+  F.sup3 = (v, x = {}) => w(
+    S.I([40, 230], [40, 60], { lab: 'Is', side: 'left', val: val(x, v, 'Is', 'A') }) + S.R([40, 60], [160, 60], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) +
+    S.R([160, 60], [160, 230], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) + S.wire([[160, 60], [290, 60]]) +
+    S.V([290, 60], [290, 125], { lab: 'Vx', val: val(x, v, 'Vx', 'V') }) + S.R([290, 125], [290, 230], { lab: 'R3', side: 'left', val: val(x, v, 'R3', 'Ω') }) +
+    S.wire([[290, 125], [390, 125]]) + S.R([390, 125], [390, 230], { lab: 'R4', val: val(x, v, 'R4', 'Ω') }) +
+    S.wire([[40, 230], [390, 230]]) + S.gnd([225, 230]) + S.dot([160, 60]) + S.dot([160, 230]) + S.dot([290, 125]) + S.dot([290, 230]) +
+    S.flag([160, 60], '1', 'up') + S.flag([290, 125], '2', 'left') + (x.extra || ''), 440, 275);
+  LK.add({
+    id: 'new-dc-super3', topic: 'dc', src: src('changed circuit', 'aut21-1b'),
+    title: 'Current source into a supernode, floating source standing upright',
+    params: { Is: p(2e-3, 'A', null, 0, pk([1e-3, 2e-3, 3e-3, 5e-3])), Vx: p(4, 'V', null, 0, pk([2, 3, 4, 5, 6])), R1: p(1000, 'Ω', null, 0, rR()), R2: p(4700, 'Ω', null, 0, rR()), R3: p(2200, 'Ω', null, 0, rR()), R4: p(3300, 'Ω', null, 0, rR()) },
+    ask: 'Calculate the node voltages e<sub>1</sub> and e<sub>2</sub>. Hence calculate the current flowing down through R<sub>4</sub>.',
+    fig: (v) => F.sup3(v),
+    calc: (v) => { const G2 = 1 / par(v.R3, v.R4), e1 = (v.Is + v.Vx * G2) / (1 / v.R2 + G2), e2 = e1 - v.Vx; return { e1, e2, i4: e2 / v.R4 }; },
+    answers: [{ k: 'e1', label: 'e<sub>1</sub>', unit: 'V' }, { k: 'e2', label: 'e<sub>2</sub>', unit: 'V' }, { k: 'i4', label: 'I(R<sub>4</sub>)', unit: 'A' }],
+    net: (v) => [['I', '0', 's', v.Is], ['R', 's', '1', v.R1], ['R', '1', '0', v.R2], ['V', '1', '2', v.Vx], ['R', '2', '0', v.R3], ['R', '2', '0', v.R4]],
+    probe: (m, v) => ({ e1: m.v('1'), e2: m.v('2'), i4: m.v('2') / v.R4 }),
+    hints: ['R<sub>1</sub> is in series with a current source. Whatever R<sub>1</sub> is, I<sub>s</sub> still flows through it into node 1.', 'V<sub>x</sub> stands upright between nodes 1 and 2, + on top: e<sub>2</sub> = e<sub>1</sub> − V<sub>x</sub>. Then one KCL for the bubble.'],
+    sol: (v, a) => step('1 · What do the sources fix?', D(T`e_2 = e_1 - V_x`), 'V<sub>x</sub> has neither end on ground: it floats between node 1 (top, +) and node 2 (below). So node 2 is V<sub>x</sub> below node 1. I<sub>s</sub> fixes a <b>current</b>, not a voltage: I<sub>s</sub> flows through R<sub>1</sub> into node 1 whatever R<sub>1</sub> is.') +
+      step('2 · KCL out of the supernode: one term per branch',
+        `<p>Bubble round V<sub>x</sub> with nodes 1 and 2. The current source branch gives −I<sub>s</sub> (its current flows <b>into</b> the bubble). The resistors give (voltage where it leaves − 0) ÷ R.</p>` +
+        cfig({ Is: 'a', R1: 'a', R2: 'b', R3: 'c', R4: 'c' }, () => F.sup3(v, { noval: true,
+          extra: S.arrow([140, 60], 'r', '', { c: CH.a }) + S.arrow([160, 90], 'd', '', { c: CH.b }) + S.arrow([290, 142], 'd', '', { c: CH.c }) + S.arrow([390, 142], 'd', '', { c: CH.c }) +
+            S.nodeV([160, 60], 'e₁', { dx: 60, dy: -18 }) + S.nodeV([290, 125], 'e₁ − Vₓ', { dx: 52, dy: 22 }) })) +
+        D(T`${ca(T`-I_s`)} + ${cb(T`\frac{e_1 - 0}{R_2}`)} + ${cc(T`\frac{(e_1 - V_x) - 0}{R_3 \parallel R_4}`)} = 0`),
+        'R<sub>3</sub> and R<sub>4</sub> both run from node 2 to ground, so they are in parallel: one branch, one colour. Node 2 is at e<sub>1</sub> − V<sub>x</sub>.') +
+      step('3 · Solve for e<sub>1</sub>', D(T`R_3 \parallel R_4 = \frac{${U.num(v.R3, 4)}\times${U.num(v.R4, 4)}}{${U.num(v.R3, 4)} + ${U.num(v.R4, 4)}} = ${U.num(par(v.R3, v.R4), 4)}\ \Omega`) +
+        D(T`e_1 = \frac{I_s + \dfrac{V_x}{R_3 \parallel R_4}}{\dfrac{1}{R_2} + \dfrac{1}{R_3 \parallel R_4}} = \frac{${gt(v.Is, 'A')} + \dfrac{${gt(v.Vx, 'V')}}{${U.num(par(v.R3, v.R4), 4)}}}{\dfrac{1}{${U.num(v.R2, 4)}} + \dfrac{1}{${U.num(par(v.R3, v.R4), 4)}}} = \boxed{${st(a.e1, 'V')}}`), 'Move −I<sub>s</sub> and the V<sub>x</sub> term to the right, then divide by the bracket.') +
+      step('4 · Node 2, then the current', D(T`e_2 = e_1 - V_x = ${st(a.e1, 'V', 4)} - ${gt(v.Vx, 'V')} = \boxed{${st(a.e2, 'V')}}`) + D(T`I(R_4) = \frac{e_2}{R_4} = \frac{${st(a.e2, 'V', 4)}}{${U.num(v.R4, 4)}} = \boxed{${st(a.i4, 'A')}}`), 'R<sub>4</sub> runs from node 2 down to ground.' + (a.i4 < 0 ? ' Negative: node 2 is below ground, so the current really flows up.' : '')) +
+      trap('R<sub>1</sub> never appears in the answer. A resistor in series with a current source changes nothing at the nodes. Do not put it in the KCL.') +
+      tip('The floating source can be drawn on its side or standing up. The test is the same: neither end on ground. Then link the two nodes and do one KCL for the bubble.'),
+  });
+
   // ---- gm amplifier: given gm, find the gain and the output (same circuit as AUT23 Q3)
   LK.add({
     id: 'new-dc-gm', topic: 'dc', src: src('same circuit', 'aut23-3', '50 marks'),
