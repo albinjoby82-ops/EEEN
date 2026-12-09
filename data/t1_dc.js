@@ -72,8 +72,8 @@
     S.dot([190, 50]) + S.dot([190, 135]) + S.dot([300, 50]) + S.dot([300, 220]) + S.dot([190, 220]) + S.dot([110, 220]) +
     S.flag([190, 50], 'A', 'up') + S.flag([300, 50], 'C', 'up') + S.flag([190, 135], 'B', 'right') + S.flag([300, 220], 'D', 'down') + (x.extra || ''), 450, 265);
 
-  F.aut25a = (v, x = {}) => w(
-    S.V([40, 40], [40, 220], { lab: 'Vs', side: 'left', val: val(x, v, 'Vs', 'V') }) +
+  F.aut25a = (v, x = {}) => w( // x.short: the source is replaced by a wire (for R_th)
+    (x.short ? S.wire([[40, 40], [40, 220]]) : S.V([40, 40], [40, 220], { lab: 'Vs', side: 'left', val: val(x, v, 'Vs', 'V') })) +
     S.wire([[40, 40], [300, 40]]) + S.wire([[40, 220], [300, 220]]) +
     S.R([140, 40], [140, 130], { lab: 'R1', side: 'left', val: val(x, v, 'R1', 'Ω'), hl: has(x, 'R1') }) +
     S.R([140, 130], [140, 220], { lab: 'R2', side: 'left', val: val(x, v, 'R2', 'Ω'), hl: has(x, 'R2') }) +
@@ -371,11 +371,15 @@
     sol: (v, a) => {
       const e2 = (v.V1 / v.R2 + v.V4 / v.R5) / (1 / v.R2 + 1 / v.R3 + 1 / v.R5);
       return step('1 · What do the sources fix?',
-        F.ladder3(v, { noval: true, hl: ['V4'], extra: S.nodeV([40, 60], 'V1', { dx: 0, dy: 140 }) + S.nodeV([160, 60], 'e2', { dx: -32, dy: 30 }) + S.nodeV([280, 60], 'e2 − V4', { dx: -50, dy: 34 }) }) +
         D(T`e_1 = V_1, \qquad e_3 = e_2 - V_4`) +
         `<p>V<sub>4</sub> floats between nodes 2 and 3 (+ on node 2). Treat nodes 2 and 3 as one <b>supernode</b>.</p>`) +
-        step('2 · KCL out of the supernode',
-          D(T`\frac{e_2 - V_1}{R_2} + \frac{e_2}{R_3} + \frac{(e_2 - V_4) - 0}{R_5} = 0`) +
+        // The one coloured step: each branch leaving the supernode has its own colour, and so does its term in the KCL line.
+        step('2 · KCL out of the supernode: one term per branch',
+          `<p>Three coloured branches leave the supernode. Each gives one term: (voltage where it leaves − far end) ÷ R. R<sub>5</sub> leaves from node 3, which is at e<sub>2</sub> − V<sub>4</sub>.</p>` +
+          cfig({ V1: 'a', R2: 'a', R3: 'b', R5: 'c' }, () => F.ladder3(v, { noval: true,
+            extra: S.arrow([136, 60], 'l', '', { c: CH.a }) + S.arrow([160, 84], 'd', '', { c: CH.b }) + S.arrow([280, 84], 'd', '', { c: CH.c }) +
+              S.nodeV([160, 60], 'e₂', { dx: -32, dy: 30 }) + S.nodeV([280, 60], 'e₂ − V₄', { dx: -50, dy: 34 }) })) +
+          D(T`${ca(T`\frac{e_2 - V_1}{R_2}`)} + ${cb(T`\frac{e_2 - 0}{R_3}`)} + ${cc(T`\frac{(e_2 - V_4) - 0}{R_5}`)} = 0`) +
           D(T`e_2 = \frac{\dfrac{V_1}{R_2} + \dfrac{V_4}{R_5}}{\dfrac{1}{R_2}+\dfrac{1}{R_3}+\dfrac{1}{R_5}}`)) +
         step('3 · Numbers',
           D(T`e_2 = \frac{\dfrac{${U.num(v.V1, 4)}}{${v.R2}} + \dfrac{${U.num(v.V4, 4)}}{${v.R5}}}{\dfrac{1}{${v.R2}}+\dfrac{1}{${v.R3}}+\dfrac{1}{${v.R5}}} = ${target === 'e2' ? T`\boxed{${st(e2, 'V')}}` : st(e2, 'V')}`) +
@@ -407,11 +411,18 @@
       const a11 = 1 / v.R3 + 1 / v.R1, a12 = -1 / v.R1, a22 = 1 / v.R1 + 1 / v.R4 + 1 / v.R2, b1 = v.Vb1 / v.R3, b2 = v.Vb0 / v.R4;
       const det = a11 * a22 - a12 * a12; const e1 = (b1 * a22 - a12 * b2) / det, e2 = (a11 * b2 - a12 * b1) / det;
       const mS = (g) => U.num(g * 1000, 4); // in mS
-      return step('1 · KCL at node 1',
-        F.r2r(v, { noval: true, extra: S.nodeV([60, 50], 'e1', { dx: -35, dy: 40 }) + S.nodeV([180, 50], 'e2', { dx: -35, dy: 40 }) }) +
-        D(T`\frac{e_1 - V_{b1}}{R_3} + \frac{e_1 - e_2}{R_1} = 0`)) +
-        step('2 · KCL at node 2',
-          D(T`\frac{e_2 - e_1}{R_1} + \frac{e_2 - V_{b0}}{R_4} + \frac{e_2}{R_2} = 0`)) +
+      // Two coloured steps, one per unknown node. Each figure and its KCL line start again at a, b, c.
+      const bub = () => S.nodeV([60, 50], 'e₁', { dx: -32, dy: 30 }) + S.nodeV([180, 50], 'e₂', { dx: -32, dy: 30 });
+      return step('1 · KCL at node 1: one term per branch',
+        `<p>Two coloured branches leave node 1. Each gives one term: (e<sub>1</sub> − far end) ÷ R. The far end of R<sub>1</sub> is node 2.</p>` +
+        cfig({ R3: 'a', Vb1: 'a', R1: 'b' }, () => F.r2r(v, { noval: true,
+          extra: S.arrow([60, 133], 'd', '', { c: CH.a }) + S.arrow([84, 50], 'r', '', { c: CH.b }) + bub() })) +
+        D(T`${ca(T`\frac{e_1 - V_{b1}}{R_3}`)} + ${cb(T`\frac{e_1 - e_2}{R_1}`)} = 0`)) +
+        step('2 · KCL at node 2: one term per branch',
+          `<p>Three coloured branches leave node 2. Same rule: (e<sub>2</sub> − far end) ÷ R. R<sub>2</sub> goes straight to ground.</p>` +
+          cfig({ R1: 'a', R4: 'b', Vb0: 'b', R2: 'c' }, () => F.r2r(v, { noval: true,
+            extra: S.wire([[300, 50], [300, 215]], { c: CH.c }) + S.arrow([156, 50], 'l', '', { c: CH.a }) + S.arrow([180, 133], 'd', '', { c: CH.b }) + S.arrow([204, 50], 'r', '', { c: CH.c }) + bub() })) +
+          D(T`${ca(T`\frac{e_2 - e_1}{R_1}`)} + ${cb(T`\frac{e_2 - V_{b0}}{R_4}`)} + ${cc(T`\frac{e_2 - 0}{R_2}`)} = 0`)) +
         step('3 · Matrix form (conductances in mS, k&Omega; units → mA)',
           D(T`\begin{bmatrix} ${mS(a11)} & ${mS(a12)} \\ ${mS(a12)} & ${mS(a22)} \end{bmatrix}\begin{bmatrix} e_1 \\ e_2\end{bmatrix} = \begin{bmatrix} ${mS(b1)} \\ ${mS(b2)} \end{bmatrix}`)) +
         step('4 · Solve (Cramer\'s rule)',
@@ -568,15 +579,19 @@
       'With R<sub>5</sub> removed: V<sub>A</sub> and V<sub>B</sub> are plain dividers. Kill V<sub>s</sub> (short) and R<sub>th</sub> is exactly HW 0 Q1(d).'],
     sol: (v, a) => {
       const VA = v.Vs * v.R2 / (v.R1 + v.R2), VB = v.Vs * v.R4 / (v.R3 + v.R4), Rth = par(v.R1, v.R2) + par(v.R3, v.R4);
+      // Two coloured steps on the same drawing: the left pair R1, R2 is a, the right pair R3, R4 is b.
+      const pairs = { R1: 'a', R2: 'a', R3: 'b', R4: 'b' };
       return step('1 · Remove R<sub>5</sub>: two plain dividers',
-        F.aut25a(v, { hl: ['noR5', 'R2', 'R4'], noval: true }) +
-        D(T`V_A = V_s\frac{R_2}{R_1+R_2} = ${st(VA, 'V')}, \qquad V_B = V_s\frac{R_4}{R_3+R_4} = ${st(VB, 'V')}`) +
+        `<p>With R<sub>5</sub> out, each side is a plain divider across V<sub>s</sub>. V<sub>A</sub> sits across R<sub>2</sub> and V<sub>B</sub> across R<sub>4</sub>, so those go on top.</p>` +
+        cfig(pairs, () => F.aut25a(v, { hl: ['noR5'], noval: true })) +
+        D(T`V_A = ${ca(T`V_s\frac{R_2}{R_1+R_2}`)} = ${st(VA, 'V')}, \qquad V_B = ${cb(T`V_s\frac{R_4}{R_3+R_4}`)} = ${st(VB, 'V')}`) +
         D(T`V_{th} = V_A - V_B = ${st(VA - VB, 'V')}`)) +
         step('2 · Kill V<sub>s</sub> (short it) → R<sub>th</sub>',
           `<p>With V<sub>s</sub> shorted, the top and bottom rails are one node. From A: R<sub>1</sub>∥R<sub>2</sub> to that node, then R<sub>3</sub>∥R<sub>4</sub> to B — <b>exactly HW 0 Q1(d)</b>.</p>` +
-          D(T`R_{th} = R_1\parallel R_2 + R_3\parallel R_4 = ${st(par(v.R1, v.R2), 'Ω')} + ${st(par(v.R3, v.R4), 'Ω')} = ${st(Rth, 'Ω')}`)) +
+          cfig(pairs, () => F.aut25a(v, { hl: ['noR5'], short: true, noval: true, extra: S.text([30, 134], 'short', { cls: 'sv', anchor: 'end' }) })) +
+          D(T`R_{th} = ${ca(T`R_1\parallel R_2`)} + ${cb(T`R_3\parallel R_4`)} = ${st(par(v.R1, v.R2), 'Ω')} + ${st(par(v.R3, v.R4), 'Ω')} = ${st(Rth, 'Ω')}`)) +
         step('3 · Put R<sub>5</sub> back',
-          F.thev(U.si(VA - VB, 'V'), U.si(Rth, 'Ω'), U.given(v.R5, 'Ω')) +
+          cfig({}, () => F.thev(U.si(VA - VB, 'V'), U.si(Rth, 'Ω'), U.given(v.R5, 'Ω'))) +
           D(T`I(R_5) = \frac{V_{th}}{R_{th}+R_5} = \frac{${st(VA - VB, 'V')}}{${st(Rth, 'Ω')} + ${v.R5}\,\Omega} = \boxed{${st(a.I5, 'A')}}`)) +
         tip('Nodal analysis (two equations at A and B) gives the same answer. Thévenin is faster here because each piece is a skill you already have.');
     },
