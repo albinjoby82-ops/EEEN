@@ -28,6 +28,8 @@ Every question has: ✓ Got it, ↺ Redo later, ✗ Not studied, ☆ bookmark, a
 
 Keyboard (acts on the question with the coloured bar): `Space` next step, `A` full solution, `H` hide, `G` got it, `X` not studied, `B` bookmark, `S` similar question, `O` back to original, `P` exam paper, `N` notes as we go, `←`/`→` previous / next page.
 
+**Colour-coded solutions:** where a solution reads an equation straight off the circuit (KCL at a node, a divider, Ohm's law on one part), it redraws the circuit with each branch in its own colour and writes that one equation with each term in its branch's colour. Always orange, teal, purple in equation order, never more than three. Everything else in the solution stays black. The tools are `cfig`, `ca`, `cb`, `cc` in `data/base.js` (see the `two` factory in `data/t1_dc.js` for the pattern). `python3 tests/shot.py <id> ...` saves a picture of any question with its solution open, as the site draws it, and flags broken maths or equations too wide for the page.
+
 **Checking the maths:** `node tests/verify.mjs` runs every worked answer (past-paper and new) against an independent circuit simulation (DC and phasor nodal analysis, time stepping for transients and diodes), on the paper values plus random sets.
 
 **Files**
