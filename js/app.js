@@ -27,14 +27,30 @@
     '<li><b>Q3 rotates:</b> diodes (5 papers), g<sub>m</sub> amplifier (2), transformer with RLC load (2), RC square wave (1).</li>' +
     '<li>Every paper has a DC part and a diode part. Nine of ten have a transient part.</li></ul>';
   var item = function (role) { return function (id) { return { q: LK.byId[id], role: role }; }; };
+  var scr = get('scr', {}), typeOf = {};
   var DATA = { core: [], papers: [], off: [] };
   DATA.core.push({ title: 'Plan', col: 'c0', n: 0, rows: [{ key: 'plan', kind: 'plan', title: 'Lock-in plan', num: '', items: [], more: [] }] });
   LK.path.forEach(function (t) {
     DATA.core.push({ title: t.name, col: t.col, n: t.n, topic: t, days: t.days, rows: t.types.map(function (y) {
       return { key: y.id, kind: 'type', title: y.name, type: y, num: y.num, mins: y.mins,
         items: y.qs.map(function (id, i) { return item(i === 0 ? 'worked' : 'alone')(id); }), more: y.more.map(item('more')) };
-    }) });
+    }).concat([scrRow(t)]) });
   });
+  // ---------- scrambled: every exam question in a block, random order, as printed, no type names ----------
+  // Own progress (eeen.scr), so a scramble tick never ticks the type page and the other way round.
+  function scrRow(t) {
+    var list = [];
+    t.types.forEach(function (y) { y.qs.concat(y.more).forEach(function (id) { var q = LK.byId[id]; if (list.indexOf(id) < 0 && (q.src.type === 'exam' || q.src.type === 'new')) { list.push(id); if (!typeOf[id]) typeOf[id] = y; } }); });
+    return { key: 'scr:' + t.id, kind: 'scramble', title: 'Scrambled: the whole block, mixed', num: t.n + '.' + (t.types.length + 1), mins: 30, topic: t, pool: list, items: [], more: [] };
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function scrOf(pg) {
+    var k = pg.topic.id, s = scr[k];
+    var same = s && s.o && s.o.length === pg.pool.length && pg.pool.every(function (id) { return s.o.indexOf(id) >= 0; });
+    if (!same) { s = scr[k] = { o: shuffle(pg.pool), i: 0, r: {} }; set('scr', scr); }
+    return s;
+  }
+  function scrCount(pg) { var s = scrOf(pg), d = 0; s.o.forEach(function (id) { if (s.r[id] === 'got') d++; }); return { n: s.o.length, d: d }; }
   DATA.core.push({ title: 'Mock exams', col: 'c1', n: LK.path.length + 1, days: 'Mon 14', rows: LK.mocks.map(function (m, i) {
     return { key: 'mock:' + m.code, kind: 'mock', title: m.name, num: (LK.path.length + 1) + '.' + (i + 1), mins: 120, items: m.qs.map(item('mock')), more: [] };
   }) });
@@ -57,7 +73,7 @@
   (function () { var h = (location.hash || '').slice(1); try { h = decodeURIComponent(h); } catch (e) { } if (!h) return; ['core', 'papers', 'off'].some(function (m) { var keep = mode; mode = m; load(); var i = findPage(h); if (i >= 0) { cur = i; return true; } mode = keep; load(); return false; }); })();
 
   // ---------- progress ----------
-  function done(pg) { return pg.items.length > 0 && pg.items.every(function (it) { return st[it.q.id] === 'got'; }); }
+  function done(pg) { if (pg.kind === 'scramble') { var c0 = scrCount(pg); return c0.n > 0 && c0.d === c0.n; } return pg.items.length > 0 && pg.items.every(function (it) { return st[it.q.id] === 'got'; }); }
   function count(list) { var seen = {}, n = 0, d = 0; list.forEach(function (pg) { pg.items.forEach(function (it) { if (seen[it.q.id]) return; seen[it.q.id] = 1; n++; if (st[it.q.id] === 'got') d++; }); }); return { n: n, d: d }; }
   function save() { set('prog2', st); emit(); }
   // tell the lock-in buddy (buddy.js) how much is done: whole pages and single questions on the exam path
@@ -207,6 +223,13 @@
         if (pg.kind === 'plan') return;
         var on = pg.idx === cur;
         if (pg.kind === 'single') { n.appendChild(qlink(pg, pg.items[0], pg.num, on, function () { go(pg.idx); })); return; }
+        if (pg.kind === 'scramble') {
+          var sc = scrCount(pg), sd = sc.n && sc.d === sc.n;
+          var sbt = el('button', 'topic scr ' + g.col + (on ? ' cur' : '') + (sd ? ' alld' : ''),
+            '<span class="num">' + pg.num + '</span><span class="tl">⤮ ' + pg.title + '</span><span class="cnt' + (sd ? ' all' : '') + '">' + (sd ? '✓' : sc.d + '/' + sc.n) + '</span>' +
+            '<span class="tm">' + sc.n + ' exam questions · random order · no type names · <b>' + hm(pg.mins) + '</b></span>');
+          sbt.onclick = function () { go(pg.idx); }; n.appendChild(sbt); return;
+        }
         var y = pg.type, pc = count([pg]), dn = done(pg);
         var tb = el('button', 'topic ' + g.col + (on ? ' cur' : '') + (dn ? ' alld' : '') + (y && y.tag === 'rare' ? ' rare' : ''),
           '<span class="num">' + pg.num + '</span><span class="tl">' + pg.title + '</span><span class="cnt' + (dn ? ' all' : '') + '">' + (dn ? '✓' : pc.d + '/' + pc.n) + '</span>' +
@@ -360,6 +383,8 @@
     var s = S(q), all = true; s.res = {}; s.ans = s.ans || {};
     q.answers.forEach(function (an) { var r = judge(s.ans[an.k], s.a[an.k], an.unit); s.res[an.k] = r; if (r !== 'ok') all = false; });
     s.allOk = all;
+    var spg = pages[cur];
+    if (spg.kind === 'scramble') { var ss = scrOf(spg); if (all) { ss.r[q.id] = 'got'; set('scr', scr); } nav(); render(true); var bi = !all && document.querySelector('.abox tr:not(.ok) input'); if (bi) bi.focus(); return; }
     if (all && st[q.id] !== 'got') { st[q.id] = 'got'; save(); }
     redraw(q.id); nav(); doneBar();
     var b = document.getElementById('b-' + q.id), bad = !all && b && b.querySelector('.abox tr:not(.ok) input'); if (bad) bad.focus();
@@ -415,6 +440,7 @@
     v.innerHTML = ''; v.className = g.col;
     v.appendChild(el('div', 'head', '<span class="sc">' + (g.n ? g.n + ' · ' : '') + g.title.toLowerCase() + '</span><span>' + (pg.kind === 'plan' ? '' : 'Page <b>' + (cur + (mode === 'core' ? 0 : 1)) + '</b> of ' + (pages.length - (mode === 'core' ? 1 : 0))) + '</span>'));
     if (pg.kind === 'plan') { planPage(v); showPaper(); return; }
+    if (pg.kind === 'scramble') { scrPage(v, pg); pager(v); showPaper(); fit(v); if (keepY) window.scrollTo(0, y0); return; }
     var y = pg.type;
     v.appendChild(el('h2', '', '<span class="num">' + pg.num + '</span>' + (pg.kind === 'single' ? (g.sub || g.title) : pg.title)));
     if (y) {
@@ -442,15 +468,88 @@
       v.appendChild(md);
     }
     if (pg.kind !== 'single') { var db = el('div', 'donebar'); db.id = 'donebar'; v.appendChild(db); doneBar(); }
+    pager(v);
+    v.appendChild(el('div', 'keys', 'Enter in an answer box: check it. Other keys work on the question with the coloured bar. Space: next step · A: full solution · H: hide · G: got it · X: not studied · B: bookmark · S: similar question · O: back to original · P: exam paper · N: notes as we go · ← / →: previous / next page'));
+    showPaper();
+    fit(v);
+    if (keepY) window.scrollTo(0, y0);
+  }
+  function pager(v) {
     var pgr = el('div', 'pager');
     function lbl(i) { var p2 = pages[i]; return '<span>' + (p2.num ? p2.num + ' · ' : '') + plain(p2.kind === 'single' ? p2.g.title : p2.title) + '</span><small>' + (p2.kind === 'single' ? plain(p2.title) : p2.g.title) + '</small>'; }
     var pv = el('button', 'pv' + (cur > 0 ? ' ' + pages[cur - 1].g.col : ''), cur > 0 ? '<small>← Previous</small>' + lbl(cur - 1) : ''); pv.disabled = cur === 0; pv.onclick = function () { go(cur - 1); }; pgr.appendChild(pv);
     var nx = el('button', 'nx' + (cur < pages.length - 1 ? ' ' + pages[cur + 1].g.col : ''), cur < pages.length - 1 ? '<small>Next →</small>' + lbl(cur + 1) : ''); nx.disabled = cur === pages.length - 1; nx.onclick = function () { go(cur + 1); }; pgr.appendChild(nx);
     v.appendChild(pgr);
-    v.appendChild(el('div', 'keys', 'Enter in an answer box: check it. Other keys work on the question with the coloured bar. Space: next step · A: full solution · H: hide · G: got it · X: not studied · B: bookmark · S: similar question · O: back to original · P: exam paper · N: notes as we go · ← / →: previous / next page'));
-    showPaper();
-    fit(v);
-    if (keepY) window.scrollTo(0, y0);
+  }
+
+  // ---------- the scrambled page: one question at a time, exactly as the paper prints it ----------
+  var scrView = { type: false, sol: false };
+  function rawQ(q, s) {
+    var r = paperOf(q);
+    if (r && !r.other) {
+      var mine = hasSym(q) ? '<div class="pq-mine"><b>Your numbers</b> (α…λ from your student number' + (sn ? '' : ', none set yet, so all zero') + '): ' +
+        Object.keys(q.params).filter(function (k) { return q.params[k].sym; }).map(function (k) { return nm(k) + ' = ' + U.given(s.vals[k], q.params[k].unit); }).join(', ') + '</div>' : '';
+      return '<div class="pq img"><img src="' + r.img + '" alt="Exam question as printed"></div>' + mine;
+    }
+    // a new question: set in the paper's own layout (Arial, marks on the right, values in one line, figure, caption)
+    var big = q.src.marks === '50 marks';
+    var giv = q.hideGiven ? '' : Object.keys(q.params).filter(function (k) { return (q.hideParams || []).indexOf(k) < 0; }).map(function (k) { return nm(k) + ' = ' + U.given(s.vals[k], q.params[k].unit); }).join(', ');
+    var txt = [fn(q.lead, s.vals), fn(q.ask, s.vals)].filter(Boolean).join(' ');
+    return '<div class="pq">' + (big ? '<div class="pq-big">Question (50 marks)</div>' : '') +
+      '<div class="pq-l"><span>' + txt + '</span>' + (big ? '' : '<i>20%</i>') + '</div>' +
+      (giv ? '<p>' + giv + '.</p>' : '') + (q.note ? '<p>' + fn(q.note, s.vals) + '</p>' : '') +
+      '<div class="pq-fig">' + q.fig(s.vals) + '</div><div class="pq-cap">Figure</div>' +
+      (q.form ? '<p>Give your answer in the form ' + q.form + '.</p>' : '') + '</div>';
+  }
+  function scrGo(pg, i) { var s = scrOf(pg); s.i = Math.max(0, Math.min(s.o.length - 1, i)); set('scr', scr); scrView = { type: false, sol: false }; render(); window.scrollTo(0, 0); }
+  function scrMark(pg, id, v) {
+    var s = scrOf(pg); if (s.r[id] === v) delete s.r[id]; else s.r[id] = v; set('scr', scr); nav();
+    if (s.r[id]) { for (var k = 1; k <= s.o.length; k++) { var j = (s.i + k) % s.o.length; if (!s.r[s.o[j]]) return scrGo(pg, j); } }
+    render(true);
+  }
+  function scrPage(v, pg) {
+    var s = scrOf(pg), id = s.o[s.i], q = LK.byId[id], w = work(q), y = typeOf[id], c = scrCount(pg), res = s.r[id];
+    active = id;
+    v.appendChild(el('h2', '', '<span class="num">' + pg.num + '</span>Scrambled: ' + pg.topic.name));
+    v.appendChild(el('div', 'src', 'Every exam question in this block (' + c.n + '), in a random order, exactly as printed on the paper. No type names, no hints.'));
+    var hw = box('How to use it'); hw.body.innerHTML = '<ol class="pat"><li><b>Read it cold.</b> Before you write anything, say which method it is. Then press <b>Which method?</b> to check yourself.</li><li><b>Do it on paper</b>, against the clock. Type the answer in the box and press Check.</li><li><b>✓ Got it</b> or <b>✗ Missed it</b>, and the next one comes up. Missed ones stay red, so you can go back to them.</li><li>Shuffle again when the strip is full for a new order.</li></ol>'; v.appendChild(hw.d);
+    // the strip: one square per question, coloured by how it went
+    var strip = el('div', 'scrstrip');
+    s.o.forEach(function (x, i) { var b = el('button', (i === s.i ? 'on ' : '') + (s.r[x] || ''), String(i + 1)); b.title = s.r[x] === 'got' ? 'Got it' : s.r[x] === 'miss' ? 'Missed it' : 'Not done yet'; b.onclick = function () { scrGo(pg, i); }; strip.appendChild(b); });
+    var sh = el('button', 'b shuf', '⤮ Shuffle again'); sh.title = 'New random order. Clears the ✓ and ✗ on this page.';
+    sh.onclick = function () { scr[pg.topic.id] = { o: shuffle(pg.pool), i: 0, r: {} }; set('scr', scr); scrGo(pg, 0); };
+    var top = el('div', 'scrtop'); top.appendChild(el('span', 'tally', '<b>' + c.d + '</b> ✓ · <b class="mx">' + s.o.filter(function (x) { return s.r[x] === 'miss'; }).length + '</b> ✗ · ' + (c.n - Object.keys(s.r).length) + ' to go'));
+    top.appendChild(sh); v.appendChild(top); v.appendChild(strip);
+
+    var bx = el('section', 'qb scrq act' + (res ? ' ' + res : '')); bx.id = 'b-' + id;
+    var big = q.src.marks === '50 marks';
+    bx.appendChild(el('div', 'role', '<b>Question ' + (s.i + 1) + ' of ' + s.o.length + (res === 'got' ? ' ✓' : res === 'miss' ? ' ✗' : '') + '</b><span>' + (big ? '50 marks · about 30 min in the exam' : 'A Q1 part, 20 marks · about 12 min in the exam') + '</span>'));
+    bx.appendChild(el('div', 'pqw', rawQ(q, w)));
+    bx.appendChild(ansBox(q, w));
+    var row = el('div', 'row');
+    var tb = el('button', 'b pri', scrView.type ? 'Hide method' : 'Which method?'); tb.onclick = function () { scrView.type = !scrView.type; render(true); }; row.appendChild(tb);
+    var ab = el('button', 'b', scrView.sol ? 'Hide solution' : 'Full solution'); ab.onclick = function () { scrView.sol = !scrView.sol; render(true); }; row.appendChild(ab);
+    var g = el('button', 'b ok' + (res === 'got' ? ' set' : ''), '✓ Got it'); g.onclick = function () { scrMark(pg, id, 'got'); }; row.appendChild(g);
+    var m = el('button', 'b skipb' + (res === 'miss' ? ' set' : ''), '✗ Missed it'); m.onclick = function () { scrMark(pg, id, 'miss'); }; row.appendChild(m);
+    bx.appendChild(row);
+    if (scrView.type || scrView.sol) {
+      var yp = y && findPage(y.id);
+      var tbox = el('div', 'spot scrtype', '<b>The method</b>' + (y ? y.num + ' · ' + y.name + '<br><small>' + y.spot + '</small>' : '') + '<small class="from">From: ' + q.src.label + '</small>');
+      if (yp >= 0) { var gl = el('button', 'b', 'Open that question type →'); gl.onclick = function () { go(yp); }; tbox.appendChild(gl); }
+      bx.appendChild(tbox);
+    }
+    if (scrView.sol) {
+      var sol = el('div', 'sol', '<div class="lab">Solution.</div>');
+      w.steps.forEach(function (x, i) { sol.appendChild(el('div', 'step', '<span class="n">' + (i + 1) + '.</span><div><h3>' + x.t + '</h3>' + x.b + '</div>')); });
+      sol.appendChild(el('div', 'ans', '<span class="l">Answer.</span>' + w.ansr)); sol.appendChild(el('div', 'qed', '∎'));
+      bx.appendChild(sol);
+    }
+    v.appendChild(bx);
+    var nvr = el('div', 'row scrnav');
+    var pb = el('button', 'b', '← Previous question'); pb.disabled = s.i === 0; pb.onclick = function () { scrGo(pg, s.i - 1); }; nvr.appendChild(pb);
+    var nb = el('button', 'b pri', s.i < s.o.length - 1 ? 'Next question →' : 'Back to question 1'); nb.onclick = function () { scrGo(pg, s.i < s.o.length - 1 ? s.i + 1 : 0); }; nvr.appendChild(nb);
+    v.appendChild(nvr);
+    v.appendChild(el('div', 'keys', 'Enter in the answer box: check it · T: which method? · A: full solution · G: got it · M: missed it · J / K: next / previous question · ← / →: previous / next page'));
   }
 
   document.getElementById('menu').onclick = function () { document.getElementById('nav').classList.toggle('open'); };
@@ -460,7 +559,18 @@
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'ArrowRight') return go(cur + 1);
     if (k === 'ArrowLeft') return go(cur - 1);
-    var pg = pages[cur], q = active && LK.byId[active]; if (pg.kind === 'plan') { if (k === ' ') { e.preventDefault(); var nx = nextTodo(); if (nx >= 0) go(nx); } return; }
+    var pg = pages[cur], q = active && LK.byId[active];
+    if (pg.kind === 'scramble') {
+      var ss = scrOf(pg), sid = ss.o[ss.i];
+      if (k === 't') { scrView.type = !scrView.type; render(true); }
+      else if (k === 'a') { scrView.sol = !scrView.sol; render(true); }
+      else if (k === 'g') scrMark(pg, sid, 'got');
+      else if (k === 'm') scrMark(pg, sid, 'miss');
+      else if (k === 'j') scrGo(pg, ss.i + 1);
+      else if (k === 'k') scrGo(pg, ss.i - 1);
+      return;
+    }
+    if (pg.kind === 'plan') { if (k === ' ') { e.preventDefault(); var nx = nextTodo(); if (nx >= 0) go(nx); } return; }
     if (!q) return;
     var s = S(q), n = s.steps ? s.steps.length : 0;
     var up = function () { redraw(q.id); var nb = document.getElementById('b-' + q.id), last = nb && (nb.querySelector('.ans') || nb.querySelectorAll('.sol > .step')[s.shown - 1] || nb); if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };

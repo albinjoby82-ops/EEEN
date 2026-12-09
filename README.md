@@ -13,6 +13,8 @@ One page per question type:
 
 Where a type has fewer than three past-paper questions, **new exam-style questions** fill it (`data/t7_new.js`): either the same circuit asking for something else (what every resit does) or a changed circuit that needs the same method.
 
+**Scrambled** (last page of every topic): every exam question in that topic, in a random order, shown exactly as printed on the paper (the cropped image; new questions are set in the paper's own layout). No type names. Read it cold, say the method, then press **Which method?** to check, or open the full solution. ✓ / ✗ are kept apart from the rest of the site (`eeen.scr` in the browser), and **Shuffle again** gives a new order. Keys: T method, A solution, G got it, M missed it, J / K next / previous question.
+
 **Other modes**
 - **Past papers**: each past paper in order, one question per page, fully worked.
 - **Off path**: Homework 0 and basics drills.

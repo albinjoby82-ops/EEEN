@@ -349,3 +349,34 @@ body.split main{margin-right:48vw}
 .dout{display:flex;flex-wrap:wrap;gap:4px 20px;border-top:1px solid var(--hair);padding-top:8px;font-size:17px}
 .dout .ok{color:var(--ok);font-style:italic}
 .dtip{color:var(--mute);font-size:16px;margin-top:6px;border-left:2px solid var(--hair);padding-left:12px}
+
+/* ---------- scrambled pages: questions as the paper prints them ---------- */
+.topic.scr{border-left-style:double;border-left-width:5px}
+.topic.scr .tl{font-style:italic}
+.scrtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 8px}
+.scrtop .tally{color:var(--mute);font-size:16px}.scrtop .tally b{color:var(--ok)}.scrtop .tally b.mx{color:#b3261e}
+.b.shuf{border-color:var(--c);color:var(--c);font-size:15px;padding:5px 12px}.b.shuf:hover{background:var(--ct)}
+.scrstrip{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 18px}
+.scrstrip button{min-width:2.1em;height:2.1em;border:1px solid var(--hair);font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.scrstrip button:hover{border-color:var(--c);color:var(--c)}
+.scrstrip button.got{background:#effaf3;border-color:var(--ok);color:var(--ok);font-weight:700}
+.scrstrip button.miss{background:#fdecea;border-color:#b3261e;color:#b3261e;font-weight:700}
+.scrstrip button.on{outline:2px solid var(--c);outline-offset:1px;color:var(--ink);font-weight:700}
+.qb.scrq.miss .role b{background:#b3261e;border-color:#b3261e}
+.pqw{margin:10px 0 4px}
+.pq{font:17px/1.5 Arial,Helvetica,"Liberation Sans",sans-serif;color:#000;border:1px solid var(--hair);padding:20px 26px;background:#fff}
+.pq.img{padding:10px;text-align:center}
+.pq img{max-width:100%;height:auto;display:inline-block}
+.pq-big{font-weight:700;margin-bottom:10px}
+.pq-l{display:flex;gap:24px;align-items:baseline}.pq-l span{flex:1}.pq-l i{font-weight:700;white-space:nowrap}
+.pq p{margin:10px 0}
+.pq-fig{text-align:center;margin:14px 0 2px}.pq-fig svg{max-width:min(100%,430px);height:auto}
+.pq-cap{text-align:center;margin-bottom:6px}
+.pq-mine{font-size:15.5px;color:var(--mute);border:1px dashed var(--hair);border-top:0;padding:6px 12px}
+.pq-mine b{color:var(--ink)}
+.scrtype{margin-top:18px;font-size:17px}
+.scrtype small{display:block;font-size:15.5px;color:var(--mute);margin-top:4px}
+.scrtype small.from{font-style:italic}
+.scrtype .b{margin-top:10px;font-size:15px;padding:4px 12px}
+.scrnav{justify-content:space-between}
+.scrnav .b:disabled{opacity:.35;cursor:default}
