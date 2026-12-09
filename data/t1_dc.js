@@ -584,7 +584,7 @@
       return step('1 · Remove R<sub>5</sub>: two plain dividers',
         `<p>With R<sub>5</sub> out, each side is a plain divider across V<sub>s</sub>. V<sub>A</sub> sits across R<sub>2</sub> and V<sub>B</sub> across R<sub>4</sub>, so those go on top.</p>` +
         cfig(pairs, () => F.aut25a(v, { hl: ['noR5'], noval: true })) +
-        D(T`V_A = ${ca(T`V_s\frac{R_2}{R_1+R_2}`)} = ${st(VA, 'V')}, \qquad V_B = ${cb(T`V_s\frac{R_4}{R_3+R_4}`)} = ${st(VB, 'V')}`) +
+        D(T`V_A = V_s\,${ca(T`\frac{R_2}{R_1+R_2}`)} = ${st(VA, 'V')}, \qquad V_B = V_s\,${cb(T`\frac{R_4}{R_3+R_4}`)} = ${st(VB, 'V')}`) +
         D(T`V_{th} = V_A - V_B = ${st(VA - VB, 'V')}`)) +
         step('2 · Kill V<sub>s</sub> (short it) → R<sub>th</sub>',
           `<p>With V<sub>s</sub> shorted, the top and bottom rails are one node. From A: R<sub>1</sub>∥R<sub>2</sub> to that node, then R<sub>3</sub>∥R<sub>4</sub> to B — <b>exactly HW 0 Q1(d)</b>.</p>` +
