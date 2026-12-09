@@ -301,4 +301,151 @@
           'Set |H| = 1: the two brackets under the square roots must multiply to (R<sub>3</sub>/R<sub>1</sub>)².' + (small ? ' τ<sub>2</sub> is tiny, so its bracket is 1.' : ' Both time constants matter here, so it is a quadratic in ω².')) +
         tip('0 dB means "as big as the input". Past this frequency the circuit makes the signal smaller, not bigger.'); },
   });
+  // ================================================================ 6.4 EQUIVALENT CAPACITANCE
+  LK.add({
+    id: 'hwx-ceq-v', topic: 'trans', src: tw('hw2-1a'),
+    title: 'Six capacitors on a DC source → charge, and the voltage across C<sub>1</sub>',
+    params: ps('hw2-1a', { V: p(12, 'V', null, 0, pk([6, 9, 12])) }),
+    ask: 'A DC voltage V is applied between A and B (+ on A), and the capacitors start uncharged. Calculate (a) the charge that flows onto the network, and (b) the voltage across C<sub>1</sub>.',
+    fig: (v) => F.h2a(v),
+    calc: (v) => { const a = Q('hw2-1a').calc(v), Qc = a.Cab * v.V; return { ...a, Qc, V1: Qc / v.C1, Va: Qc / a.Ca, Vb: Qc / a.Cb }; },
+    answers: [{ k: 'Qc', label: 'Charge', unit: 'C' }, { k: 'V1', label: 'Voltage across C<sub>1</sub>', unit: 'V' }],
+    ac: (v) => ({ w: 1e6, net: [['V', 'A', '0', v.V], ['C', 'A', '1', v.C1], ['C', '1', '2', v.C2], ['C', '1', '2', v.C3], ['C', '2', '0', v.C4], ['C', '2', '0', v.C5], ['C', '2', '0', v.C6]], probe: (s, c) => ({ V1: c.abs(c.sub(s.v('A'), s.v('1'))) }) }),
+    hints: ['Find C<sub>AB</sub> first, exactly as in the homework. Then Q = C<sub>AB</sub>V.', 'Capacitors in series all carry the same charge. So V<sub>1</sub> = Q/C<sub>1</sub>.'],
+    sol: (v, a) => { const pF = (c) => n4(c * 1e12);
+      return step('1 · Equivalent capacitance (the homework)', cfig({ C2: 'a', C3: 'a', C4: 'b', C5: 'b', C6: 'b' }, () => F.h2a(v, { noval: true })) + D(T`${ca(T`C_a = C_2 + C_3 = ${pF(a.Ca)}\ \mathrm{pF}`)} \qquad ${cb(T`C_b = C_4 + C_5 + C_6 = ${pF(a.Cb)}\ \mathrm{pF}`)}`) + D(T`\frac{1}{C_{AB}} = \frac{1}{C_1} + \frac{1}{C_a} + \frac{1}{C_b} \;\Rightarrow\; C_{AB} = ${st(a.Cab, 'F', 4)}`), 'Parallel groups add. What is left is a chain of three: C<sub>1</sub>, C<sub>a</sub>, C<sub>b</sub>.') +
+        step('2 · (a) Charge', D(T`Q = C_{AB}\,V = ${st(a.Cab, 'F', 4)}\times${gt(v.V, 'V')} = \boxed{${st(a.Qc, 'C')}}`), 'Q = CV for the whole network.') +
+        step('3 · (b) Voltage across C<sub>1</sub>', D(T`V_1 = \frac{Q}{C_1} = \frac{${st(a.Qc, 'C', 4)}}{${gt(v.C1, 'F')}} = \boxed{${st(a.V1, 'V')}}`), 'In a series chain the same charge sits on every capacitor, because whatever leaves one plate has nowhere to go but the next.') +
+        tip('Check: the three voltages add up to V. ' + U.si(a.V1, 'V') + ' + ' + U.si(a.Va, 'V') + ' + ' + U.si(a.Vb, 'V') + ' = ' + U.si(a.V1 + a.Va + a.Vb, 'V') + '. The <b>smallest</b> capacitor takes the biggest share, the opposite of resistors in series.'); },
+  });
+  F.ceq2 = (v, x = {}) => w(S.term([30, 90], 'A') + S.wire([[30, 90], [80, 90]]) + S.wire([[80, 50], [80, 130]]) + S.C([80, 50], [260, 50], { lab: 'C1', val: val(x, v, 'C1', 'F') }) +
+    S.C([80, 130], [170, 130], { lab: 'C2', side: 'bottom', val: val(x, v, 'C2', 'F') }) + S.C([170, 130], [260, 130], { lab: 'C3', side: 'bottom', val: val(x, v, 'C3', 'F') }) + S.wire([[260, 50], [260, 130]]) +
+    S.C([260, 90], [360, 90], { lab: 'C4', val: val(x, v, 'C4', 'F') }) + S.term([360, 90], 'B', 'right') + S.dot([80, 90]) + S.dot([260, 90]), 410, 185);
+  const cq = (b) => p(b, 'F', null, 0, pk([470e-12, 1e-9, 2.2e-9, 3.3e-9, 4.7e-9]));
+  LK.add({
+    id: 'hwx-ceq2', topic: 'trans', src: tw('hw2-1a', 'changed circuit'),
+    title: 'Equivalent capacitance: a series pair inside a parallel group',
+    params: { C1: cq(1e-9), C2: cq(2.2e-9), C3: cq(4.7e-9), C4: cq(3.3e-9) },
+    ask: 'Calculate the equivalent capacitance C<sub>AB</sub> between nodes A and B.',
+    fig: (v) => F.ceq2(v),
+    calc: (v) => { const Cs = v.C2 * v.C3 / (v.C2 + v.C3), Cp = v.C1 + Cs; return { Cs, Cp, Cab: Cp * v.C4 / (Cp + v.C4) }; },
+    answers: [{ k: 'Cab', label: 'C<sub>AB</sub>', unit: 'F' }],
+    ac: (v) => ({ w: 1e6, net: [['I', '0', 'A', 1], ['C', 'A', 'm', v.C1], ['C', 'A', 'k', v.C2], ['C', 'k', 'm', v.C3], ['C', 'm', '0', v.C4]], probe: (s, c) => ({ Cab: 1 / (1e6 * c.abs(s.v('A'))) }) }),
+    hints: ['Work from the inside out. C<sub>2</sub> and C<sub>3</sub> are in a chain: series.', 'That pair shares both ends with C<sub>1</sub>: parallel. Then C<sub>4</sub> is in series with the lot.'],
+    sol: (v, a) => { const pF = (c) => n4(c * 1e12);
+      return step('1 · Innermost pair: series', cfig({ C2: 'a', C3: 'a' }, () => F.ceq2(v, { noval: true })) + D(T`${ca(T`C_s = \frac{C_2C_3}{C_2 + C_3} = \frac{${pF(v.C2)}\times${pF(v.C3)}}{${pF(v.C2)} + ${pF(v.C3)}} = ${pF(a.Cs)}\ \mathrm{pF}`)}`), 'C<sub>2</sub> and C<sub>3</sub> are in a chain with nothing else joined between them. Series capacitors: product over sum.') +
+        step('2 · In parallel with C<sub>1</sub>', D(T`C_p = C_1 + C_s = ${pF(v.C1)} + ${pF(a.Cs)} = ${pF(a.Cp)}\ \mathrm{pF}`), 'The pair and C<sub>1</sub> share both ends. Parallel capacitors add.') +
+        step('3 · In series with C<sub>4</sub>', D(T`C_{AB} = \frac{C_p\,C_4}{C_p + C_4} = \frac{${pF(a.Cp)}\times${pF(v.C4)}}{${pF(a.Cp)} + ${pF(v.C4)}}\ \mathrm{pF} = \boxed{${st(a.Cab, 'F')}}`), 'What is left is a chain of two.') +
+        tip('Same moves as an equivalent-resistance question, with the two rules swapped: capacitors <b>add in parallel</b> and use <b>product over sum in series</b>.'); },
+  });
+
+  // ================================================================ 6.1 STEP OR SWITCH (HW 2 Q1(d) circuit)
+  LK.add({
+    id: 'hwx-step-t', topic: 'trans', src: tw('hw2-1d'),
+    title: 'Switch closes onto a charged capacitor → when does it reach a given voltage?',
+    params: { Vs: p(5, 'V', null, 0, pk([3, 5, 6])), V0: p(9, 'V', null, 0, pk([9, 12])), R: p(1000, 'Ω', null, 0, rR(1000, 4700)), C: p(220e-9, 'F', null, 0, pk([100e-9, 220e-9, 330e-9])), Vx: p(6, 'V', null, 0, pk([7, 8])) },
+    ask: 'Before t = 0 the switch is open and V<sub>c</sub> = V<sub>0</sub>. The switch closes at t = 0. Calculate (a) the time at which V<sub>c</sub> has fallen to V<sub>x</sub>, and (b) the current that flows from the source towards the capacitor just after the switch closes.',
+    fig: (v) => F.h2d(v),
+    calc: (v) => { const tau = v.R * v.C, ratio = (v.V0 - v.Vs) / (v.Vx - v.Vs); return { tau, ratio, tx: tau * Math.log(ratio), I0: (v.Vs - v.V0) / v.R, Vxc: v.Vx }; },
+    answers: [{ k: 'tx', label: 'Time to reach V<sub>x</sub>', unit: 's' }, { k: 'I0', label: 'Current at t = 0<sup>+</sup>', unit: 'A' }],
+    tran: (v) => { const tau = v.R * v.C, tx = tau * Math.log((v.V0 - v.Vs) / (v.Vx - v.Vs)); return { net: [['V', '1', '0', (tt) => (tt < 0 ? v.V0 : v.Vs)], ['R', '1', '2', v.R], ['C', '2', '0', v.C]], t0: -12 * tau, t1: tx, steps: 40000, probe: (r) => ({ Vxc: r.end('2') }) }; },
+    hints: ['Write V<sub>c</sub>(t) with the one formula, then set it equal to V<sub>x</sub>.', 'Just after the switch closes the capacitor is still at V<sub>0</sub>.'],
+    sol: (v, a) => step('1 · The formula for this circuit', D(T`V_c(t) = V_s + (V_0 - V_s)\,e^{-t/\tau} \qquad \tau = RC = ${n4(v.R)}\times${gt(v.C, 'F')} = ${st(a.tau, 's', 4)}`), 'Start value V<sub>0</sub> (it cannot jump), final value V<sub>s</sub> (the capacitor ends up as a gap), and τ = RC.') +
+      step('2 · (a) Set V<sub>c</sub> = V<sub>x</sub> and solve for t', D(T`e^{-t/\tau} = \frac{V_x - V_s}{V_0 - V_s} \;\Rightarrow\; t = \tau\,\ln\!\Big(\frac{V_0 - V_s}{V_x - V_s}\Big) = ${st(a.tau, 's', 4)}\times\ln\!\Big(\frac{${n4(v.V0 - v.Vs)}}{${n4(v.Vx - v.Vs)}}\Big) = \boxed{${st(a.tx, 's')}}`), 'Get the exponential on its own, then take the natural log of both sides. Flipping the fraction removes the minus sign.') +
+      step('3 · (b) Current just after the switch closes', D(T`I(0^+) = \frac{V_s - V_c(0)}{R} = \frac{${gt(v.Vs, 'V')} - ${gt(v.V0, 'V')}}{${n4(v.R)}} = \boxed{${st(a.I0, 'A')}}`), 'The capacitor is still at V<sub>0</sub>, so R has V<sub>s</sub> on one end and V<sub>0</sub> on the other. The answer is negative: the capacitor is above the source, so current flows back into the source.') +
+      tip('ln(' + U.num(a.ratio, 3) + ') = ' + U.num(Math.log(a.ratio), 3) + ', so the answer is ' + U.num(Math.log(a.ratio), 3) + ' time constants. "Find the time" always ends with a natural log.'),
+  });
+
+  // ================================================================ 5.3 AVERAGE POWER (HW 3 Q1(d) circuit)
+  LK.add({
+    id: 'hwx-pavg-r1', topic: 'pow', src: tw('hw3-1d'),
+    title: 'Series RC load → power lost in R<sub>1</sub> and power from the source',
+    params: ps('hw3-1d'),
+    ask: 'V<sub>s</sub> is a sinusoid of V<sub>pp</sub> peak-to-peak at frequency f. Calculate (a) the average power dissipated in R<sub>1</sub>, and (b) the average power supplied by the source.',
+    fig: (v) => F.h3d(v),
+    calc: (v) => { const a = Q('hw3-1d').calc(v); return { ...a, P1: 0.5 * a.I * a.I * v.R1, Ps: 0.5 * a.I * a.I * a.Rt, pf: a.Rt / a.Zt }; },
+    answers: [{ k: 'P1', label: 'Average power in R<sub>1</sub>', unit: 'W' }, { k: 'Ps', label: 'Average source power', unit: 'W' }],
+    ac: (v) => ({ w: TAU * v.f, net: [['V', 's', '0', v.Vpp / 2], ['R', 's', 'a', v.R1], ['L', 'a', 'b', v.L2], ['C', 'b', 'c', v.C3], ['R', 'c', '0', v.R4]], probe: (s, c) => { const I = c.abs(s.v('c')) / v.R4; return { P1: 0.5 * I * I * v.R1, Ps: 0.5 * I * I * (v.R1 + v.R4) }; } }),
+    hints: ['Same loop, same peak current as the homework.', 'Only resistors use average power. The source supplies what the resistors use.'],
+    sol: (v, a) => step('1 · Peak current (the homework)', cfig({ R1: 'a', R4: 'a', L2: 'b', C3: 'b' }, () => F.h3d(v, { noval: true })) + D(T`|Z| = \sqrt{${ca('(R_1 + R_4)^2')} + ${cb('(X_L - X_C)^2')}} = ${st(a.Zt, 'Ω', 4)} \qquad I_{pk} = \frac{V_m}{|Z|} = \frac{${gt(a.Vm, 'V')}}{${st(a.Zt, 'Ω', 4)}} = ${st(a.I, 'A', 4)}`), 'V<sub>m</sub> is half of the peak-to-peak value. X<sub>C</sub> = ' + U.si(a.XC, 'Ω', 4) + ' and X<sub>L</sub> = ' + U.si(a.XL, 'Ω', 3) + '.') +
+      step('2 · (a) Power in R<sub>1</sub>', D(T`P(R_1) = \tfrac12\,I_{pk}^2\,R_1 = \tfrac12\times(${st(a.I, 'A', 4)})^2\times${n4(v.R1)} = \boxed{${st(a.P1, 'W')}}`), 'The same current flows in every part of the loop.') +
+      step('3 · (b) Power from the source', D(T`P_s = \tfrac12\,I_{pk}^2\,(R_1 + R_4) = \tfrac12\times(${st(a.I, 'A', 4)})^2\times${n4(a.Rt)} = \boxed{${st(a.Ps, 'W')}}`), 'Capacitors and inductors use no average power. So everything the source supplies ends up in the two resistors.') +
+      tip('Same number from the source side: P = ½V<sub>m</sub>I<sub>pk</sub>cos φ, with cos φ = (R<sub>1</sub> + R<sub>4</sub>)/|Z| = ' + U.num(a.pf, 3) + '. That cos φ is the power factor.'),
+  });
+
+  // ================================================================ 3.5 PASSIVE FILTER (HW 3 Q2 circuit)
+  LK.add({
+    id: 'hwx-h3q-r1', topic: 'opamp', src: tw('hw3-q2', 'same circuit', '20%'),
+    title: 'RC network → the voltage across R<sub>1</sub> instead of the output',
+    params: ps('hw3-q2'), hideParams: ['Vi'],
+    ask: 'Let V<sub>R1</sub> be the voltage across R<sub>1</sub> (+ on the source side). Calculate the magnitude and the angle of H<sub>1</sub> = V<sub>R1</sub>/V<sub>in</sub> at frequency f.',
+    fig: (v) => F.h3q(v),
+    calc: (v) => { const a = Q('hw3-q2').calc(v); return { ...a, H1m: v.R1 / a.dm, H1p: -a.dp }; },
+    answers: [{ k: 'H1m', label: '|H<sub>1</sub>|', unit: '' }, { k: 'H1p', label: '∠H<sub>1</sub>', unit: '°' }],
+    ac: (v) => ({ w: TAU * v.f, net: [['V', 'i', '0', 1], ['R', 'i', 'a', v.R1], ['R', 'a', 'b', v.R2], ['C', 'a', 'b', v.C3], ['C', 'b', '0', v.C4]], probe: (s, c) => { const d = c.sub(s.v('i'), s.v('a')); return { H1m: c.abs(d), H1p: c.deg(d) }; } }),
+    hints: ['It is the same divider. Only the part on top of the fraction changes: Z<sub>1</sub> instead of Z<sub>4</sub>.', 'The bottom of the fraction is the same complex number as in the homework.'],
+    sol: (v, a) => step('1 · Same divider, different part on top', cfig({ R1: 'a', R2: 'b', C3: 'b', C4: 'c' }, () => F.h3q(v, { noval: true })) + D(T`H_1 = \frac{${ca('Z_1')}}{${ca('Z_1')} + ${cb(T`\dfrac{Z_2Z_3}{Z_2 + Z_3}`)} + ${cc('Z_4')}}`), 'One current flows through Z<sub>1</sub>, the pair and Z<sub>4</sub>. Each part gets its share of V<sub>in</sub>. For the voltage across R<sub>1</sub>, Z<sub>1</sub> goes on top.') +
+      step('2 · The bottom (from the homework)', D(T`Z_1 + Z_p + Z_4 = ${B.cT([a.dr, a.di], 4)} = ${n4(a.dm)}\angle ${n4(a.dp)}^\circ\ \Omega`), 'X<sub>3</sub> = ' + U.si(a.X3, 'Ω', 4) + ', X<sub>4</sub> = ' + U.si(a.X4, 'Ω', 4) + ', the pair is ' + B.cT([a.pr, a.pi], 4).replace('j', 'j ') + ' Ω. Add real to real and imaginary to imaginary.') +
+      step('3 · Magnitude and angle', D(T`|H_1| = \frac{R_1}{|\text{bottom}|} = \frac{${n4(v.R1)}}{${n4(a.dm)}} = \boxed{${n4(a.H1m)}} \qquad \angle H_1 = 0^\circ - (${n4(a.dp)}^\circ) = \boxed{${st(a.H1p, '°')}}`), 'R<sub>1</sub> is real, so its angle is 0°. Divide: magnitudes divide, angles subtract.') +
+      tip('V<sub>R1</sub> leads V<sub>in</sub> (positive angle) while V<sub>out</sub> on the capacitor lags it. The parts of a divider do not have to be in step with each other. They only have to add up, as phasors, to V<sub>in</sub>.'),
+  });
+
+  // ================================================================ 5.2 MAXIMUM POWER (HW 4 Q1(a) circuit)
+  const pmNet = (v, n, CS) => [['V', 's', '0', v.Vm], ['R', 's', 'a', v.RS], ['C', 'a', 'p', CS], ['XF', 'p', '0', 'q', '0', n], ['R', 'q', 'r', v.RL], ['L', 'r', '0', v.L]];
+  LK.add({
+    id: 'hwx-pmax-n', topic: 'pow', src: tw('hw4-1a'),
+    title: 'Choose the turns ratio <b>and</b> C<sub>S</sub> for maximum power',
+    params: { RS: p(1000, 'Ω', null, 0, rR()), RL: p(40, 'Ω', null, 0, pk([8, 16, 40])), L: p(1e-6, 'H', null, 0, pk([1e-6, 10e-6, 100e-6])), Vm: p(1, 'V', null, 0, pk([1, 2, 5])), f: p(12.75e3, 'Hz', null, 0, pk([5e3, 12.75e3, 20e3])) },
+    ask: 'V<sub>S</sub> is a sinewave of amplitude V<sub>m</sub> at frequency f. This time you may choose both the turns ratio n = N<sub>1</sub>/N<sub>2</sub> and C<sub>S</sub>. Calculate (a) n and (b) C<sub>S</sub> for maximum power in the load (R<sub>L</sub> and L), and (c) that maximum power.',
+    fig: (v) => F.h4a(v),
+    calc: (v) => { const om = TAU * v.f, n = Math.sqrt(v.RS / v.RL), XL = om * v.L, Xr = n * n * XL; return { om, n, XL, Xr, CS: 1 / (om * Xr), Pmax: v.Vm * v.Vm / (8 * v.RS) }; },
+    answers: [{ k: 'n', label: 'n = N<sub>1</sub>/N<sub>2</sub>', unit: '' }, { k: 'CS', label: 'C<sub>S</sub>', unit: 'F' }, { k: 'Pmax', label: 'Maximum load power', unit: 'W' }],
+    chk: (v, a, { ac, cx }) => { const P = (n, C) => { const s = ac(pmNet(v, n, C), a.om), I2 = cx.abs(cx.sub(s.v('q'), s.v('r'))) / v.RL; return 0.5 * I2 * I2 * v.RL; };
+      return [['Pmax', P(a.n, a.CS), a.Pmax], ['n and CS are the best choice', Math.max(P(a.n * 1.3, a.CS), P(a.n / 1.3, a.CS), P(a.n, a.CS * 1.5), P(a.n, a.CS / 1.5)) < P(a.n, a.CS) ? 1 : 0, 1]]; },
+    hints: ['Two conditions for a full match: the moved resistance equals R<sub>S</sub>, and the reactances cancel.', 'When both hold, the load gets V<sub>m</sub>²/(8R<sub>S</sub>).'],
+    sol: (v, a) => step('1 · Move the load to the source side', cfig({ RS: 'a', RL: 'a', CS: 'b', L: 'b' }, () => F.h4a(v, { noval: true })) + D(T`Z_{total} = ${ca('R_S + n^2R_L')} + j\,${cb(T`\Big(n^2\omega L - \frac{1}{\omega C_S}\Big)`)}`), 'Through the transformer the load looks n² times bigger. It sits in one loop with R<sub>S</sub> and C<sub>S</sub>.') +
+      step('2 · (a) Match the resistances', D(T`n^2R_L = R_S \;\Rightarrow\; n = \sqrt{\frac{R_S}{R_L}} = \sqrt{\frac{${n4(v.RS)}}{${n4(v.RL)}}} = \boxed{${n4(a.n)}}`), 'A source with resistance R<sub>S</sub> gives the most power to a resistance equal to R<sub>S</sub>. The turns ratio is what lets you make R<sub>L</sub> look like R<sub>S</sub>.') +
+      step('3 · (b) Cancel the reactance', D(T`\frac{1}{\omega C_S} = n^2\omega L = ${n4(a.n * a.n)}\times${n4(a.XL)} = ${st(a.Xr, 'Ω', 4)} \;\Rightarrow\; C_S = \frac{1}{${n4(a.om)}\times${n4(a.Xr)}} = \boxed{${st(a.CS, 'F')}}`), 'ω = 2πf = ' + U.num(a.om, 4) + ' rad/s. C<sub>S</sub> must cancel the inductor as seen from the source side, so use the n from part (a).') +
+      step('4 · (c) The power', D(T`I_{1,pk} = \frac{V_m}{2R_S} \qquad P_{max} = \tfrac12\,I_{1,pk}^2\,R_S = \frac{V_m^2}{8R_S} = \frac{(${gt(v.Vm, 'V')})^2}{8\times${n4(v.RS)}} = \boxed{${st(a.Pmax, 'W')}}`), 'Matched: the source sees R<sub>S</sub> + R<sub>S</sub>, and half of the voltage is across the moved load.') +
+      tip('In the homework n was fixed, so only C<sub>S</sub> could be chosen. V<sub>m</sub>²/(8R<sub>S</sub>) is the ceiling: no choice of load can take more than that from this source.'),
+  });
+
+  // ================================================================ 4.3 DIODE ON OR OFF (HW 4 Q1(b), diodes turned round)
+  LK.add({
+    id: 'hwx-di-up', topic: 'diode', src: tw('hw4-1b', 'changed circuit'),
+    title: 'Two diodes pulling one node up',
+    params: { VS: p(1, 'V', null, 0, pk([0.5, 1, 1.5])), RS: p(1000, 'Ω', null, 0, rR()), VA: p(3, 'V', null, 0, pk([2, 3, 5])), VB: p(4, 'V', null, 0, pk([2.5, 4, 6])), Vd: p(0.7, 'V') },
+    ask: 'The two diodes now point up, from their batteries towards the node. Calculate V<sub>out</sub> and the current I<sub>RS</sub> (in the direction of the arrow). Model each diode with a threshold voltage V<sub>d</sub>.',
+    fig: (v) => F.h4b(v, { up: true }),
+    calc: (v) => { const Ha = v.VA - v.Vd, Hb = v.VB - v.Vd, Vout = Math.max(v.VS, Ha, Hb); return { Ha, Hb, Vout, IRS: (v.VS - Vout) / v.RS }; },
+    answers: [{ k: 'Vout', label: 'V<sub>out</sub>', unit: 'V' }, { k: 'IRS', label: 'I<sub>RS</sub>', unit: 'A' }],
+    tran: (v) => ({ net: [['V', 's', '0', v.VS], ['R', 's', 'n', v.RS], ['D', 'a1', 'n', v.Vd], ['R', 'a', 'a1', 1e-3], ['V', 'a', '0', v.VA], ['D', 'b1', 'n', v.Vd], ['R', 'b', 'b1', 1e-3], ['V', 'b', '0', v.VB]], t0: 0, t1: 1e-3, steps: 40, tol: 1e-5, probe: (r) => ({ Vout: r.end('n'), IRS: (v.VS - r.end('n')) / v.RS }) }),
+    hints: ['Pretend both diodes are off: the node sits at V<sub>S</sub>.', 'A diode pointing up conducts when the node is at least one drop <b>below</b> its battery. This time the higher limit wins.'],
+    sol: (v, a) => { const hi = a.Ha >= a.Hb ? 'A' : 'B', lo = hi === 'A' ? 'B' : 'A', Vlo = hi === 'A' ? v.VB : v.VA;
+      return step('1 · Pretend both diodes are off', D(T`I_{RS} = 0 \;\Rightarrow\; V_{out} = V_S = ${gt(v.VS, 'V')}`), 'Same first move as the homework: guess, work it out, check.') +
+        step('2 · When would each diode switch on?', D(T`D_A:\ V_{out} \le V_A - V_d = ${gt(a.Ha, 'V')} \qquad\quad D_B:\ V_{out} \le V_B - V_d = ${gt(a.Hb, 'V')}`), 'The arrows point from the batteries to the node. A diode conducts once the node is one drop below its battery. ' + U.given(v.VS, 'V') + ' is below both limits, so the guess was wrong.') +
+        step('3 · The higher limit wins', cfig({ ['D' + hi]: 'b', ['D' + lo]: 'a' }, () => F.h4b(v, { noval: true, up: true, st: { A: hi === 'A', B: hi === 'B' } })) + D(T`V_{out} = V_${hi} - V_d = \boxed{${st(a.Vout, 'V')}}`) + D(T`D_${lo}:\ V_${lo} - V_{out} = ${gt(Vlo, 'V')} - ${st(a.Vout, 'V', 4)} = ${st(Vlo - a.Vout, 'V', 3)} < ${U.num(v.Vd, 2)}\ \mathrm{V} \;\Rightarrow\; \text{OFF}`),
+          'D<sub>' + hi + '</sub> lifts the node to ' + U.given(Math.max(a.Ha, a.Hb), 'V') + '. With the node that high, D<sub>' + lo + '</sub> has less than its threshold across it, so it is off.') +
+        step('4 · The current', D(T`I_{RS} = \frac{V_S - V_{out}}{R_S} = \frac{${gt(v.VS, 'V')} - ${st(a.Vout, 'V', 4)}}{${n4(v.RS)}} = \boxed{${st(a.IRS, 'A')}}`), 'Negative: the node is above V<sub>S</sub>, so the current flows from the node back into the source, against the arrow.') +
+        tip('Diodes pulling a node <b>down</b>: the lowest limit wins (the homework). Diodes pulling it <b>up</b>: the highest wins. Either way only one of them conducts.'); },
+  });
+
+  // ================================================================ 4.2 RECTIFIER AND SMOOTHING (HW 4 Q1(d) circuit)
+  LK.add({
+    id: 'hwx-rect-c', topic: 'diode', src: tw('hw4-1d'),
+    title: 'Half-wave rectifier → choose C for a given ripple',
+    params: { A: p(5, 'V', null, 0, pk([5, 8, 10])), f: p(1000, 'Hz', null, 0, pk([500, 1000, 2000])), Vd: p(0.7, 'V'), RL: p(1000, 'Ω', null, 0, rR(1000, 4700)), dV: p(0.5, 'V', null, 0, pk([0.2, 0.5])) },
+    ask: 'V<sub>S</sub> is a sinewave of amplitude A and frequency f, and the diode has a threshold V<sub>d</sub>. The output must not droop by more than ΔV between peaks. (a) Estimate the capacitor needed. (b) With that capacitor, estimate the average output voltage.',
+    fig: (v) => F.h4d(v, { cq: true }),
+    calc: (v) => { const Vmax = v.A - v.Vd, T0 = 1 / v.f, C = Vmax * T0 / (v.RL * v.dV); return { Vmax, T0, C, tau: v.RL * C, Vavg: Vmax - v.dV / 2 }; },
+    answers: [{ k: 'C', label: 'C', unit: 'F' }, { k: 'Vavg', label: 'Average V<sub>out</sub>', unit: 'V' }],
+    chk: (v, a, { tran }) => { const r = tran([['V', '1', '0', (t) => v.A * Math.sin(TAU * v.f * t)], ['D', '1', '2', v.Vd], ['C', '2', '0', a.C], ['R', '2', '0', v.RL]], 0, 6 / v.f, 60000), rip = r.max('2', 4 / v.f, 6 / v.f) - r.min('2', 4 / v.f, 6 / v.f);
+      return [['ripple within the limit', rip <= v.dV && rip >= 0.7 * v.dV ? 1 : 0, 1], ['average', r.avg('2', 4 / v.f, 6 / v.f), a.Vavg, 0.03]]; },
+    hints: ['The peak is A − V<sub>d</sub>. Between peaks the capacitor feeds R<sub>L</sub> on its own for about one period.', 'For a small droop the exponential is nearly a straight line: ΔV ≈ V<sub>max</sub> × T/(R<sub>L</sub>C).'],
+    sol: (v, a) => step('1 · The peak', D(T`V_{max} = A - V_d = ${gt(v.A, 'V')} - ${U.num(v.Vd, 2)} = ${st(a.Vmax, 'V')}`), 'At the top of the sine the diode conducts and the capacitor charges to one drop below the source.') +
+      step('2 · The droop between peaks', D(T`\Delta V \approx V_{max}\,\frac{T}{R_LC} \qquad T = \frac{1}{f} = ${st(a.T0, 's', 4)}`), 'After the peak the diode is off and the capacitor discharges into R<sub>L</sub> for about one period. A small droop means t is much less than τ, and then V<sub>max</sub>(1 − e<sup>−T/τ</sup>) ≈ V<sub>max</sub>T/τ.') +
+      step('3 · (a) Solve for C', D(T`C = \frac{V_{max}\,T}{R_L\,\Delta V} = \frac{${st(a.Vmax, 'V', 4)}\times${st(a.T0, 's', 4)}}{${n4(v.RL)}\times${gt(v.dV, 'V')}} = \boxed{${st(a.C, 'F')}}`), 'Rearrange the droop formula.') +
+      step('4 · (b) Average output', D(T`V_{avg} \approx V_{max} - \frac{\Delta V}{2} = ${st(a.Vmax, 'V', 4)} - ${st(v.dV / 2, 'V', 3)} = \boxed{${st(a.Vavg, 'V')}}`), 'The output saws between V<sub>max</sub> and V<sub>max</sub> − ΔV, so its average sits about halfway.') +
+      tip('This is the homework run backwards: there C was given and you found the minimum. The estimate is on the safe side, because the diode comes back on a little before a full period is up. Here τ = R<sub>L</sub>C = ' + U.si(a.tau, 's') + ', which is ' + U.num(a.tau / a.T0, 3) + ' periods.'),
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

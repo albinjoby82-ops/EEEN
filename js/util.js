@@ -50,7 +50,7 @@
   // Parse an answer: "2.01", "2.01m", "2.01 mA", "2.01e-3", "-1.2k"
   function parse(str, shownScale) {
     if (str == null) return NaN;
-    let s = String(str).trim().replace(/,/g, '.').replace(/\s+/g, '').replace(/dB|Hz|[VAWΩΩFHSs]$|ohms?|°|deg/gi, '').replace(/[VAW]$/, '');
+    let s = String(str).trim().replace(/,/g, '.').replace(/\s+/g, '').replace(/dB|Hz|[VAWΩΩFHSsC]$|ohms?|°|deg/gi, '').replace(/[VAW]$/, '');
     if (!s) return NaN;
     const m = /^([+\-−]?\d*\.?\d+(?:e[+\-]?\d+)?)([GMkmuµnp]?)$/i.exec(s.replace('−', '-'));
     if (!m) return NaN;

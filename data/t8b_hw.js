@@ -157,7 +157,7 @@
   // ---------------------------------------------------------------- HW 4 Q1(b)  two diodes pulling one node down
   F.h4b = (v, x = {}) => { const dc = (k) => (x.st ? (x.st[k] ? CH.b : CH.a) : undefined), tag = (k, px) => (x.st ? S.text([px - 14, 96], x.st[k] ? 'ON' : 'OFF', { anchor: 'end', c: dc(k), cls: 'sl b' }) : '');
     return w(S.V([40, 60], [40, 210], { lab: 'VS', side: 'left', val: val(x, v, 'VS', 'V') }) + S.R([40, 60], [150, 60], { lab: 'RS', val: val(x, v, 'RS', 'Ω') }) + S.wire([[150, 60], [330, 60]]) +
-      S.D([210, 60], [210, 125], { lab: 'DA' }) + S.V([210, 125], [210, 210], { lab: 'VA', val: val(x, v, 'VA', 'V') }) + S.D([300, 60], [300, 125], { lab: 'DB' }) + S.V([300, 125], [300, 210], { lab: 'VB', val: val(x, v, 'VB', 'V') }) +
+      S.D(x.up ? [210, 125] : [210, 60], x.up ? [210, 60] : [210, 125], { lab: 'DA' }) + S.V([210, 125], [210, 210], { lab: 'VA', val: val(x, v, 'VA', 'V') }) + S.D(x.up ? [300, 125] : [300, 60], x.up ? [300, 60] : [300, 125], { lab: 'DB' }) + S.V([300, 125], [300, 210], { lab: 'VB', val: val(x, v, 'VB', 'V') }) +
       S.wire([[40, 210], [330, 210]]) + S.gnd([125, 210]) + S.dot([210, 60]) + S.dot([300, 60]) + S.dot([210, 210]) + S.dot([300, 210]) + S.arrow([172, 60], 'r', sub('I', 'RS'), { ty: 48 }) + tag('A', 210) + tag('B', 300) +
       S.vmark([400, 74], [400, 196], 'Vout', { dx: 22 }) + (x.extra || ''), 450, 250); };
   LK.add({
@@ -204,7 +204,7 @@
   });
 
   // ---------------------------------------------------------------- HW 4 Q1(d)  half-wave rectifier with a smoothing capacitor
-  F.h4d = (v, x = {}) => w(S.Vac([40, 60], [40, 200], { lab: 'VS', side: 'left', val: x.noval ? '' : U.given(v.A, 'V') + ' pk' }) + S.D([40, 60], [160, 60], { lab: 'DA' }) + S.C([160, 60], [160, 200], { lab: 'C', val: val(x, v, 'C', 'F') }) + S.wire([[160, 60], [270, 60]]) +
+  F.h4d = (v, x = {}) => w(S.Vac([40, 60], [40, 200], { lab: 'VS', side: 'left', val: x.noval ? '' : U.given(v.A, 'V') + ' pk' }) + S.D([40, 60], [160, 60], { lab: 'DA' }) + S.C([160, 60], [160, 200], { lab: 'C', val: x.cq ? '?' : val(x, v, 'C', 'F') }) + S.wire([[160, 60], [270, 60]]) +
     S.R([270, 60], [270, 200], { lab: 'RL', val: val(x, v, 'RL', 'Ω') }) + S.wire([[40, 200], [270, 200]]) + S.gnd([100, 200]) + S.dot([160, 60]) + S.dot([160, 200]) + S.vmark([345, 80], [345, 182], 'Vout', { dx: 22 }), 400, 240);
   const h4d = (v) => { const A = v.A, Vd = v.Vd, w0 = TAU * v.f, T0 = 1 / v.f, tau = v.RL * v.C, k = w0 * tau, Vmax = A - Vd, bis = (fn, lo, hi) => { for (let i = 0; i < 90; i++) { const m = (lo + hi) / 2; if (fn(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
     const thOff = bis((th) => A * k * Math.cos(th) + A * Math.sin(th) - Vd, Math.PI / 2, Math.PI), Voff = A * Math.sin(thOff) - Vd;   // diode current falls to zero just after the peak
