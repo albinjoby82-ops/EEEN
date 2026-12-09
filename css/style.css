@@ -59,6 +59,13 @@ nav .sub{color:var(--mute);margin:2px 0 14px}
 .tag{display:inline-block;color:#b45309;font-size:11.5px;letter-spacing:1px;white-space:nowrap;margin-right:5px;font-style:normal}
 .tag.new{background:#6d28d9;color:#fff;letter-spacing:.03em;font-weight:700;font-size:10.5px;padding:1px 5px}
 .tag.rare{border:1px solid #999;color:#777;letter-spacing:.03em;font-size:10.5px;padding:0 5px}
+.tag.hwb{background:#15803d;color:#fff;letter-spacing:.03em;font-weight:700;font-size:10.5px;padding:1px 6px;border-radius:2px}
+.part .gm .tag.hwb{margin-left:4px}.part.cur .gm .tag.hwb{background:#fff;color:#15803d}
+.topic.hashw{box-shadow:inset 3px 0 0 #15803d}
+.qlink .rw.hwq{border-color:#15803d;color:#15803d;opacity:1;font-weight:700}.qlink.on .rw.hwq{color:inherit;border-color:currentColor}
+.hwline{border-left:4px solid #15803d;background:#f0fdf4;padding:7px 12px;margin:8px 0;font-size:.95em}.hwline .tag.hwb{font-size:12px}
+.qb.hw .role b,.qb.hwx .role b{background:#15803d;border-color:#15803d;color:#fff}.qb.hw .role,.qb.hwx .role{border-top-color:#15803d}
+.plan a .tag.hwb{margin:0 0 0 4px;font-size:9.5px;padding:0 4px}
 .src .tag{font-size:14px}.src .tag.new,.src .tag.rare{font-size:12px}
 .q50{color:var(--c)}
 /* a question: the small line */

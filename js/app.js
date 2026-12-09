@@ -33,7 +33,7 @@
   LK.path.forEach(function (t) {
     DATA.core.push({ title: t.name, col: t.col, n: t.n, topic: t, days: t.days, rows: t.types.map(function (y) {
       return { key: y.id, kind: 'type', title: y.name, type: y, num: y.num, mins: y.mins,
-        items: y.qs.map(function (id, i) { return item(i === 0 ? 'worked' : 'alone')(id); }), more: y.more.map(item('more')) };
+        items: y.qs.map(function (id, i) { return item(i === 0 ? 'worked' : 'alone')(id); }).concat(y.hw.map(function (id) { return item(LK.byId[id].src.type === 'hw' ? 'hw' : 'hwx')(id); })), more: y.more.map(item('more')) };
     }).concat([scrRow(t)]) });
   });
   // ---------- scrambled: every exam question in a block, random order, as printed, no type names ----------
@@ -58,10 +58,13 @@
   LK.papers.forEach(function (p, k) {
     DATA.papers.push({ title: p.code, sub: p.name, col: 'c' + (k % 6 + 1), n: k + 1, src: 'Past paper, in order, fully worked', html: RULES + '<p><b>What the papers tell you</b></p>' + INSIGHT, label: 'Exam rules and pacing', rows: p.qs.map(single(p, k)) });
   });
-  DATA.off.push({ title: 'Homework 0', col: 'c1', n: 1, src: 'Homework 0 · single-skill warm-ups for DC circuits', label: 'Why this is off the exam path',
-    html: '<p>The Homework 0 questions are single-skill versions of DC circuits. The exam path uses the exam versions instead, so these sit here as warm-ups.</p><p>The LTspice parts of the homework are left out. The exam is on paper, so you cannot be asked to simulate.</p><p>Only Homework 0 has been added so far.</p>',
-    rows: LK.homework.ids.map(single(null, 0)) });
-  DATA.off.push({ title: 'Basics drills', col: 'c2', n: 2, src: 'Random numbers every time', cards: LK.path[0].cards, label: 'Notes', rows: LK.homework.drills.map(single(null, 1)) });
+  var HWNOTE = '<p>Every question from this year\'s homework sheets, in order, with a full worked solution.</p><p><b>Your own numbers:</b> type your student number at the bottom of the sidebar. The values then match your sheet, so you can check what you handed in. It is saved on this device only.</p><p>The LTspice parts are left out. The exam is on paper, so you cannot be asked to simulate.</p><p>Each question also sits on its question-type page in the exam path, marked <b>HW</b>. Your ticks carry over.</p>';
+  var HWS = []; LK.homework.ids.forEach(function (id) { var n = LK.byId[id].src.hw; if (HWS.indexOf(n) < 0) HWS.push(n); }); HWS.sort();
+  HWS.forEach(function (n, k) {
+    DATA.off.push({ title: 'Homework ' + n, col: 'c' + (k % 6 + 1), n: k + 1, src: 'Homework ' + n + (n === 0 ? ' · practice sheet, DC warm-ups' : ' · this year\'s sheet, fully worked'), label: 'About the homework pages', html: HWNOTE,
+      rows: LK.homework.ids.filter(function (id) { return LK.byId[id].src.hw === n; }).map(single(null, k)) });
+  });
+  DATA.off.push({ title: 'Basics drills', col: 'c6', n: HWS.length + 1, src: 'Random numbers every time', cards: LK.path[0].cards, label: 'Notes', rows: LK.homework.drills.map(single(null, HWS.length)) });
   if (!DATA[mode]) mode = 'core';
 
   var pages, cur = 0, bs = {}, active = null, paperFor = null, openG = {}, moreOpen = false, allOpen = false;
@@ -100,7 +103,7 @@
     return v;
   }
   function randValues(q) { var v = {}; Object.keys(q.params).forEach(function (k) { var p = q.params[k]; v[k] = p.rand ? p.rand() : p.base; }); return v; }
-  var NICE = { Rl: 'R<sub>load</sub>', Ll: 'L<sub>load</sub>', Cl: 'C<sub>load</sub>', beta: 'β', om: 'ω' };
+  var NICE = { Rl: 'R<sub>load</sub>', Ll: 'L<sub>load</sub>', Cl: 'C<sub>load</sub>', beta: 'β', om: 'ω', Rpi: 'R<sub>π</sub>', Vpp: 'V<sub>pp</sub>', f1: 'f<sub>1</sub>' };
   function nm(k) { return NICE[k] || (k.length === 1 ? k : k.replace(/^([A-Za-z])(.+)$/, '$1<sub>$2</sub>')); }
   function given(q, v, mine) {
     if (q.hideGiven) return '';
@@ -177,7 +180,7 @@
   }
   function jump(id) { var b = document.getElementById('b-' + id); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start' }); }
   function setMode(m) { if (mode === m) return; mode = m; set('mode', mode); load(); restore(); go(cur); }
-  function nextTodo() { for (var k = 0; k < pages.length; k++) if (pages[k].kind !== 'plan' && pages[k].items.length && !done(pages[k]) && !(pages[k].kind === 'type' && pages[k].type.tag === 'rare')) return k; return -1; }
+  function nextTodo() { for (var k = 0; k < pages.length; k++) if (pages[k].kind !== 'plan' && pages[k].items.length && !done(pages[k]) && !(pages[k].kind === 'type' && pages[k].type.last)) return k; return -1; }
 
   // ---------- contents (left) ----------
   function nav() {
@@ -186,7 +189,7 @@
     n.appendChild(el('h1', '', 'EEEN Lock-In'));
     n.appendChild(el('div', 'sub sc', 'eeen20020 · electrical &amp; electronic circuits'));
     var ms = el('div', 'mode');
-    [['core', 'Exam path'], ['papers', 'Past papers'], ['off', 'Off path']].forEach(function (m) {
+    [['core', 'Exam path'], ['papers', 'Past papers'], ['off', 'Homework']].forEach(function (m) {
       var b = el('button', mode === m[0] ? 'on' : '', m[1]); b.onclick = function () { setMode(m[0]); }; ms.appendChild(b);
     });
     n.appendChild(ms);
@@ -200,7 +203,7 @@
       var bl = el('div', 'bml');
       if (!live.length) bl.appendChild(el('div', 'empty', 'Tap ☆ on any question (or press B) to save it here.'));
       live.forEach(function (b) {
-        var pg = bmWhere(b), e = el('button', 'qlink', '<span class="r"><b>' + pg.num + '</b> · ' + short(LK.byId[b.id]) + (b.m !== mode ? ' <i>(' + { core: 'exam path', papers: 'past papers', off: 'off path' }[b.m] + ')</i>' : '') + '</span><span class="rm" title="Remove bookmark">×</span>');
+        var pg = bmWhere(b), e = el('button', 'qlink', '<span class="r"><b>' + pg.num + '</b> · ' + short(LK.byId[b.id]) + (b.m !== mode ? ' <i>(' + { core: 'exam path', papers: 'past papers', off: 'homework' }[b.m] + ')</i>' : '') + '</span><span class="rm" title="Remove bookmark">×</span>');
         e.onclick = function (ev) { if (ev.target.classList.contains('rm')) { ev.stopPropagation(); toggleBm(b.id); return; } goBm(b); }; bl.appendChild(e);
       });
       n.appendChild(bl);
@@ -213,7 +216,7 @@
     DATA[mode].forEach(function (g, gi) {
       var isCur = pages[cur].gi === gi, open = openG[gi] != null ? openG[gi] : (allOpen || isCur), gc = count(g.rows);
       var mins = 0; g.rows.forEach(function (r) { mins += r.mins || 0; });
-      var meta = mode === 'core' && g.n ? '<span class="gm">' + (g.days ? '<b>' + g.days + '</b> · ' : '') + (mins ? hm(mins) + ' · ' : '') + g.rows.length + (g.topic ? ' question types' : ' papers') + '</span>' : (g.sub ? '<span class="gm">' + g.sub + '</span>' : '');
+      var meta = mode === 'core' && g.n ? '<span class="gm">' + (g.days ? '<b>' + g.days + '</b> · ' : '') + (mins ? hm(mins) + ' · ' : '') + g.rows.length + (g.topic ? ' question types' : ' papers') + (g.topic && g.topic.hwSheets.length ? ' <span class="tag hwb" title="On this year\'s homework">HW ' + g.topic.hwSheets.join(' · ') + '</span>' : '') + '</span>' : (g.sub ? '<span class="gm">' + g.sub + '</span>' : '');
       var gb = el('button', 'part ' + g.col + (open ? ' open' : '') + (isCur ? ' cur' : '') + (gc.n && gc.d === gc.n ? ' alld' : ''),
         '<span class="num">' + (g.n || '') + '</span><span class="tl">' + g.title + '</span>' + (gc.n ? '<span class="cnt' + (gc.d === gc.n ? ' all' : '') + '">' + (gc.d === gc.n ? '✓' : gc.d + '/' + gc.n) + '</span>' : '') + meta);
       gb.onclick = function () { if (g.rows.length === 1 && g.rows[0].kind === 'plan') { go(g.rows[0].idx); return; } openG[gi] = !open; nav(); };
@@ -231,9 +234,9 @@
           sbt.onclick = function () { go(pg.idx); }; n.appendChild(sbt); return;
         }
         var y = pg.type, pc = count([pg]), dn = done(pg);
-        var tb = el('button', 'topic ' + g.col + (on ? ' cur' : '') + (dn ? ' alld' : '') + (y && y.tag === 'rare' ? ' rare' : ''),
+        var tb = el('button', 'topic ' + g.col + (on ? ' cur' : '') + (dn ? ' alld' : '') + (y && y.last ? ' rare' : '') + (y && y.hwSheets.length ? ' hashw' : ''),
           '<span class="num">' + pg.num + '</span><span class="tl">' + pg.title + '</span><span class="cnt' + (dn ? ' all' : '') + '">' + (dn ? '✓' : pc.d + '/' + pc.n) + '</span>' +
-          '<span class="tm">' + (y ? '<span class="tag ' + y.tag + '" title="' + y.freq + '">' + y.stars + '</span>' + (y.tag === 'new' || y.tag === 'rare' ? '' : y.count + ' of ' + LK.papers.length + ' papers') + (y.big ? ' · <b class="q50">50 marks</b>' : '') : '7 questions · 200 marks') + (pg.mins ? ' · <b>' + hm(pg.mins) + '</b>' : y ? ' · if time' : '') + '</span>');
+          '<span class="tm">' + (y ? (y.hwSheets.length ? '<span class="tag hwb" title="On this year\'s homework: ' + y.hwRefs.join(', ') + '">HW ' + y.hwSheets.join(' · ') + '</span>' : '') + (y.stars ? '<span class="tag ' + y.tag + '" title="' + y.freq + '">' + y.stars + '</span>' : '') + (y.tag === 'new' || y.tag === 'rare' ? '' : y.tag === 'hwonly' ? 'not on a past paper' : y.count + ' of ' + LK.papers.length + ' papers') + (y.big ? ' · <b class="q50">50 marks</b>' : '') : '7 questions · 200 marks') + (pg.mins ? ' · <b>' + hm(pg.mins) + '</b>' : y ? ' · if time' : '') + '</span>');
         tb.onclick = function () { go(pg.idx); };
         n.appendChild(tb);
         if (!on) return;
@@ -243,7 +246,7 @@
     });
     var cut = { core: '<i>Read the question, try it, follow the worked solution. Then do the next two alone.</i> ★★★ = in 5 or more of the 10 past papers. ★★ = 3 or 4. ★ = 2. <b>NEW 2025</b> = first seen on the latest paper. <b>RARE</b> = one old paper: leave it till last.',
       papers: '<i>Every past paper in order, newest first.</i> These are the same questions as the exam path, so your ticks carry over.',
-      off: '<i>Only if you need the warm-up.</i> Single-skill DC questions. Finish the exam path first.' }[mode];
+      off: '<i>This year\'s homework, sheet by sheet.</i> Each question is also on its question-type page in the exam path (marked HW), so your ticks carry over.' }[mode];
     n.appendChild(el('div', 'cut', cut + '<br>Content version ' + LK.version + '.'));
     var sb = el('label', 'snbox', 'Student number (sets α…λ on the 2021–22 papers and the homework)');
     var inp = document.createElement('input'); inp.inputMode = 'numeric'; inp.maxLength = 8; inp.value = sn; inp.placeholder = 'e.g. 12345678 (saved on this device only)';
@@ -257,7 +260,7 @@
   function qlink(pg, it, num, on, onGo) {
     var q = it.q, s = st[q.id];
     var b = el('button', 'qlink ' + pg.g.col + (pg.big || q.src.marks === '50 marks' ? ' big' : '') + (on ? ' on' : '') + (s ? ' ' + s : ''),
-      '<span class="num">' + num + '</span><span class="r">' + (it.role === 'worked' ? '<i class="rw">worked</i> ' : '') + short(q) + '</span>' + (notes[q.id] ? '<span class="nt" title="You wrote a note">✎</span>' : '') +
+      '<span class="num">' + num + '</span><span class="r">' + (it.role === 'worked' ? '<i class="rw">worked</i> ' : '') + (q.src.type === 'hw' && mode === 'core' ? '<i class="rw hwq">HW</i> ' + short(q).replace(/^HW /, '') : it.role === 'hwx' ? '<i class="rw hwq">HW twin</i> ' + short(q).replace(/^New · /, '') : short(q)) + '</span>' + (notes[q.id] ? '<span class="nt" title="You wrote a note">✎</span>' : '') +
       '<span class="m">' + (s === 'redo' ? '↺' : '') + '</span><span class="bk' + (isBm(q.id) ? ' on' : '') + '" title="Bookmark">' + (isBm(q.id) ? '★' : '☆') + '</span>' +
       '<span class="tk" title="Got it (click again to clear)">✓</span><span class="xk" title="Not studied (click again to clear)">✗</span>');
     b.onclick = function (ev) {
@@ -284,7 +287,8 @@
   function box(label, cls) { var d = el('details', 'notes ' + (cls || ''), '<summary>' + label + '</summary>'), db = el('div', 'body'); d.appendChild(db); d.addEventListener('toggle', function () { if (d.open) fit(d); }); return { d: d, body: db }; }
 
   // ---------- one question on the page ----------
-  var ROLE = { worked: ['Worked example', 'Read it, have a go, then follow the solution one step at a time.'], alone: ['Your turn', 'On paper, on your own. Type your answer in the box to check it.'], more: ['Extra practice', 'Same type again.'], mock: ['', ''], solo: ['', ''] };
+  var ROLE = { worked: ['Worked example', 'Read it, have a go, then follow the solution one step at a time.'], alone: ['Your turn', 'On paper, on your own. Type your answer in the box to check it.'], more: ['Extra practice', 'Same type again.'], mock: ['', ''], solo: ['', ''],
+    hw: ['This year\'s homework', 'Its circuit is a likely exam question. On paper first, then check each step.'], hwx: ['Homework twin', 'The homework circuit again, asking for something else. That is what the exam papers do.'] };
   function numOf(pg, q) { var all = pg.items.concat(pg.more); for (var k = 0; k < all.length; k++) if (all[k].q.id === q.id) return pg.kind === 'single' ? pg.num : pg.num + '.' + (k + 1); return pg.num; }
   function act(id) { if (active === id) return; var old = active; active = id; [old, id].forEach(function (x) { var b = x && document.getElementById('b-' + x); if (b) b.classList.toggle('act', x === id); }); if (pages[cur].kind !== 'single') nav(); }
   function redraw(id) { var pg = pages[cur], it = pg.items.concat(pg.more).filter(function (x) { return x.q.id === id; })[0], old = document.getElementById('b-' + id); if (!it || !old) return; var nb = block(pg, it); old.replaceWith(nb); fit(nb); }
@@ -351,6 +355,7 @@
   var EG = { A: '2.5m', V: '3.3', 'Ω': '1.2k', Hz: '10.6k', s: '500u', F: '22n', W: '15m', S: '20m', '°': '-45', dB: '20' };
   var SAY = { near: 'close, but over 1% out. Keep 4 digits in your working, round at the end.', sign: 'right size, wrong sign', prefix: 'right digits, wrong prefix (µ, m or k?)', flip: '180° out: check the minus sign', bad: '✗ not yet', none: 'type a number here' };
   function judge(txt, truth, unit) {
+    if (truth === Infinity || truth === -Infinity) return /^\s*$/.test(txt || '') ? 'none' : /^\s*[+\-−]?\s*(inf|∞)/i.test(txt) ? 'ok' : 'bad';
     var u = U.parse(txt, 1); if (!isFinite(u)) return 'none';
     var d = u - truth;
     if (unit === '°') { d = ((d % 360) + 540) % 360 - 180; return Math.abs(d) <= Math.max(0.6, Math.abs(truth) * 0.01) ? 'ok' : Math.abs(d) <= 3 ? 'near' : Math.abs(Math.abs(d) - 180) <= 1 ? 'flip' : 'bad'; }
@@ -422,12 +427,12 @@
     var h = '<table class="plan"><thead><tr><th>Day</th><th>Do these pages, in order</th><th>Time</th></tr></thead><tbody>';
     LK.plan.forEach(function (d) {
       var mins = 0, links = d.items.map(function (k) { var pg = byKey[k]; if (!pg) return ''; mins += pg.mins || 0; var dn = done(pg);
-        return '<a href="#' + pg.key + '" data-k="' + pg.key + '" class="' + pg.g.col + (dn ? ' dn' : '') + '">' + (dn ? '✓ ' : '') + pg.num + ' ' + pg.title + '</a>'; }).join('');
+        return '<a href="#' + pg.key + '" data-k="' + pg.key + '" class="' + pg.g.col + (dn ? ' dn' : '') + '">' + (dn ? '✓ ' : '') + pg.num + ' ' + pg.title + (pg.type && pg.type.hwSheets.length ? ' <span class="tag hwb">HW</span>' : '') + '</a>'; }).join('');
       h += '<tr class="' + (d.date === iso ? 'today' : d.date < iso ? 'past' : '') + '"><td><b>' + d.day + '</b>' + (d.date === iso ? '<span class="now">today</span>' : '') + '</td><td><i>' + d.what + '</i>' + links + '</td><td>' + (mins ? hm(mins) : '') + '</td></tr>';
     });
     v.appendChild(el('div', 'planw', h + '</tbody></table>'));
     [].forEach.call(v.querySelectorAll('.plan a'), function (a) { a.onclick = function (e) { e.preventDefault(); var i = findPage(a.getAttribute('data-k')); if (i >= 0) go(i); }; });
-    v.appendChild(el('p', 'src', 'Order: biggest marks first. DC and phasors go first only because everything else is built on them. Types tagged RARE are left out of the plan: do them on Monday if there is time.'));
+    v.appendChild(el('p', 'src', 'Order: biggest marks first. DC and phasors go first only because everything else is built on them. Types marked <b>HW</b> were on this year\'s homework: do not skip those. Types tagged RARE with no HW mark are left out of the plan: do them on Monday if there is time.'));
     var r = box('Exam rules and pacing'); r.body.innerHTML = RULES; v.appendChild(r.d);
     var w = box('What the 10 past papers tell you'); w.body.innerHTML = INSIGHT; v.appendChild(w.d);
     var row = el('div', 'row'), nx = nextTodo(), b = el('button', 'b pri', nx >= 0 ? 'Continue → ' + pages[nx].num + ' ' + plain(pages[nx].title) : 'All done'); b.onclick = function () { if (nx >= 0) go(nx); }; row.appendChild(b); v.appendChild(row);
@@ -445,7 +450,8 @@
     var y = pg.type;
     v.appendChild(el('h2', '', '<span class="num">' + pg.num + '</span>' + (pg.kind === 'single' ? (g.sub || g.title) : pg.title)));
     if (y) {
-      v.appendChild(el('div', 'src', '<span class="tag ' + y.tag + '">' + y.stars + '</span> ' + y.freq + (y.papers.length && y.tag !== 'new' ? ' (' + y.papers.join(', ') + ')' : '') + ' · ' + (y.big ? 'a 50-mark question, about 30 min in the exam' : 'a Q1 part, 20 marks, about 12 min in the exam') + (y.mins ? ' · study budget <b>' + hm(y.mins) + '</b>' : ' · only if there is time')));
+      v.appendChild(el('div', 'src', '<span class="tag ' + y.tag + '">' + y.stars + '</span> ' + y.freq + (y.papers.length && y.tag !== 'new' ? ' (' + y.papers.join(', ') + ')' : '') + ' · ' + (y.tag === 'hwonly' ? (y.big ? 'a 40-mark homework question' : 'a 15% homework part') : y.big ? 'a 50-mark question, about 30 min in the exam' : 'a Q1 part, 20 marks, about 12 min in the exam') + (y.mins ? ' · study budget <b>' + hm(y.mins) + '</b>' : ' · only if there is time')));
+      if (y.hwSheets.length) v.appendChild(el('div', 'hwline', '<span class="tag hwb">HW ' + y.hwSheets.join(' · ') + '</span> <b>On this year\'s homework:</b> ' + y.hwRefs.join(', ') + '. The exam likes to reuse homework circuits, so do ' + (y.hwRefs.length > 1 ? 'these' : 'this one') + ' as well.'));
       v.appendChild(el('div', 'spot', '<b>Spot it</b>' + y.spot));
       var pt = box('The pattern: the steps that never change <small>(open if you are stuck)</small>', 'pat');
       pt.body.innerHTML = '<ol class="pat">' + y.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>'; v.appendChild(pt.d);

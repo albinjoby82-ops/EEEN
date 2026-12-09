@@ -113,5 +113,5 @@
   ]);
 
   LK.homework = { ids: LK.Q.filter(q => q.src.type === 'hw').map(q => q.id), drills: LK.Q.filter(q => q.src.type === 'drill').map(q => q.id) };
-  LK.version = '2026-12-09.5';
+  LK.version = '2026-12-09.6';
 })(typeof window !== 'undefined' ? window : globalThis);

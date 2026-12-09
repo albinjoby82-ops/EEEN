@@ -17,7 +17,7 @@ Where a type has fewer than three past-paper questions, **new exam-style questio
 
 **Other modes**
 - **Past papers**: each past paper in order, one question per page, fully worked.
-- **Off path**: Homework 0 and basics drills.
+- **Homework**: every question from this year's homework sheets (HW 0 to HW 4), in order and fully worked, plus the basics drills. Each homework question also sits on its question-type page in the exam path. Types that were on the homework carry a green **HW** badge in the sidebar, and four types that only the homework has (superposition, the VCVS amplifier, the op-amp current source, equivalent capacitance) were added to the path.
 - Two fresh **mock exams** sit at the end of the exam path, each on one page.
 
 Every past-paper question has a **See it on the exam paper** button: it opens the question exactly as printed, side by side with the worked version (bottom half on a phone). Images are in `papers/q/`, rebuilt with `python3 tests/paper_crops.py`.
@@ -34,7 +34,7 @@ Keyboard (acts on the question with the coloured bar): `Space` next step, `A` fu
 
 **Files**
 - `data/types.js`: the exam path (topics in study order, question types, spot-it lines, patterns, the day plan)
-- `data/t1…t6_*.js`: past-paper questions and solutions per topic; `data/t7_new.js`: the new exam-style questions
+- `data/t1…t6_*.js`: past-paper questions and solutions per topic; `data/t7_new.js`: the new exam-style questions; `data/t8_hw.js`, `data/t8b_hw.js`: this year's homework (sheet values + student-number digits, LTspice parts left out)
 - `data/exams.js`: Learn-it cards, sample exams, mocks, data version; `data/mynotes.js`: Notes as we go
 - `js/app.js` the site, `js/demos.js` the try-it demos, `js/buddy.js` Andy, `js/extras.js` the notes pop-up
 - `homework/`, `papers/`: source PDFs

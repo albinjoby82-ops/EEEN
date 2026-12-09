@@ -11,6 +11,7 @@
   }
   function trim(s) { return s.includes('e') ? s : s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''); }
   function num(v, sf = 3) {
+    if (v === Infinity || v === -Infinity) return '∞';
     if (!isFinite(v)) return '—';
     if (v === 0) return '0';
     let s = Number(v).toPrecision(sf);
@@ -20,6 +21,7 @@
   // 3 s.f. with SI prefix: si(0.00201,'A') -> "2.01 mA"
   const NOPFX = { '°': 1, 'dB': 1, '': 1 };
   function si(v, unit, sf = 3) {
+    if (v === Infinity || v === -Infinity) return '∞ ' + unit;
     if (unit in NOPFX) return num(v, sf) + (unit === '°' ? '°' : unit ? ' ' + unit : '');
     if (v === 0) return '0 ' + unit;
     const p = pick(v);
@@ -28,6 +30,7 @@
   const texUnit = (u) => u.replace('Ω', '\\Omega').replace('°', '^\\circ');
   // TeX version: "2.01\,\mathrm{mA}"
   function st(v, unit, sf = 3) {
+    if (v === Infinity || v === -Infinity) return '\\infty';
     if (unit in NOPFX) return num(v, sf) + (unit === '°' ? '^\\circ' : unit ? '\\,\\mathrm{' + unit + '}' : '');
     if (v === 0) return '0\\,' + texUnit(unit);
     const p = pick(v);

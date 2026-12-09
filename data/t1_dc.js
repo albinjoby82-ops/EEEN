@@ -196,7 +196,7 @@
   // ---------------------------------------------------------------- HW 0 Q1(a)
   add({
     id: 'hw0-1a', family: 'hw0-1a', topics: ['div', 'src'], symset: 'hw',
-    src: { type: 'hw', label: 'HW 0 · Q1(a)', marks: '15%' },
+    src: { type: 'hw', hw: 0, label: 'HW 0 · Q1(a)', marks: '15%' },
     title: 'Two sources in series + a voltage divider',
     params: { R1: p(1200, 'Ω', 'α', 1, rR()), R2: p(2200, 'Ω', 'δ', 1, rR()), Va: p(1.5, 'V', 'γ', 1e-3, () => U.R.volt(0.5, 6)), Vb: p(1.5, 'V', 'λ', 1e-3, () => U.R.volt(0.5, 6)) },
     ask: 'Calculate the voltage V<sub>12</sub> across resistor R<sub>1</sub>.',
@@ -224,7 +224,7 @@
   // ---------------------------------------------------------------- HW 0 Q1(b)
   add({
     id: 'hw0-1b', family: 'hw0-1b', topics: ['req', 'div'], symset: 'hw',
-    src: { type: 'hw', label: 'HW 0 · Q1(b)', marks: '15%' },
+    src: { type: 'hw', hw: 0, label: 'HW 0 · Q1(b)', marks: '15%' },
     title: 'Parallel pairs in series + a current divider',
     params: { Vs: p(9, 'V', null, 0, () => U.R.volt(3, 15)), R1: p(1000, 'Ω', 'δ', 1, rR()), R2: p(2200, 'Ω', 'ε', 1, rR()), R3: p(3300, 'Ω', 'θ', 1, rR()), R4: p(4700, 'Ω', 'α', 1, rR()) },
     ask: 'Calculate the current I(R3) flowing from top to bottom in resistor R<sub>3</sub>.',
@@ -255,7 +255,7 @@
   // ---------------------------------------------------------------- HW 0 Q1(c)
   add({
     id: 'hw0-1c', family: 'hw0-1c', topics: ['src', 'ohm'], symset: 'hw',
-    src: { type: 'hw', label: 'HW 0 · Q1(c)', marks: '15%' },
+    src: { type: 'hw', hw: 0, label: 'HW 0 · Q1(c)', marks: '15%' },
     title: 'Current source + open terminals (sign trap)',
     params: { I1: p(1e-3, 'A', null, 0, () => U.R.amp(0.5e-3, 5e-3)), R1: p(1200, 'Ω', 'η', 1, rR()), R2: p(2200, 'Ω', 'θ', 1, rR()), R3: p(3300, 'Ω', 'λ', 1, rR()) },
     ask: 'Calculate the voltage V between nodes A and B.',
@@ -281,7 +281,7 @@
   // ---------------------------------------------------------------- HW 0 Q1(d)
   add({
     id: 'hw0-1d', family: 'hw0-1d', topics: ['req'], symset: 'hw',
-    src: { type: 'hw', label: 'HW 0 · Q1(d)', marks: '15%' },
+    src: { type: 'hw', hw: 0, label: 'HW 0 · Q1(d)', marks: '15%' },
     title: 'Equivalent resistance between A and B',
     params: { R1: p(1000, 'Ω', 'η', 1, rR()), R2: p(2200, 'Ω', 'θ', 1, rR()), R3: p(3300, 'Ω', 'λ', 1, rR()), R4: p(4700, 'Ω', 'α', 1, rR()) },
     ask: 'Calculate the equivalent resistance between nodes A and B.',
@@ -309,7 +309,7 @@
   // ---------------------------------------------------------------- HW 0 Q2
   add({
     id: 'hw0-2', family: 'hw0-2', topics: ['div', 'ohm', 'req'], symset: 'hw',
-    src: { type: 'hw', label: 'HW 0 · Q2', marks: '40 marks' },
+    src: { type: 'hw', hw: 0, label: 'HW 0 · Q2', marks: '40 marks' },
     title: 'Two dividers across one source + power',
     params: { V1: p(9, 'V', null, 0, () => U.R.volt(3, 15)), R1: p(1000, 'Ω', 'γ', 1, rR()), R2: p(2200, 'Ω', 'δ', 1, rR()), R3: p(3300, 'Ω', 'ε', 1, rR()) },
     note: 'R<sub>6</sub> = R<sub>1</sub>, R<sub>5</sub> = R<sub>2</sub>, R<sub>4</sub> = R<sub>3</sub>.',

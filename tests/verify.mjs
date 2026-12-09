@@ -21,8 +21,8 @@ for (const q of LK.Q) {
   for (const v of sets) {
     const a = q.calc(v);
     q.fig(v); const html = q.sol(v, a); if (/undefined|NaN/.test(html)) { fails++; if (fails < 40) console.log('  BAD SOLUTION TEXT (undefined/NaN)', q.id, JSON.stringify(v)); }
-    if (q.lead) q.lead(v); if (typeof q.ask === 'function') q.ask(v);
-    for (const an of q.answers) if (!isFinite(a[an.k])) { fails++; console.log('  NaN', q.id, an.k, JSON.stringify(v)); }
+    if (typeof q.lead === 'function') q.lead(v); if (typeof q.ask === 'function') q.ask(v);
+    for (const an of q.answers) if (!isFinite(a[an.k]) && !(an.inf && Math.abs(a[an.k]) === Infinity)) { fails++; console.log('  NaN', q.id, an.k, JSON.stringify(v)); }
     if (q.net) { const m = U.mna(q.net(v)); const pr = q.probe(m, v); kinds.push('dc');
       for (const [k, val] of Object.entries(pr)) { let truth = a[k]; if (k === 'sum') truth = a.amp + a.dc; if (truth !== undefined) cmp(q.id, k, val, truth, TOL.dc); } }
     if (q.ac) { const s = q.ac(v); const sol = ac(s.net, s.w); const pr = s.probe(sol, cx); kinds.push('ac');
