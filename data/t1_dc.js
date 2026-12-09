@@ -470,11 +470,10 @@
       const z = (x) => (Math.abs(x) < 1e-9 ? 0 : x); // sin(2π) must print as 0, not -2.45e-16
       const s = z(Math.sin(2000 * Math.PI * v.t0)), c = z(Math.cos(5000 * Math.PI * v.t0));
       const tms = U.num(v.t0 * 1e3), mS = (r) => U.num(1e3 / r, 3);
-      const srcs = { v1txt: `${U.num(v.A1)} sin`, v2txt: `${U.num(v.A2)} cos` };
       // The one coloured step: each branch leaving node 2 has its own colour, and so does its term in the KCL line.
       let out = step('1 · KCL at node 2: one term per branch',
         `<p>Node 1 is pinned by V<sub>1</sub> and node 3 by V<sub>2</sub>, so node 2 is the only unknown. Each coloured branch leaving it gives one term: (e<sub>2</sub> − far end) ÷ R.</p>` +
-        cfig({ V1: 'a', R1: 'a', R2: 'b', R3: 'c', V2: 'c' }, () => F.twosrc(v, { ...srcs,
+        cfig({ V1: 'a', R1: 'a', R2: 'b', R3: 'c', V2: 'c' }, () => F.twosrc(v, { noval: true,
           extra: S.arrow([146, 60], 'l', '', { c: CH.a }) + S.arrow([170, 84], 'd', '', { c: CH.b }) + S.arrow([194, 60], 'r', '', { c: CH.c }) + S.nodeV([170, 60], 'e₂ = ?', { dx: -48, dy: 30 }) })) +
         D(T`${ca(T`\frac{e_2 - V_1}{R_1}`)} + ${cb(T`\frac{e_2 - 0}{R_2}`)} + ${cc(T`\frac{e_2 - V_2}{R_3}`)} = 0`)) +
         step('2 · Gather e<sub>2</sub> on the left',
@@ -492,7 +491,7 @@
       } else {
         out += step('3 · Current through R<sub>1</sub>: Ohm\'s law on one resistor',
           `<p>i<sub>1</sub> flows from node 1 to node 2. Node 1 is at V<sub>1</sub>, node 2 is at e<sub>2</sub>.</p>` +
-          cfig({ R1: 'a' }, () => F.twosrc(v, { ...srcs,
+          cfig({ R1: 'a' }, () => F.twosrc(v, { noval: true,
             extra: S.arrow([70, 60], 'r', 'i<tspan class="ssub" dy="4">1</tspan>', { ty: 82, c: CH.a }) + S.nodeV([40, 60], 'V₁', { dx: -26, dy: 0 }) + S.nodeV([170, 60], 'e₂', { dx: -30, dy: 28 }) })) +
           D(T`i_1 = ${ca(T`\frac{V_1 - e_2}{R_1}`)}`) +
           D(T`i_1 = \frac{(1-${U.num(k1, 4)})\,V_1 - ${U.num(k2, 4)}\,V_2}{R_1}`) +
@@ -528,7 +527,7 @@
       let s = step('1 · KCL at node 2: one term per branch',
         `<p>Use node 4 as ground. The two branches leaving node 2 each give one term: (e<sub>2</sub> − far end) ÷ R.</p>` +
         `<p>Arrow points left → I<sub>4</sub> is pulled out of node 3 and <b>pushed into node 2</b>. Out = in.</p>` +
-        cfig({ V1: 'a', R2: 'a', R3: 'b', I4: 'c' }, () => F.ladder3(v, { isrc: true,
+        cfig({ V1: 'a', R2: 'a', R3: 'b', I4: 'c' }, () => F.ladder3(v, { isrc: true, noval: true,
           extra: S.arrow([136, 60], 'l', '', { c: CH.a }) + S.arrow([160, 84], 'd', '', { c: CH.b }) + S.arrow([184, 60], 'l', '', { c: CH.c }) +
             S.nodeV([160, 60], 'e₂ = ?', { dx: -48, dy: 30 }) + S.nodeV([160, 180], '0 V', { dx: 40, dy: 24 }) })) +
         D(T`${ca(T`\frac{e_2 - V_1}{R_2}`)} + ${cb(T`\frac{e_2 - 0}{R_3}`)} = ${cc(T`I_4`)}`) +
@@ -562,12 +561,12 @@
       'Killing a voltage source = short circuit. Killing a current source = open circuit.'],
     sol: (v, a) => step('1 · V<sub>1</sub> alone (I<sub>4</sub> → open)',
       `<p>R<sub>2</sub> and R<sub>3</sub> are now in series across V<sub>1</sub>: one loop, one current.</p>` +
-      cfig({ V1: 'a', R2: 'b', R3: 'c' }, () => F.spr21b(v, { openI: true })) +
+      cfig({ V1: 'a', R2: 'b', R3: 'c' }, () => F.spr21b(v, { openI: true, noval: true })) +
       D(T`I' = \frac{${ca(T`V_1`)}}{${cb(T`R_2`)}+${cc(T`R_3`)}}`) +
       D(T`I' = \frac{${U.num(v.Vm, 4)}\sin(10^6t)}{${v.R2}+${v.R3}} = ${st(a.amp, 'A')}\,\sin(10^6t)`)) +
       step('2 · I<sub>4</sub> alone (V<sub>1</sub> → short)',
         `<p>I<sub>4</sub> is pushed into node 2 and splits between R<sub>3</sub> (to ground) and R<sub>2</sub> (to ground through the shorted V<sub>1</sub>). Through R<sub>2</sub> it flows 2 → 1, i.e. <b>against</b> our reference.</p>` +
-        cfig({ I4: 'a', R3: 'b', R2: 'c' }, () => F.spr21b(v, { shortV: true,
+        cfig({ I4: 'a', R3: 'b', R2: 'c' }, () => F.spr21b(v, { shortV: true, noval: true,
           extra: S.arrow([215, 60], 'l', '', { c: CH.a }) + S.arrow([160, 84], 'd', '', { c: CH.b }) + S.arrow([136, 60], 'l', '', { c: CH.c }) })) +
         D(T`I'' = -${ca(T`I_4`)}\,\frac{${cb(T`R_3`)}}{${cc(T`R_2`)}+${cb(T`R_3`)}}`) +
         D(T`I'' = -${gt(v.I4, 'A')}\times\frac{${v.R3}}{${v.R2 + v.R3}} = ${st(a.dc, 'A')}`)) +
@@ -628,7 +627,7 @@
       `<p>I<sub>1</sub>, R<sub>2</sub>, V<sub>3</sub>, R<sub>4</sub> are all in series. The current source forces I<sub>1</sub> = ${U.given(v.I1, 'A')} through all of them, <b>whatever R<sub>2</sub> and R<sub>4</sub> are</b>.</p>`) +
       step('2 · Which way does it go through V<sub>3</sub>?',
         `<p>Arrow up → current flows 1 → 2 → 3, so it <b>enters V<sub>3</sub> at its + terminal</b>. That is the passive sign convention, so V<sub>3</sub> absorbs power.</p>` +
-        cfig({ V3: 'a', I1: 'b' }, () => F.spr21a(v, { extra: S.arrow([184, 60], 'r', 'I<tspan class="ssub" dy="4">1</tspan>', { ty: 84, c: CH.b }) })) +
+        cfig({ V3: 'a', I1: 'b' }, () => F.spr21a(v, { noval: true, extra: S.arrow([184, 60], 'r', 'I<tspan class="ssub" dy="4">1</tspan>', { ty: 84, c: CH.b }) })) +
         D(T`P_{V_3} = ${ca(T`V_3`)} \times ${cb(T`I_1`)}`) +
         D(T`P_{V_3} = ${gt(v.V3, 'V')}\times${gt(v.I1, 'A')} = \boxed{${st(a.P, 'W')}}`)) +
       trap('R<sub>2</sub> and R<sub>4</sub> are decoys. If the current had entered at −, the source would be <i>delivering</i> power and the answer would be negative.'),
@@ -726,7 +725,7 @@
     hints: ['Find where the current enters V<sub>3</sub>. Enters + → absorbs (+VI). Enters − → delivers (−VI).'],
     sol: (v, a) => step('Passive sign convention', `<p>Current flows ${v.dir ? '3 → 2 → 1 (anticlockwise)' : '1 → 2 → 3 (clockwise)'}; V<sub>3</sub>'s + is on the ${v.pol ? 'right (node 3)' : 'left (node 2)'} side.</p>` +
       `<p>So the current enters V<sub>3</sub> at its <b>${a.P > 0 ? '+' : '−'}</b> terminal.</p>` +
-      cfig({ V3: 'a', I1: 'b' }, () => F.spr21a(v, { dir: v.dir ? 'down' : 'up', pol: v.pol ? 'right' : 'left',
+      cfig({ V3: 'a', I1: 'b' }, () => F.spr21a(v, { noval: true, dir: v.dir ? 'down' : 'up', pol: v.pol ? 'right' : 'left',
         extra: S.arrow(v.dir ? [256, 60] : [184, 60], v.dir ? 'l' : 'r', 'I<tspan class="ssub" dy="4">1</tspan>', { ty: 84, c: CH.b }) })) +
       D(T`P_{abs} = ${a.P > 0 ? '+' : '-'}${ca(T`V_3`)} \times ${cb(T`I_1`)}`) +
       D(T`P_{abs} = ${a.P > 0 ? '+' : '-'}${gt(v.V3, 'V')}\times${gt(v.I1, 'A')} = \boxed{${st(a.P, 'W')}}`)),
