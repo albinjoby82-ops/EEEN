@@ -3,6 +3,7 @@
   const { S, U, B } = G;
   const T = String.raw;
   const { D, I, trap, tip } = B;
+  const { cfig, CH, ca, cb, cc, cd } = B; // colour-coded solution figures: see data/base.js
   const st = U.st, gt = U.givenTex;
   const step = (title, body) => B.step(title, body);
   const par = (a, b) => a * b / (a + b);
@@ -451,27 +452,41 @@
       'Write e<sub>2</sub> with Millman/KCL in terms of V<sub>1</sub> and V<sub>2</sub>, then paste the sine and cosine in.'],
     sol: (v, a) => {
       const Gs = 1 / v.R1 + 1 / v.R2 + 1 / v.R3, k1 = (1 / v.R1) / Gs, k2 = (1 / v.R3) / Gs;
-      const s = Math.sin(2000 * Math.PI * v.t0), c = Math.cos(5000 * Math.PI * v.t0);
-      const tms = U.num(v.t0 * 1e3);
-      let out = step('1 · KCL at node 2 (works at every instant)',
-        D(T`\frac{e_2 - V_1}{R_1} + \frac{e_2}{R_2} + \frac{e_2 - V_2}{R_3} = 0`) +
-        D(T`e_2 = \underbrace{\frac{1/R_1}{1/R_1+1/R_2+1/R_3}}_{k_1 = ${U.num(k1, 4)}}V_1 + \underbrace{\frac{1/R_3}{1/R_1+1/R_2+1/R_3}}_{k_2 = ${U.num(k2, 4)}}V_2`));
+      const z = (x) => (Math.abs(x) < 1e-9 ? 0 : x); // sin(2π) must print as 0, not -2.45e-16
+      const s = z(Math.sin(2000 * Math.PI * v.t0)), c = z(Math.cos(5000 * Math.PI * v.t0));
+      const tms = U.num(v.t0 * 1e3), mS = (r) => U.num(1e3 / r, 3);
+      const srcs = { v1txt: `${U.num(v.A1)} sin`, v2txt: `${U.num(v.A2)} cos` };
+      // The one coloured step: each branch leaving node 2 has its own colour, and so does its term in the KCL line.
+      let out = step('1 · KCL at node 2: one term per branch',
+        `<p>Node 1 is pinned by V<sub>1</sub> and node 3 by V<sub>2</sub>, so node 2 is the only unknown. Each coloured branch leaving it gives one term: (e<sub>2</sub> − far end) ÷ R.</p>` +
+        cfig({ V1: 'a', R1: 'a', R2: 'b', R3: 'c', V2: 'c' }, () => F.twosrc(v, { ...srcs,
+          extra: S.arrow([146, 60], 'l', '', { c: CH.a }) + S.arrow([170, 84], 'd', '', { c: CH.b }) + S.arrow([194, 60], 'r', '', { c: CH.c }) + S.nodeV([170, 60], 'e₂ = ?', { dx: -48, dy: 30 }) })) +
+        D(T`${ca(T`\frac{e_2 - V_1}{R_1}`)} + ${cb(T`\frac{e_2 - 0}{R_2}`)} + ${cc(T`\frac{e_2 - V_2}{R_3}`)} = 0`)) +
+        step('2 · Gather e<sub>2</sub> on the left',
+          `<p>R<sub>2</sub> has no source, so it only goes in the bracket. Work in mS (1/kΩ).</p>` +
+          D(T`e_2\Big(\tfrac{1}{R_1} + \tfrac{1}{R_2} + \tfrac{1}{R_3}\Big) = \frac{V_1}{R_1} + \frac{V_2}{R_3}`) +
+          D(T`e_2\,(${mS(v.R1)} + ${mS(v.R2)} + ${mS(v.R3)}) = ${mS(v.R1)}\,V_1 + ${mS(v.R3)}\,V_2`) +
+          D(T`e_2 = \tfrac{${mS(v.R1)}}{${U.num(Gs * 1e3, 4)}}\,V_1 + \tfrac{${mS(v.R3)}}{${U.num(Gs * 1e3, 4)}}\,V_2 = ${U.num(k1, 4)}\,V_1 + ${U.num(k2, 4)}\,V_2`));
       if (kind === 'e2') {
-        out += step('2 · Paste in the sources',
+        out += step('3 · Put the sources in',
           D(T`e_2(t) = ${U.num(k1, 4)}\times ${U.num(v.A1)}\sin(2000\pi t) + ${U.num(k2, 4)}\times${U.num(v.A2)}\cos(5000\pi t)`) +
           D(T`\boxed{e_2(t) = ${U.num(a.a)}\sin(2000\pi t) + ${U.num(a.b)}\cos(5000\pi t)\ \text{V}}`)) +
-          step(`3 · Evaluate at t = ${tms} ms`,
+          step(`4 · Evaluate at t = ${tms} ms`,
             D(T`\sin(2000\pi\times${tms}\text{m}) = ${U.num(s, 3)}, \qquad \cos(5000\pi\times${tms}\text{m}) = ${U.num(c, 3)}`) +
             D(T`e_2 = ${U.num(a.a)}(${U.num(s, 3)}) + ${U.num(a.b)}(${U.num(c, 3)}) = \boxed{${st(a.at, 'V')}}`));
       } else {
-        out += step('2 · Current through R<sub>1</sub>',
-          D(T`i_1 = \frac{V_1 - e_2}{R_1} = \frac{(1-k_1)V_1 - k_2V_2}{R_1}`) +
+        out += step('3 · Current through R<sub>1</sub>: Ohm\'s law on one resistor',
+          `<p>i<sub>1</sub> flows from node 1 to node 2. Node 1 is at V<sub>1</sub>, node 2 is at e<sub>2</sub>.</p>` +
+          cfig({ R1: 'a' }, () => F.twosrc(v, { ...srcs,
+            extra: S.arrow([70, 60], 'r', 'i<tspan class="ssub" dy="4">1</tspan>', { ty: 82, c: CH.a }) + S.nodeV([40, 60], 'V₁', { dx: -26, dy: 0 }) + S.nodeV([170, 60], 'e₂', { dx: -30, dy: 28 }) })) +
+          D(T`i_1 = ${ca(T`\frac{V_1 - e_2}{R_1}`)}`) +
+          D(T`i_1 = \frac{(1-${U.num(k1, 4)})\,V_1 - ${U.num(k2, 4)}\,V_2}{R_1}`) +
           D(T`\boxed{i_1(t) = ${st(a.a, 'A')}\,\sin(2000\pi t) ${a.b < 0 ? '-' : '+'} ${st(Math.abs(a.b), 'A')}\,\cos(5000\pi t)}`)) +
-          step(`3 · Evaluate at t = ${tms} ms`,
+          step(`4 · Evaluate at t = ${tms} ms`,
             D(T`\sin(2000\pi\times${tms}\text{m}) = ${U.num(s, 3)}, \qquad \cos(5000\pi\times${tms}\text{m}) = ${U.num(c, 3)}`) +
-            D(T`i_1 = \boxed{${st(a.at, 'A')}}`));
+            D(T`i_1 = ${st(a.a, 'A')}\,(${U.num(s, 3)}) ${a.b < 0 ? '-' : '+'} ${st(Math.abs(a.b), 'A')}\,(${U.num(c, 3)}) = \boxed{${st(a.at, 'A')}}`));
       }
-      return out + trap('Set the calculator to <b>radians</b>. 2000π×1.25 ms = 2.5π, not 2.5°.') +
+      return out + trap(`Set the calculator to <b>radians</b>. 2000π × ${tms} ms = ${U.num(2 * v.t0 * 1e3)}π radians, not degrees.`) +
         tip('No capacitors or inductors means the output is just a weighted sum of the inputs (superposition). AUT24 asked for e<sub>2</sub>, SPR25 asked for i<sub>1</sub> on the same circuit.');
     },
   });

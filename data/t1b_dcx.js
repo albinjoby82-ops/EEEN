@@ -16,7 +16,7 @@
     `<circle cx="169" cy="80" r="4" fill="var(--bg-card)" stroke="var(--ink)" stroke-width="1.6"/>` + S.arrow([152, 80], 'r', 'i<tspan class="ssub" dy="4">g</tspan> = 0', { ty: 66, tx: 152 }) +
     S.wire([[175, 160], [240, 160]]) + `<circle cx="171" cy="160" r="4" fill="var(--bg-card)" stroke="var(--ink)" stroke-width="1.6"/>` + S.vmark([170, 100], [170, 142], 'v<tspan class="ssub" dy="4">gs</tspan>', { dx: 22 }) +
     S.CS([240, 60], [240, 160], { lab: 'gm·vgs', hl: x.hl }) + S.R([240, 160], [240, 240], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) + S.wire([[240, 60], [340, 60]]) + S.R([340, 60], [340, 240], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) +
-    S.wire([[40, 240], [340, 240]]) + S.dot([240, 160]) + S.vmark([385, 90], [385, 210], 'V<tspan class="ssub" dy="4">o</tspan>', { dx: 4 }), 430, 280);
+    S.wire([[40, 240], [340, 240]]) + S.dot([240, 160]) + S.vmark([385, 90], [385, 210], 'V<tspan class="ssub" dy="4">o</tspan>', { dx: 4 }) + (x.extra || ''), 430, 280);
 
   LK.add({
     id: 'aut25-1b', topic: 'dc', tags: ['Thévenin', 'controlled source'], topics: ['nodal'], src: exam('AUT25', '1(b)'),

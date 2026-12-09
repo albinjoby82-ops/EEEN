@@ -3,12 +3,17 @@
 (function (G) {
   const INK = 'var(--ink)', HL = 'var(--hl)';
   const f = (n) => Math.round(n * 10) / 10;
+  // Colour-coded solution figures. Inside S.withCol(map, fn) every part whose label is a key of map
+  // ({ R1: '#c2410c', ... }) is drawn thick in that colour. Everything else is plain black:
+  // hl is ignored, and arrows, voltage marks and node bubbles lose their own colours unless given o.c.
+  let CM = null;
+  const mapped = (o) => (CM && o.lab && CM[o.lab]) || null;
 
   function part(p1, p2, bodyHalf, body, o) {
     const [x1, y1] = p1, [x2, y2] = p2;
     const L = Math.hypot(x2 - x1, y2 - y1);
     const a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-    const c = o.hl ? HL : INK, w = o.hl ? 2.6 : 1.6;
+    const mc = mapped(o), c = mc || (o.hl && !CM ? HL : INK), w = mc || (o.hl && !CM) ? 2.6 : 1.6;
     const m = L / 2;
     let s = `<g transform="translate(${x1},${y1}) rotate(${f(a)})" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round">`;
     s += `<line x1="0" y1="0" x2="${f(m - bodyHalf)}" y2="0"/><line x1="${f(m + bodyHalf)}" y1="0" x2="${f(L)}" y2="0"/>`;
@@ -27,7 +32,7 @@
     if (side === 'left') { x = mx - d; anchor = 'end'; }
     if (side === 'top') { y = my - d - (o.val ? 12 : 0); }
     if (side === 'bottom') { y = my + d + 12; }
-    const c = o.hl ? HL : INK;
+    const c = mapped(o) || (o.hl && !CM ? HL : INK);
     let s = '';
     if (o.lab) s += `<text x="${f(x)}" y="${f(vert ? y - (o.val ? 3 : -5) : y)}" text-anchor="${anchor}" class="sl" fill="${c}">${sub(o.lab)}</text>`;
     if (o.val) s += `<text x="${f(x)}" y="${f((vert ? y - (o.val ? 3 : -5) : y) + 14)}" text-anchor="${anchor}" class="sv">${o.val}</text>`;
@@ -44,8 +49,11 @@
 
   const S = {
     svg(w, h, body, cls = '') { return `<svg viewBox="-34 0 ${w + 64} ${h}" class="schem ${cls}" xmlns="http://www.w3.org/2000/svg" role="img">${body}</svg>`; },
+    withCol(map, fn) { const keep = CM; CM = map || {}; try { return fn(); } finally { CM = keep; } },
+    // o.c: draw this wire thick in that colour (a coloured branch in a solution figure)
     wire(pts, o = {}) {
-      return `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${o.hl ? HL : INK}" stroke-width="${o.hl ? 2.6 : 1.6}" stroke-linejoin="round" ${o.dash ? 'stroke-dasharray="5 4"' : ''}/>`;
+      const hl = o.hl && !CM;
+      return `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${o.c || (hl ? HL : INK)}" stroke-width="${o.c || hl ? 2.6 : 1.6}" stroke-linejoin="round" ${o.dash ? 'stroke-dasharray="5 4"' : ''}/>`;
     },
     R(p1, p2, o = {}) {
       return part(p1, p2, 21, () => `<polyline points="-21,0 -17.5,-7 -10.5,7 -3.5,-7 3.5,7 10.5,-7 17.5,7 21,0"/>`, o);
@@ -94,7 +102,7 @@
     // current arrow along a wire at p pointing dir (r,l,u,d)
     arrow(p, dir, t, o = {}) {
       const [x, y] = p; const r = { r: 0, d: 90, l: 180, u: -90 }[dir];
-      const c = o.c || 'var(--cur)';
+      const c = o.c || (CM ? INK : 'var(--cur)');
       let s = `<g transform="translate(${x},${y}) rotate(${r})"><polygon points="-6,-6 6,0 -6,6" fill="${c}"/></g>`;
       if (t) {
         const tx = o.tx ?? (dir === 'r' || dir === 'l' ? x : x + 12), ty = o.ty ?? (dir === 'r' || dir === 'l' ? y - 10 : y + 5);
@@ -104,7 +112,7 @@
     },
     // voltage annotation: + at p1, − at p2, label beside
     vmark(p1, p2, t, o = {}) {
-      const c = o.c || 'var(--volt)';
+      const c = o.c || (CM ? INK : 'var(--volt)');
       const mx = (p1[0] + p2[0]) / 2 + (o.dx || 0), my = (p1[1] + p2[1]) / 2 + (o.dy || 0);
       return `<text x="${p1[0]}" y="${p1[1] + 5}" text-anchor="middle" class="pm" fill="${c}">+</text>
         <text x="${p2[0]}" y="${p2[1] + 5}" text-anchor="middle" class="pm" fill="${c}">−</text>
@@ -116,8 +124,9 @@
     nodeV(p, t, o = {}) { // node voltage bubble
       const w = 12 + 7.2 * t.replace(/<[^>]+>/g, '').length;
       const x = p[0] + (o.dx || 0), y = p[1] + (o.dy || 0);
-      return `<rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="11" class="nv"/>
-        <text x="${x}" y="${y + 5}" text-anchor="middle" class="sl nvt">${t}</text>`;
+      const k = CM || o.k; // plain black bubble inside a colour-coded figure
+      return `<rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="11" class="nv"${k ? ' style="fill:#fff;stroke:var(--ink)"' : ''}/>
+        <text x="${x}" y="${y + 5}" text-anchor="middle" class="sl nvt"${k ? ' style="fill:var(--ink)"' : ''}>${t}</text>`;
     },
   };
 

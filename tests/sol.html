@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Dev tool: shows one question with its full solution open, drawn exactly as the site draws it.
+     tests/sol.html?id=aut24-1a          paper values
+     tests/sol.html?id=aut24-1a&rand=1   random values (what "Similar question" gives)
+     python3 tests/shot.py aut24-1a ...  saves a picture of each -->
+<html lang="en"><head><meta charset="utf-8"><title>Solution preview</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css"><link rel="stylesheet" href="../css/style.css">
+<style>body{padding:24px 40px 60px}.page{max-width:760px;margin:0 auto}.bad{background:#fdecea;border:2px solid #b3261e;padding:8px 14px;margin:10px 0;color:#b3261e;font:16px Arial}</style>
+</head><body><div class="page"><div id="view" class="c1"></div></div>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/schem.js"></script><script src="../js/util.js"></script><script src="../data/base.js"></script>
+<script src="../data/t1_dc.js"></script><script src="../data/t1b_dcx.js"></script><script src="../data/t2_trans.js"></script>
+<script src="../data/t3_imp.js"></script><script src="../data/t4_pow.js"></script><script src="../data/t5_opamp.js"></script>
+<script src="../data/t6_diode.js"></script><script src="../data/t7_new.js"></script><script src="../data/exams.js"></script><script src="../data/types.js"></script>
+<script>
+(function () {
+  var U = window.U, LK = window.LK, qs = new URLSearchParams(location.search), id = qs.get('id'), rand = qs.get('rand') === '1';
+  var v = document.getElementById('view'), q = LK.byId[id];
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  var fn = function (x, vals) { return typeof x === 'function' ? x(vals) : x || ''; };
+  if (!q) { v.appendChild(el('div', 'bad', 'No question with id ' + id)); window.SOLCHECK = { errors: ['no question ' + id] }; return; }
+  var col = 'c1'; LK.path.forEach(function (t) { t.types.forEach(function (y) { if (y.qs.concat(y.more).indexOf(id) >= 0) col = t.col; }); }); v.className = col;
+  var sym = U.symbols('', q.symset || 'exam'), vals = {};
+  Object.keys(q.params).forEach(function (k) { var p = q.params[k]; vals[k] = rand || q.src.type === 'drill' ? (p.rand ? p.rand() : p.base) : (p.sym ? +(p.base + sym[p.sym] * p.step).toPrecision(12) : p.base); });
+  var a = q.calc(vals), t = document.createElement('template'); t.innerHTML = q.sol(vals, a, q);
+  var steps = [];
+  [].forEach.call(t.content.children, function (c) {
+    if (c.classList.contains('step')) { var h = c.querySelector('h4'), title = h ? h.innerHTML.replace(/^\d+\s*·\s*/, '') : ''; if (h) h.remove(); steps.push({ t: title, b: c.innerHTML }); }
+    else if (steps.length) steps[steps.length - 1].b += c.outerHTML; else steps.push({ t: 'Before you start', b: c.outerHTML });
+  });
+  v.appendChild(el('h2', '', id + (rand ? ' (random values)' : '')));
+  var pr = el('div', 'prob');
+  pr.appendChild(el('div', 'qtext', '<b>' + q.title + '.</b>' + (q.note ? '<p>' + fn(q.note, vals) + '</p>' : '') + (q.lead ? '<p>' + fn(q.lead, vals) + '</p>' : '') + '<p>' + fn(q.ask, vals) + '</p>'));
+  pr.appendChild(el('div', 'fig', q.fig(vals))); v.appendChild(pr);
+  var sol = el('div', 'sol', '<div class="lab">Solution.</div>');
+  steps.forEach(function (x, i) { sol.appendChild(el('div', 'step', '<span class="n">' + (i + 1) + '.</span><div><h3>' + x.t + '</h3>' + x.b + '</div>')); });
+  sol.appendChild(el('div', 'ans', '<span class="l">Answer.</span>' + q.answers.map(function (an) { return an.label + ' = <b>' + U.si(a[an.k], an.unit) + '</b>'; }).join(' &nbsp;·&nbsp; ')));
+  v.appendChild(sol);
+  // the same shrink-to-fit the site does, then report anything still too wide
+  var wide = [];
+  [].forEach.call(v.querySelectorAll('.m'), function (m) { var k = m.firstElementChild; if (!k) return; var need = k.scrollWidth, have = m.clientWidth - 2; if (need > have && have > 40) { var pc = Math.max(55, Math.floor(100 * have / need)); m.style.fontSize = pc + '%'; if (pc < 75) wide.push(pc + '%: ' + m.textContent.slice(0, 50)); } });
+  var errs = []; [].forEach.call(v.querySelectorAll('.katex-error'), function (e) { errs.push('KaTeX error: ' + e.textContent.slice(0, 80)); });
+  if (/undefined|NaN/.test(v.textContent)) errs.push('"undefined" or "NaN" appears in the text');
+  wide.forEach(function (w) { errs.push('Equation shrunk a lot to fit (' + w + '). Split it over two lines.'); });
+  errs.forEach(function (e) { v.insertBefore(el('div', 'bad', e), v.firstChild); });
+  window.SOLCHECK = { errors: errs, steps: steps.length };
+})();
+</script></body></html>
