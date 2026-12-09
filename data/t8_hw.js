@@ -24,7 +24,7 @@
     S.I([40, 190], [40, 60], { lab: 'Is', side: 'left', val: val(x, v, 'Is', 'A') }) + S.R([40, 60], [170, 60], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) +
     S.R([170, 60], [170, 190], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) + S.wire([[170, 60], [290, 60]]) +
     S.R([290, 60], [290, 190], { lab: 'R3', val: val(x, v, 'R3', 'Ω') }) + S.wire([[40, 190], [290, 190]]) + S.gnd([105, 190]) + S.dot([170, 60]) + S.dot([170, 190]) +
-    S.arrow([170, 84], 'd', 'I(R2)', { tx: 160, ty: 89, anchor: 'end' }) + (x.extra || ''), 360, 235);
+    (x.noI ? '' : S.arrow([170, 84], 'd', 'I(R2)', { tx: 160, ty: 89, anchor: 'end' })) + (x.extra || ''), 360, 235);
   LK.add({
     id: 'hw1-1a', topic: 'dc', symset: 'hw', src: hw(1, '1(a)', '15%'),
     title: 'Current source into two resistors (current divider)',
@@ -49,7 +49,7 @@
     S.V([40, 40], [40, 140], { lab: 'Vs1', side: 'left', val: val(x, v, 'Vs1', 'V') }) + S.V([40, 140], [40, 240], { lab: 'Vs2', side: 'left', val: val(x, v, 'Vs2', 'V') }) + S.wire([[40, 40], [290, 40]]) +
     S.R([170, 40], [170, 140], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) + S.R([290, 40], [290, 140], { lab: 'R3', val: val(x, v, 'R3', 'Ω') }) + S.wire([[170, 140], [290, 140]]) +
     S.R([170, 140], [170, 240], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) + S.R([290, 140], [290, 240], { lab: 'R4', val: val(x, v, 'R4', 'Ω') }) + S.wire([[40, 240], [290, 240]]) + S.gnd([105, 240]) +
-    S.dot([170, 40]) + S.dot([170, 140]) + S.dot([290, 140]) + S.dot([170, 240]) + S.arrow([170, 122], 'd', 'I(R1)', { tx: 160, ty: 127, anchor: 'end' }) + (x.extra || ''), 360, 285);
+    S.dot([170, 40]) + S.dot([170, 140]) + S.dot([290, 140]) + S.dot([170, 240]) + (x.noI ? '' : S.arrow([170, 122], 'd', 'I(R1)', { tx: 160, ty: 127, anchor: 'end' })) + (x.extra || ''), 360, 285);
   LK.add({
     id: 'hw1-1b', topic: 'dc', symset: 'hw', src: hw(1, '1(b)', '15%'),
     title: 'Two stacked sources and two parallel pairs',
@@ -79,7 +79,7 @@
     (x.kill === 'Vs' ? S.wire([[370, 70], [370, 200]], { hl: true }) + S.text([382, 140], 'wire', { anchor: 'start', c: MUTE }) : S.V([370, 70], [370, 200], { lab: 'Vs', val: val(x, v, 'Vs', 'V') })) +
     S.R([250, 200], [370, 200], { lab: 'R5', val: val(x, v, 'R5', 'Ω') }) + S.wire([[40, 200], [250, 200]]) + S.gnd([190, 200]) +
     S.dot([130, 70]) + S.dot([250, 70]) + S.dot([130, 200]) + S.dot([250, 200]) + S.flag([130, 70], 'a', 'up') + S.flag([250, 70], 'b', 'up') +
-    S.arrow([352, 200], 'r', 'I(R5)', { tx: 340, ty: 224 }) + (x.extra || ''), 440, 255);
+    (x.noI ? '' : S.arrow([352, 200], 'r', 'I(R5)', { tx: 340, ty: 224 })) + (x.extra || ''), 440, 255);
   LK.add({
     id: 'hw1-1c', topic: 'dc', symset: 'hw', src: hw(1, '1(c)', '15%'),
     title: 'Superposition: one current source, one voltage source',
@@ -145,8 +145,8 @@
     S.V([40, 110], [40, 230], { lab: 'Vs', side: 'left', val: val(x, v, 'Vs', 'V') }) + S.R([40, 110], [140, 110], { lab: 'Rs', val: val(x, v, 'Rs', 'Ω') }) + S.R([140, 110], [140, 230], { lab: 'R3', val: val(x, v, 'R3', 'Ω') }) +
     S.flag([140, 110], 'in', 'up') + dvs(250, 70, 230, 'A·' + sub('v', 'd')) + S.R([250, 70], [360, 70], { lab: 'R4', val: val(x, v, 'R4', 'Ω') }) +
     S.R([360, 70], [360, 150], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) + S.R([360, 150], [360, 230], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) +
-    (x.open ? '' : x.short ? S.wire([[360, 70], [450, 70], [450, 230]], { hl: true }) + S.arrow([450, 150], 'd', sub('I', 's/c'), { tx: 462, ty: 155 }) : S.wire([[360, 70], [450, 70]]) + S.R([450, 70], [450, 230], { lab: 'RL', val: val(x, v, 'RL', 'Ω') })) +
-    S.wire([[40, 230], [450, 230]]) + S.gnd([250, 230]) + S.dot([140, 110]) + S.dot([140, 230]) + S.dot([360, 70]) + S.dot([360, 150]) + S.dot([360, 230]) +
+    (x.open ? S.wire([[360, 70], [430, 70]]) + oc(430, 70) + oc(430, 230) : x.short ? S.wire([[360, 70], [450, 70], [450, 230]], { hl: true }) + S.arrow([450, 150], 'd', sub('I', 's/c'), { tx: 462, ty: 155 }) : S.wire([[360, 70], [450, 70]]) + S.R([450, 70], [450, 230], { lab: 'RL', val: val(x, v, 'RL', 'Ω') })) +
+    S.wire([[40, 230], [x.open ? 426 : 450, 230]]) + S.gnd([250, 230]) + S.dot([140, 110]) + S.dot([140, 230]) + S.dot([360, 70]) + S.dot([360, 150]) + S.dot([360, 230]) +
     S.flag([360, 70], 'out', 'up') + S.flag([360, 150], '2', 'left') + S.text([40, 40], sub('v', 'd') + ' = v(in) − v(2)', { anchor: 'start' }) + (x.extra || ''), 520, 270);
   LK.add({
     id: 'hw1-q2', topic: 'dc', symset: 'hw', src: hw(1, '2', '40 marks'),
@@ -285,7 +285,7 @@
   // ---------------------------------------------------------------- HW 2 Q2  op-amp current source (Howland)
   F.h2q = (v, x = {}) => w(
     S.gnd([70, 50]) + S.R([70, 50], [190, 50], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) + S.R([190, 50], [310, 50], { lab: 'R3', val: val(x, v, 'R3', 'Ω') }) + S.wire([[310, 50], [310, 110]]) + S.wire([[190, 50], [190, 96], [220, 96]]) +
-    S.opamp([220, 110]) + S.wire([[280, 110], [310, 110]]) + S.R([310, 110], [310, 200], { lab: 'R4', val: val(x, v, 'R4', 'Ω') }) + S.wire([[220, 124], [190, 124], [190, 200]]) +
+    S.opamp([220, 110]) + S.wire([[280, 110], [310, 110]]) + S.R([310, 110], [310, 200], { lab: 'R4', val: x.r4q ? '?' : val(x, v, 'R4', 'Ω') }) + S.wire([[220, 124], [190, 124], [190, 200]]) +
     S.V([40, 200], [40, 290], { lab: 'Vs', side: 'left', val: val(x, v, 'Vs', 'V') }) + S.wire([[40, 200], [70, 200]]) + S.R([70, 200], [190, 200], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) + S.wire([[190, 200], [400, 200]]) +
     S.R([400, 200], [400, 290], { lab: 'RL', val: val(x, v, 'RL', 'Ω') }) + S.wire([[40, 290], [400, 290]]) + S.gnd([220, 290]) + S.dot([190, 50]) + S.dot([310, 110]) + S.dot([190, 200]) + S.dot([310, 200]) +
     S.flag([70, 200], '1', 'up') + S.flag([190, 200], '2', 'down') + S.flag([190, 50], '3', 'up') + S.flag([310, 110], '4', 'right') + S.arrow([400, 216], 'd', 'I(RL)', { tx: 390, ty: 221, anchor: 'end' }) + (x.extra || ''), 470, 325);
@@ -310,4 +310,5 @@
         step('7 · (d) and (e) The node voltages', D(T`e_2 = I(R_L)\,R_L = ${st(a.I, 'A', 4)}\times${n4(v.RL)} = \boxed{${st(a.e2, 'V')}}`) + D(T`e_4 = e_2\Big(1 + \frac{R_3}{R_2}\Big) = ${st(a.e2, 'V', 4)}\times\Big(1 + \frac{${k(v.R3)}}{${k(v.R2)}}\Big) = \boxed{${st(a.e4, 'V')}}`), 'Ohm\'s law on R<sub>L</sub>, then the link from step 2.') +
         tip('When R<sub>1</sub>R<sub>3</sub> = R<sub>2</sub>R<sub>4</sub>, 1/R<sub>0</sub> = 0 and I(R<sub>L</sub>) = V<sub>s</sub>/R<sub>1</sub> whatever the load is. That is why it is called a current source. The bigger |R<sub>0</sub>| is compared with R<sub>L</sub>, the closer it gets.'); },
   });
+  B.hwF = Object.assign(B.hwF || {}, F);   // the homework figures, reused by the exam-style twins in t9_hwx.js
 })(typeof window !== 'undefined' ? window : globalThis);

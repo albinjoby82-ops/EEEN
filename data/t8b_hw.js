@@ -182,7 +182,7 @@
   // ---------------------------------------------------------------- HW 4 Q1(c)  RC ladder: a current as a function of time
   F.h4c = (v, x = {}) => w(S.Vac([40, 60], [40, 200], { lab: 'Vs', side: 'left', val: val(x, v, 'Vm', 'V') }) + S.R([40, 60], [150, 60], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) +
     S.C([150, 60], [150, 200], { lab: 'C1', val: val(x, v, 'C1', 'F') }) + S.R([150, 60], [280, 60], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) + S.C([280, 60], [280, 200], { lab: 'C2', val: val(x, v, 'C2', 'F') }) +
-    S.wire([[40, 200], [280, 200]]) + S.gnd([95, 200]) + S.dot([150, 60]) + S.dot([150, 200]) + S.flag([150, 60], '2', 'up') + S.flag([280, 60], '3', 'up') + S.arrow([280, 86], 'd', sub('I', 'C2'), { tx: 270, ty: 91, anchor: 'end' }) + (x.extra || ''), 370, 240);
+    S.wire([[40, 200], [280, 200]]) + S.gnd([95, 200]) + S.dot([150, 60]) + S.dot([150, 200]) + S.flag([150, 60], '2', 'up') + S.flag([280, 60], '3', 'up') + (x.noI ? '' : S.arrow([280, 86], 'd', sub('I', 'C2'), { tx: 270, ty: 91, anchor: 'end' })) + (x.extra || ''), x.wide || 370, 240);
   const h4c = (v) => { const om = TAU * v.f, X1 = 1 / (om * v.C1), X2 = 1 / (om * v.C2), Z2 = [v.R2, -X2], Zp = Z.par([0, -X1], Z2), V2 = Z.sc(Z.div(Zp, Z.add([v.R1, 0], Zp)), v.Vm), I = Z.div(V2, Z2), V3 = Z.mul(I, [0, -X2]); return { om, X1, X2, Z2, Zp, V2, I, V3 }; };
   LK.add({
     id: 'hw4-1c', topic: 'imp', symset: 'hw', src: hw(4, '1(c)', '15%'),
@@ -264,4 +264,5 @@
           D(T`V_{out}(t) = ${n4(a.Am)}\,\sin\!\big(2\pi\times${n4(a.f3)}\,t + ${n4(a.ph)}^\circ\big)\ \mathrm{V}`), 'Amplitude: the input (1 V) times |H|. Phase: 180° from the minus sign, then each bracket on the bottom takes away tan⁻¹(ωτ).') +
         tip('Same pattern as every inverting filter on the past papers: virtual ground, one KCL, H = −Z<sub>f</sub>/Z<sub>in</sub>. Here Z<sub>in</sub> = R<sub>1</sub> + jωL<sub>2</sub> and Z<sub>f</sub> = R<sub>3</sub> ∥ C<sub>4</sub>.'); },
   });
+  B.hwF = Object.assign(B.hwF || {}, F);
 })(typeof window !== 'undefined' ? window : globalThis);
