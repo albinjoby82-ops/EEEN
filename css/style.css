@@ -380,3 +380,7 @@ body.split main{margin-right:48vw}
 .scrtype .b{margin-top:10px;font-size:15px;padding:4px 12px}
 .scrnav{justify-content:space-between}
 .scrnav .b:disabled{opacity:.35;cursor:default}
+
+.sol{position:relative}
+.sol .solclose{position:absolute;top:.6rem;right:.8rem;margin:0}
+@media(max-width:600px){.sol .solclose{position:static;margin:0 0 .6rem}}

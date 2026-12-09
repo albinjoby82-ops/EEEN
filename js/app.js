@@ -312,6 +312,7 @@
     var n = s.steps.length, all = s.shown > n;
     if (s.shown > 0) {
       var sol = el('div', 'sol', '<div class="lab">Solution.</div>');
+      var cb = el('button', 'b solclose', '✕ Close solution'); cb.onclick = function () { s.shown = 0; redraw(q.id); jump(q.id); }; sol.appendChild(cb);
       s.steps.slice(0, s.shown).forEach(function (x, i) { sol.appendChild(el('div', 'step', '<span class="n">' + (i + 1) + '.</span><div><h3>' + x.t + '</h3>' + x.b + '</div>')); });
       if (all) { sol.appendChild(el('div', 'ans', '<span class="l">Answer.</span>' + s.ansr)); sol.appendChild(el('div', 'qed', '∎')); }
       bx.appendChild(sol);
@@ -540,6 +541,7 @@
     }
     if (scrView.sol) {
       var sol = el('div', 'sol', '<div class="lab">Solution.</div>');
+      var cb = el('button', 'b solclose', '✕ Close solution'); cb.onclick = function () { scrView.sol = false; render(true); }; sol.appendChild(cb);
       w.steps.forEach(function (x, i) { sol.appendChild(el('div', 'step', '<span class="n">' + (i + 1) + '.</span><div><h3>' + x.t + '</h3>' + x.b + '</div>')); });
       sol.appendChild(el('div', 'ans', '<span class="l">Answer.</span>' + w.ansr)); sol.appendChild(el('div', 'qed', '∎'));
       bx.appendChild(sol);
