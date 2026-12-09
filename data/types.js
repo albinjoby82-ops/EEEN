@@ -236,8 +236,8 @@
 
   // ---- the lock-in plan: what to do each day (type ids, or a mock)
   LK.plan = [
-    { date: '2026-12-09', day: 'Wed 9', what: 'DC circuits', items: ['dc-node', 'dc-thev', 'dc-sup', 'dc-two', 'dc-super', 'dc-gm', 'dc-vcvs', 'scr:dc'] },
-    { date: '2026-12-10', day: 'Thu 10', what: 'Phasors, then start op-amps', items: ['imp-series', 'imp-mix', 'imp-formula', 'scr:imp', 'op-invlp', 'op-res', 'op-nonin'] },
+    { date: '2026-12-09', day: 'Wed 9', what: 'DC circuits', items: ['dc-node', 'dc-thev', 'dc-sup', 'dc-two', 'dc-super', 'dc-gm', 'scr:dc'] },
+    { date: '2026-12-10', day: 'Thu 10', what: 'Phasors, then start op-amps', items: ['dc-vcvs', 'imp-series', 'imp-mix', 'imp-formula', 'scr:imp', 'op-invlp', 'op-res', 'op-nonin'] },
     { date: '2026-12-11', day: 'Fri 11', what: 'Op-amp Q2s, then start diodes', items: ['op-twonode', 'op-passive', 'op-diff', 'scr:opamp', 'di-clip'] },
     { date: '2026-12-12', day: 'Sat 12', what: 'Diodes, then AC power', items: ['di-rect', 'di-onoff', 'scr:diode', 'pw-xfmr', 'pw-max', 'pw-avg'] },
     { date: '2026-12-13', day: 'Sun 13', what: 'Transformer Q3, then transients', items: ['pw-q3', 'scr:pow', 'tr-step', 'tr-ceq', 'tr-sq', 'tr-pulse', 'scr:trans'] },
