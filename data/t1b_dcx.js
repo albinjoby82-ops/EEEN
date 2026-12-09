@@ -16,7 +16,7 @@
     `<circle cx="169" cy="80" r="4" fill="var(--bg-card)" stroke="var(--ink)" stroke-width="1.6"/>` + S.arrow([152, 80], 'r', 'i<tspan class="ssub" dy="4">g</tspan> = 0', { ty: 66, tx: 152 }) +
     S.wire([[175, 160], [240, 160]]) + `<circle cx="171" cy="160" r="4" fill="var(--bg-card)" stroke="var(--ink)" stroke-width="1.6"/>` + S.vmark([170, 100], [170, 142], 'v<tspan class="ssub" dy="4">gs</tspan>', { dx: 22 }) +
     S.CS([240, 60], [240, 160], { lab: 'gm·vgs', hl: x.hl }) + S.R([240, 160], [240, 240], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) + S.wire([[240, 60], [340, 60]]) + S.R([340, 60], [340, 240], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) +
-    S.wire([[40, 240], [340, 240]]) + S.dot([240, 160]) + S.vmark([385, 90], [385, 210], 'V<tspan class="ssub" dy="4">o</tspan>', { dx: 4 }) + (x.extra || ''), 430, 280);
+    S.wire([[40, 240], [340, 240]]) + S.dot([240, 160]) + S.vmark([408, 90], [408, 210], 'V<tspan class="ssub" dy="4">o</tspan>', { dx: 4 }) + (x.extra || ''), 430, 280);
 
   LK.add({
     id: 'aut25-1b', topic: 'dc', tags: ['Thévenin', 'controlled source'], topics: ['nodal'], src: exam('AUT25', '1(b)'),
@@ -72,12 +72,12 @@
       return step('(a) · Gate voltage', D(T`i_g = 0 \;\Rightarrow\; v_g = V_s`), 'The gate is an open circuit, so no current flows in R<sub>s</sub> and there is no drop across it. R<sub>s</sub> is a decoy.') +
         step('(a) · Solve for v<sub>gs</sub>: one term per branch',
           `<p>Look at the two coloured branches. The gate side gives v<sub>g</sub> = V<sub>s</sub>. The current g<sub>m</sub>v<sub>gs</sub> flows down through R<sub>1</sub>, so v<sub>R1</sub> = g<sub>m</sub>v<sub>gs</sub>R<sub>1</sub>.</p>` +
-          cfig({ Vs: 'a', Rs: 'a', 'gm·vgs': 'b', R1: 'b' }, () => F.gm(v, { noval: true, extra: S.arrow([240, 143], 'd', '', { c: CH.b }) })) +
+          cfig({ Vs: 'a', Rs: 'a', 'gm·vgs': 'b', R1: 'b' }, () => F.gm(v, { noval: true, extra: S.wire([[140, 80], [165, 80]], { c: CH.a }) + S.arrow([152, 80], 'r', '', { c: CH.a }) + S.arrow([240, 143], 'd', '', { c: CH.b }) })) +
           D(T`v_{gs} = v_g - v_{R1} = ${ca(T`V_s`)} - ${cb(T`g_mv_{gs}R_1`)}`) +
           D(T`v_{gs}\,(1 + g_mR_1) = V_s \;\Rightarrow\; v_{gs} = \frac{V_s}{1 + g_mR_1}`), 'The only current reaching R<sub>1</sub> is the controlled source\'s g<sub>m</sub>v<sub>gs</sub> (the gate supplies none). v<sub>gs</sub> is measured from the gate to the top of R<sub>1</sub>. It depends on itself, so collect the v<sub>gs</sub> terms.') +
         step('(a) · Output: Ohm\'s law on R<sub>2</sub>',
           `<p>Follow the coloured path. The current comes up through R<sub>2</sub> from ground and into the diamond. It flows from the − end of V<sub>o</sub> to the + end.</p>` +
-          cfig({ R2: 'c' }, () => F.gm(v, { noval: true, extra: S.wire([[240, 60], [340, 60]], { c: CH.c }) + S.arrow([340, 205], 'u', gv, { c: CH.c, tx: 328, ty: 210, anchor: 'end' }) })) +
+          cfig({ 'gm·vgs': 'c', R2: 'c' }, () => F.gm(v, { noval: true, extra: S.wire([[240, 60], [340, 60]], { c: CH.c }) + S.arrow([290, 60], 'l', '', { c: CH.c }) + S.arrow([340, 205], 'u', gv, { c: CH.c, tx: 328, ty: 210, anchor: 'end' }) })) +
           D(T`V_o = ${cc(T`-g_mv_{gs}R_2`)}`) +
           D(T`\boxed{H = \frac{V_o}{V_s} = -\frac{g_mR_2}{1 + g_mR_1}}`), 'The source pulls g<sub>m</sub>v<sub>gs</sub> down out of the top node. That current has to come up through R<sub>2</sub> from ground, so the top of R<sub>2</sub> is negative.') +
         step('(b) · dB to a ratio', D(T`|H| = 10^{${U.num(v.HdB)}/20} = ${U.num(a.Ht, 4)}`), 'dB = 20 log<sub>10</sub>|H|, so undo it. The gain is inverting; the dB figure is its magnitude.') +

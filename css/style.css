@@ -153,8 +153,8 @@ ul.ins{margin:6px 0;padding-left:1.2em}ul.ins li{margin:6px 0}
 .step .n{font-weight:700;color:var(--c)}
 .step h3{font-size:inherit;font-style:italic;font-weight:400;margin:0}
 .why{color:var(--mute);border-left:2px solid var(--hair);padding-left:12px;margin:6px 0 10px}
-.why b{font-weight:400;font-style:italic;color:var(--c);margin-right:.3em}
-.why b:after{content:"?"}
+.why>b:first-child{font-weight:400;font-style:italic;color:var(--c);margin-right:.3em}
+.why>b:first-child:after{content:"?"}
 .trap,.tipbox,.flagbox{border:1px solid var(--hair);border-left:3px solid var(--warn);padding:8px 14px;margin:12px 0;font-size:18px}
 .trap b,.flagbox b{color:var(--warn);margin-right:.3em}
 .tipbox{border-left-color:var(--ok)}.tipbox b{color:var(--ok);margin-right:.3em}
