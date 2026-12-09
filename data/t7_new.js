@@ -5,6 +5,7 @@
 (function (G) {
   const { S, U, B, LK } = G;
   const { D, step, trap, tip, w, p, rR, pk, T, st, gt, par } = B;
+  const { cfig, CH, ca, cb, cc } = B; // colour-coded solution figures: see data/base.js
   const Z = U.Z, TAU = 2 * Math.PI, E = Math.exp, deg = (r) => r * 180 / Math.PI, dB = (x) => 20 * Math.log10(x);
   const val = (x, v, k, u) => (x && x.noval ? '' : U.given(v[k], u));
   const sub = (a, b) => `${a}<tspan class="ssub" dy="4">${b}</tspan><tspan dy="-4"></tspan>`;
@@ -14,8 +15,9 @@
 
   // ================================================================ 1 · DC
   // ---- Thévenin of a divider feeding a load (changed circuit)
+  // x.short: draw Vs as a wire (source switched off). Pass a colour to draw that wire as part of a coloured branch.
   F.thev = (v, x = {}) => w(
-    S.V([40, 60], [40, 190], { lab: 'Vs', side: 'left', val: val(x, v, 'Vs', 'V') }) + S.R([40, 60], [150, 60], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) +
+    (x.short ? S.wire([[40, 60], [40, 190]], { c: x.short === true ? null : x.short }) : S.V([40, 60], [40, 190], { lab: 'Vs', side: 'left', val: val(x, v, 'Vs', 'V') })) + S.R([40, 60], [150, 60], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) +
     S.R([150, 60], [150, 190], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) + S.R([150, 60], [270, 60], { lab: 'R3', val: val(x, v, 'R3', 'Ω') }) + S.wire([[40, 190], [270, 190]]) + S.gnd([95, 190]) + S.dot([150, 60]) + S.dot([150, 190]) +
     (x.open ? '' : S.wire([[270, 60], [345, 60]]) + S.wire([[270, 190], [345, 190]]) + S.R([345, 60], [345, 190], { lab: 'RL', val: val(x, v, 'RL', 'Ω'), hl: x.hl })) +
     `<circle cx="270" cy="60" r="4" fill="var(--bg-card)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="270" cy="190" r="4" fill="var(--bg-card)" stroke="var(--ink)" stroke-width="1.6"/>` +
@@ -34,18 +36,31 @@
       ['Rth test current', U.mna([['R', 'x', '0', v.R1], ['R', 'x', '0', v.R2], ['R', 'x', 'A', v.R3], ['I', '0', 'A', 1]]).v('A'), a.Rth]],
     hints: ['Lift R<sub>L</sub> out first. Everything is measured at the empty terminals.', 'With nothing on A–B, no current flows in R<sub>3</sub>. So it drops no voltage.'],
     sol: (v, a) => step('1 · Lift out the load', F.thev(v, { open: true, noval: true }), 'Thévenin is always found with the load removed. A and B are left open.') +
-      step('2 · V<sub>th</sub> = open-circuit voltage', D(T`V_{th} = V_s\,\frac{R_2}{R_1 + R_2} = ${gt(v.Vs, 'V')}\times\frac{${U.num(v.R2, 4)}}{${U.num(v.R1, 4)} + ${U.num(v.R2, 4)}} = \boxed{${st(a.Vth, 'V')}}`), 'Nothing is connected to A, so no current flows in R<sub>3</sub> and it drops nothing. A sits at the divider voltage between R<sub>1</sub> and R<sub>2</sub>.') +
-      step('3 · R<sub>th</sub>: short the source, look in from A–B', D(T`R_{th} = R_3 + (R_1 \parallel R_2) = ${U.num(v.R3, 4)} + \frac{${U.num(v.R1, 4)}\times${U.num(v.R2, 4)}}{${U.num(v.R1, 4)} + ${U.num(v.R2, 4)}} = ${U.num(v.R3, 4)} + ${U.num(a.Rp, 4)} = \boxed{${st(a.Rth, 'Ω')}}`), 'With V<sub>s</sub> replaced by a wire, R<sub>1</sub> and R<sub>2</sub> both run from the middle node to ground: parallel. R<sub>3</sub> is in series with that pair.') +
+      step('2 · V<sub>th</sub> = open-circuit voltage: read the divider',
+        `<p>R<sub>3</sub> carries no current, so it stays black. Look at the coloured loop: V<sub>th</sub> is the voltage on R<sub>2</sub>.</p>` +
+        cfig({ Vs: 'a', R1: 'a', R2: 'b' }, () => F.thev(v, { open: true, noval: true,
+          extra: S.text([210, 84], 'I = 0', { cls: 'sl cur' }) + S.vmark([298, 80], [298, 170], sub('V', 'th')) })) +
+        D(T`V_{th} = ${ca('V_s')}\,\frac{${cb('R_2')}}{${ca('R_1')} + ${cb('R_2')}}`) +
+        D(T`V_{th} = ${gt(v.Vs, 'V')}\times\frac{${U.num(v.R2, 4)}}{${U.num(v.R1, 4)} + ${U.num(v.R2, 4)}} = \boxed{${st(a.Vth, 'V')}}`),
+        'Nothing is connected to A, so no current flows in R<sub>3</sub> and it drops nothing. A sits at the divider voltage between R<sub>1</sub> and R<sub>2</sub>.') +
+      step('3 · R<sub>th</sub>: short the source, look in from A–B',
+        `<p>Walk in from A. First R<sub>3</sub>. Then the pair R<sub>1</sub> and R<sub>2</sub>, side by side.</p>` +
+        cfig({ R3: 'a', R1: 'b', R2: 'b' }, () => F.thev(v, { open: true, noval: true, short: CH.b,
+          extra: S.text([30, 124], sub('V', 's'), { anchor: 'end' }) + S.text([30, 142], '→ wire', { anchor: 'end' }) + S.arrow([292, 125], 'l', sub('R', 'th'), { tx: 304, ty: 130, anchor: 'start' }) })) +
+        D(T`R_{th} = ${ca('R_3')} + ${cb(T`(R_1 \parallel R_2)`)}`) +
+        D(T`R_{th} = ${U.num(v.R3, 4)} + \frac{${U.num(v.R1, 4)}\times${U.num(v.R2, 4)}}{${U.num(v.R1, 4)} + ${U.num(v.R2, 4)}} = ${U.num(v.R3, 4)} + ${U.num(a.Rp, 4)} = \boxed{${st(a.Rth, 'Ω')}}`),
+        'With V<sub>s</sub> replaced by a wire, R<sub>1</sub> and R<sub>2</sub> both run from the middle node to ground: parallel. R<sub>3</sub> is in series with that pair.') +
       step('4 · Put the load back', D(T`I(R_L) = \frac{V_{th}}{R_{th} + R_L} = \frac{${st(a.Vth, 'V', 4)}}{${U.num(a.Rth, 4)} + ${U.num(v.RL, 4)}} = \boxed{${st(a.IL, 'A')}}`), 'The whole left side is now one source and one resistor in series with R<sub>L</sub>.') +
       tip('Same four moves as the AUT25 bridge: lift out, V<sub>th</sub>, R<sub>th</sub>, put back. Only the drawing changed.'),
   });
 
   // ---- two unknown nodes, two sources (changed circuit)
+  // x.noI: leave out the I(R3) arrow (the KCL figures in the solution draw their own branch arrows)
   F.two = (v, x = {}) => w(
     S.V([40, 60], [40, 190], { lab: 'Va', side: 'left', val: val(x, v, 'Va', 'V') }) + S.R([40, 60], [150, 60], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) + S.R([150, 60], [150, 190], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) +
     S.R([150, 60], [270, 60], { lab: 'R3', val: val(x, v, 'R3', 'Ω'), hl: x.hl }) + S.R([270, 60], [270, 190], { lab: 'R4', val: val(x, v, 'R4', 'Ω') }) + S.R([270, 60], [380, 60], { lab: 'R5', val: val(x, v, 'R5', 'Ω') }) +
     S.V([380, 60], [380, 190], { lab: 'Vb', val: val(x, v, 'Vb', 'V') }) + S.wire([[40, 190], [380, 190]]) + S.gnd([210, 190]) + S.dot([150, 60]) + S.dot([270, 60]) + S.dot([150, 190]) + S.dot([270, 190]) +
-    S.flag([150, 60], '1', 'up') + S.flag([270, 60], '2', 'up') + S.arrow([183, 60], 'r', 'I(R3)', { ty: 84, tx: 196 }), 440, 235);
+    S.flag([150, 60], '1', 'up') + S.flag([270, 60], '2', 'up') + (x.noI ? '' : S.arrow([183, 60], 'r', 'I(R3)', { ty: 84, tx: 196 })) + (x.extra || ''), 440, 235);
   LK.add({
     id: 'new-dc-two', topic: 'dc', src: src('changed circuit', 'aut23-1b'),
     title: 'Two unknown nodes between two sources → current through R₃',
@@ -59,11 +74,28 @@
     probe: (m, v) => ({ e1: m.v('1'), e2: m.v('2'), i3: (m.v('1') - m.v('2')) / v.R3 }),
     hints: ['Two unknown nodes, so two KCL equations. The sources pin the outer ends at V<sub>a</sub> and V<sub>b</sub>.', 'Work in kΩ and mA. Then solve the pair.'],
     sol: (v, a) => { const m = (x) => U.num(x * 1e3, 4);
-      return step('1 · KCL at node 1', D(T`\frac{e_1 - V_a}{R_1} + \frac{e_1}{R_2} + \frac{e_1 - e_2}{R_3} = 0`), 'Three resistors leave node 1: to V<sub>a</sub>, to ground, and across to node 2. Currents leaving add to zero.') +
-        step('2 · KCL at node 2', D(T`\frac{e_2 - e_1}{R_3} + \frac{e_2}{R_4} + \frac{e_2 - V_b}{R_5} = 0`), 'Same rule at node 2: to node 1, to ground, to V<sub>b</sub>.') +
+      // black bubbles on the two unknown nodes, the same place in all three figures (call it inside cfig so they come out black)
+      const nodes = () => S.nodeV([150, 60], 'e₁', { dx: -32, dy: 30 }) + S.nodeV([270, 60], 'e₂', { dx: 32, dy: 30 });
+      return step('1 · KCL at node 1: one term per branch',
+        `<p>Each coloured branch leaving node 1 gives one term: (e<sub>1</sub> − far end) ÷ R.</p>` +
+        cfig({ Va: 'a', R1: 'a', R2: 'b', R3: 'c' }, () => F.two(v, { noval: true, noI: true,
+          extra: S.arrow([128, 60], 'l', '', { c: CH.a }) + S.arrow([150, 84], 'd', '', { c: CH.b }) + S.arrow([172, 60], 'r', '', { c: CH.c }) + nodes() })) +
+        D(T`${ca(T`\frac{e_1 - V_a}{R_1}`)} + ${cb(T`\frac{e_1}{R_2}`)} + ${cc(T`\frac{e_1 - e_2}{R_3}`)} = 0`),
+        'Three resistors leave node 1: to V<sub>a</sub>, to ground, and across to node 2. Currents leaving add to zero.') +
+        step('2 · KCL at node 2: one term per branch',
+          `<p>Now stand on node 2. The colours start again: one term per branch leaving it.</p>` +
+          cfig({ R3: 'a', R4: 'b', R5: 'c', Vb: 'c' }, () => F.two(v, { noval: true, noI: true,
+            extra: S.arrow([248, 60], 'l', '', { c: CH.a }) + S.arrow([270, 84], 'd', '', { c: CH.b }) + S.arrow([292, 60], 'r', '', { c: CH.c }) + nodes() })) +
+          D(T`${ca(T`\frac{e_2 - e_1}{R_3}`)} + ${cb(T`\frac{e_2}{R_4}`)} + ${cc(T`\frac{e_2 - V_b}{R_5}`)} = 0`),
+          'Same rule at node 2: to node 1, to ground, to V<sub>b</sub>.') +
         step('3 · Tidy into two equations (mS and mA)', D(T`\left(\tfrac{1}{R_1}+\tfrac{1}{R_2}+\tfrac{1}{R_3}\right)e_1 - \tfrac{1}{R_3}e_2 = \tfrac{V_a}{R_1} \;\Rightarrow\; ${m(a.G11)}\,e_1 - ${m(a.g3)}\,e_2 = ${m(a.I1)}`) + D(T`-\tfrac{1}{R_3}e_1 + \left(\tfrac{1}{R_3}+\tfrac{1}{R_4}+\tfrac{1}{R_5}\right)e_2 = \tfrac{V_b}{R_5} \;\Rightarrow\; -${m(a.g3)}\,e_1 + ${m(a.G22)}\,e_2 = ${m(a.I2)}`), 'Collect e<sub>1</sub> and e<sub>2</sub> on the left, the sources on the right. Using 1/kΩ = mS keeps every number near 1.') +
-        step('4 · Solve the pair (Cramer\'s rule)', D(T`\Delta = ${m(a.G11)}\times${m(a.G22)} - ${m(a.g3)}^2 = ${U.num(a.det * 1e6, 4)}`) + D(T`e_1 = \frac{${m(a.I1)}\times${m(a.G22)} + ${m(a.g3)}\times${m(a.I2)}}{\Delta} = \boxed{${st(a.e1, 'V')}} \qquad e_2 = \frac{${m(a.G11)}\times${m(a.I2)} + ${m(a.g3)}\times${m(a.I1)}}{\Delta} = \boxed{${st(a.e2, 'V')}}`), 'Or type the two equations into the calculator\'s equation mode.') +
-        step('5 · Current through R<sub>3</sub>', D(T`I(R_3) = \frac{e_1 - e_2}{R_3} = \frac{${st(a.e1, 'V', 4)} - ${st(a.e2, 'V', 4)}}{${U.num(v.R3, 4)}} = \boxed{${st(a.i3, 'A')}}`), 'Ohm\'s law across R<sub>3</sub>, in the direction asked: node 1 to node 2.' + (a.i3 < 0 ? ' Negative means it really flows from node 2 to node 1.' : '')) +
+        step('4 · Solve the pair (Cramer\'s rule)', D(T`\Delta = ${m(a.G11)}\times${m(a.G22)} - ${m(a.g3)}^2 = ${U.num(a.det * 1e6, 4)}`) + D(T`e_1 = \frac{${m(a.I1)}\times${m(a.G22)} + ${m(a.g3)}\times${m(a.I2)}}{\Delta} = \boxed{${st(a.e1, 'V')}}`) + D(T`e_2 = \frac{${m(a.G11)}\times${m(a.I2)} + ${m(a.g3)}\times${m(a.I1)}}{\Delta} = \boxed{${st(a.e2, 'V')}}`), 'Or type the two equations into the calculator\'s equation mode.') +
+        step('5 · Current through R<sub>3</sub>: Ohm\'s law on one resistor',
+          `<p>The arrow runs from node 1 (at e<sub>1</sub>) to node 2 (at e<sub>2</sub>).</p>` +
+          cfig({ R3: 'a' }, () => F.two(v, { noval: true, noI: true, extra: S.arrow([172, 60], 'r', 'I(R3)', { ty: 84, tx: 196, c: CH.a }) + nodes() })) +
+          D(T`I(R_3) = ${ca(T`\frac{e_1 - e_2}{R_3}`)}`) +
+          D(T`I(R_3) = \frac{${st(a.e1, 'V', 4)} - ${st(a.e2, 'V', 4)}}{${U.num(v.R3, 4)}} = \boxed{${st(a.i3, 'A')}}`),
+          'Ohm\'s law across R<sub>3</sub>, in the direction asked: node 1 to node 2.' + (a.i3 < 0 ? ' Negative means it really flows from node 2 to node 1.' : '')) +
         tip('The R–2R ladder on AUT23 is this exact method. Two unknown nodes always means two KCL equations.'); },
   });
 
@@ -80,7 +112,12 @@
     probe: (m, v) => ({ i5: m.v('3') / v.R5 }),
     hints: ['The current in R<sub>5</sub> needs e<sub>3</sub>. V<sub>4</sub> ties it to e<sub>2</sub>: e<sub>3</sub> = e<sub>2</sub> − V<sub>4</sub>.', 'One KCL equation for the bubble around V<sub>4</sub> gives e<sub>2</sub>.'],
     sol: (v, a) => step('1 · What do the sources fix?', D(T`e_1 = V_1 = ${gt(v.V1, 'V')}, \qquad e_3 = e_2 - V_4`), 'V<sub>1</sub> goes to ground, so it pins node 1. V<sub>4</sub> floats between nodes 2 and 3 (+ on node 2): it pins the gap between them. One unknown is left: e<sub>2</sub>.') +
-      step('2 · KCL out of the supernode', LK.dcFigs.ladder3(v, { noval: true, hl: ['V4'] }) + D(T`\frac{e_2 - V_1}{R_2} + \frac{e_2}{R_3} + \frac{e_2 - V_4}{R_5} = 0`), 'Draw a bubble round V<sub>4</sub> and its two nodes. Three resistors leave the bubble: R<sub>2</sub> and R<sub>3</sub> from node 2, R<sub>5</sub> from node 3 (which sits at e<sub>2</sub> − V<sub>4</sub>).') +
+      step('2 · KCL out of the supernode: one term per branch',
+        `<p>Each coloured branch leaving the supernode gives one term. V<sub>4</sub> is inside it, so it stays black.</p>` +
+        cfig({ V1: 'a', R2: 'a', R3: 'b', R5: 'c' }, () => LK.dcFigs.ladder3(v, { noval: true,
+          extra: S.arrow([136, 60], 'l', '', { c: CH.a }) + S.arrow([160, 84], 'd', '', { c: CH.b }) + S.arrow([280, 84], 'd', '', { c: CH.c }) +
+            S.nodeV([160, 60], 'e₂', { dx: -32, dy: 30 }) + S.nodeV([280, 60], 'e₂ − V₄', { dx: -50, dy: 34 }) })) +
+        D(T`${ca(T`\frac{e_2 - V_1}{R_2}`)} + ${cb(T`\frac{e_2}{R_3}`)} + ${cc(T`\frac{e_2 - V_4}{R_5}`)} = 0`), 'Draw a bubble round V<sub>4</sub> and its two nodes. Three resistors leave the bubble: R<sub>2</sub> and R<sub>3</sub> from node 2, R<sub>5</sub> from node 3 (which sits at e<sub>2</sub> − V<sub>4</sub>).') +
       step('3 · Solve for e<sub>2</sub>', D(T`e_2 = \frac{\dfrac{V_1}{R_2} + \dfrac{V_4}{R_5}}{\dfrac{1}{R_2}+\dfrac{1}{R_3}+\dfrac{1}{R_5}} = ${st(a.e2, 'V', 4)}`), 'Collect the e<sub>2</sub> terms.') +
       step('4 · Node 3, then the current', D(T`e_3 = e_2 - V_4 = ${st(a.e2, 'V', 4)} - ${gt(v.V4, 'V')} = ${st(a.e3, 'V', 4)}`) + D(T`I(R_5) = \frac{e_3}{R_5} = \frac{${st(a.e3, 'V', 4)}}{${U.num(v.R5, 4)}} = \boxed{${st(a.i5, 'A')}}`), 'R<sub>5</sub> runs from node 3 to ground, so Ohm\'s law on e<sub>3</sub> gives its current.' + (a.i5 < 0 ? ' Negative: node 3 is below ground, so the current really flows up from ground.' : '')) +
       tip('AUT21 asked for e<sub>2</sub> and SPR22 asked for e<sub>3</sub> on this circuit. A resit can ask for any current too. It is always the same supernode equation first.'),
@@ -99,10 +136,22 @@
     chk: (v, a, sim) => { const s = sim.ac([['V', 's', '0', v.Vm], ['R', 's', 'g', v.Rs], ['G', 'd', 'x', 'g', 'x', v.gm], ['R', 'x', '0', v.R1], ['R', 'd', '0', v.R2]], 0); return [['Vo', Math.abs(s.v('d')[0]), a.Vo], ['HdB', dB(Math.abs(s.v('d')[0]) / v.Vm), a.HdB], ['inverting', s.v('d')[0] < 0 ? 1 : 0, 1]]; },
     hints: ['Part (a) is the same derivation as the paper: i<sub>g</sub> = 0, then v<sub>gs</sub> = V<sub>s</sub> − g<sub>m</sub>v<sub>gs</sub>R<sub>1</sub>.', 'dB = 20 log<sub>10</sub>|H|.'],
     sol: (v, a) => step('(a) · Gate voltage', D(T`i_g = 0 \;\Rightarrow\; v_g = V_s`), 'No current flows into the gate, so R<sub>s</sub> drops nothing. R<sub>s</sub> is a decoy.') +
-      step('(a) · Solve for v<sub>gs</sub>', D(T`v_{gs} = V_s - g_mv_{gs}R_1 \;\Rightarrow\; v_{gs} = \frac{V_s}{1 + g_mR_1}`), 'The diamond\'s current g<sub>m</sub>v<sub>gs</sub> is the only current in R<sub>1</sub>. v<sub>gs</sub> is the gate voltage minus the voltage on R<sub>1</sub>.') +
-      step('(a) · Output', D(T`V_o = -g_mv_{gs}R_2 \;\Rightarrow\; \boxed{H = -\frac{g_mR_2}{1 + g_mR_1}}`), 'The diamond pulls its current down out of the top node, so the top of R<sub>2</sub> goes negative.') +
+      step('(a) · Solve for v<sub>gs</sub>: gate voltage minus the voltage on R<sub>1</sub>',
+        `<p>The gate side gives V<sub>s</sub>. The diamond's current flowing down through R<sub>1</sub> gives the drop g<sub>m</sub>v<sub>gs</sub>R<sub>1</sub>.</p>` +
+        cfig({ Vs: 'a', Rs: 'a', 'gm·vgs': 'b', R1: 'b' }, () => LK.F1b.gm(v, { noval: true,
+          extra: S.wire([[140, 80], [165, 80]], { c: CH.a }) + S.arrow([152, 80], 'r', '', { c: CH.a }) + S.arrow([240, 143], 'd', '', { c: CH.b }) })) +
+        D(T`v_{gs} = ${ca('V_s')} - ${cb(T`g_mv_{gs}R_1`)}`) +
+        D(T`v_{gs}\,(1 + g_mR_1) = V_s \;\Rightarrow\; v_{gs} = \frac{V_s}{1 + g_mR_1}`),
+        'The diamond\'s current g<sub>m</sub>v<sub>gs</sub> is the only current in R<sub>1</sub>. v<sub>gs</sub> is the gate voltage minus the voltage on R<sub>1</sub>.') +
+      step('(a) · Output: the same current comes up through R<sub>2</sub>',
+        `<p>Follow the diamond's current: up through R<sub>2</sub> from ground, then down through the diamond.</p>` +
+        cfig({ 'gm·vgs': 'c', R2: 'c' }, () => LK.F1b.gm(v, { noval: true,
+          extra: S.wire([[240, 60], [340, 60]], { c: CH.c }) + S.arrow([340, 205], 'u', '', { c: CH.c }) + S.arrow([290, 60], 'l', '', { c: CH.c }) })) +
+        D(T`V_o = -\,${cc(T`g_mv_{gs}R_2`)}`) +
+        D(T`V_o = -g_mR_2\cdot\frac{V_s}{1 + g_mR_1} \;\Rightarrow\; \boxed{H = -\frac{g_mR_2}{1 + g_mR_1}}`),
+        'The diamond pulls its current down out of the top node, so the top of R<sub>2</sub> goes negative.') +
       step('(b) · Numbers, then dB', D(T`|H| = \frac{${gt(v.gm, 'S')}\times${gt(v.R2, 'Ω')}}{1 + ${gt(v.gm, 'S')}\times${gt(v.R1, 'Ω')}} = \frac{${U.num(v.gm * v.R2, 4)}}{${U.num(1 + v.gm * v.R1, 4)}} = ${U.num(a.H, 4)}`) + D(T`20\log_{10}(${U.num(a.H, 4)}) = \boxed{${st(a.HdB, 'dB')}}`), 'dB uses the size of H. The minus sign is dealt with in part (c).') +
-      step('(c) · Output amplitude', D(T`|V_o| = |H|\times|V_s| = ${U.num(a.H, 4)}\times${gt(v.Vm, 'V')} = \boxed{${st(a.Vo, 'V')}}`), 'Resistors only, so the output is the same sine wave, scaled. The minus sign in H means it is <b>upside down</b> (180° out of step).') +
+      step('(c) · Output amplitude', D(T`|V_o| = |H|\times|V_s| = ${U.num(a.H, 4)}\times${gt(v.Vm, 'V')} = \boxed{${st(a.Vo, 'V')}}`), 'Resistors only, so the output is the same sine wave, scaled. The minus sign in H means it is upside down (180° out of step).') +
       tip('The paper gave the dB and asked for g<sub>m</sub>. This is the same formula run forwards. As g<sub>m</sub> grows, |H| heads for R<sub>2</sub>/R<sub>1</sub> = ' + U.num(v.R2 / v.R1) + '.'),
   });
 
