@@ -76,10 +76,24 @@
       : S.I([40, 200], [40, 70], { lab: 'Is', side: 'left', val: val(x, v, 'Is', 'A') })) + S.wire([[40, 70], [130, 70]]) +
     S.R([130, 70], [130, 200], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) + S.R([130, 70], [250, 70], { lab: 'R2', val: val(x, v, 'R2', 'Ω') }) +
     S.R([250, 70], [250, 200], { lab: 'R3', val: val(x, v, 'R3', 'Ω') }) + S.R([250, 70], [370, 70], { lab: 'R4', val: val(x, v, 'R4', 'Ω') }) +
-    (x.kill === 'Vs' ? S.wire([[370, 70], [370, 200]], { hl: true }) + S.text([382, 140], 'wire', { anchor: 'start', c: MUTE }) : S.V([370, 70], [370, 200], { lab: 'Vs', val: val(x, v, 'Vs', 'V') })) +
+    (x.kill === 'Vs' ? S.wire([[370, 70], [370, 200]], x.wc ? { c: x.wc } : { hl: true }) + S.text([382, 140], 'wire', { anchor: 'start', c: MUTE }) : S.V([370, 70], [370, 200], { lab: 'Vs', val: val(x, v, 'Vs', 'V') })) +
     S.R([250, 200], [370, 200], { lab: 'R5', val: val(x, v, 'R5', 'Ω') }) + S.wire([[40, 200], [250, 200]]) + S.gnd([190, 200]) +
     S.dot([130, 70]) + S.dot([250, 70]) + S.dot([130, 200]) + S.dot([250, 200]) + S.flag([130, 70], 'a', 'up') + S.flag([250, 70], 'b', 'up') +
     (x.noI ? '' : S.arrow([352, 200], 'r', 'I(R5)', { tx: 340, ty: 224 })) + (x.extra || ''), 440, 255);
+  // reduced versions of the HW1 Q1(c) circuit, for the step-by-step solution
+  const h1r = (o) => S.R([250, 70], [370, 70], { lab: 'R4' }) + S.R([250, 200], [370, 200], { lab: 'R5' }) + S.arrow([352, 200], 'r', 'I(R5)', { tx: 340, ty: 224 }) +
+    (o.vsWire ? S.wire([[370, 70], [370, 200]], { c: o.vsWire }) + S.text([382, 140], 'wire', { anchor: 'start', c: MUTE }) : S.V([370, 70], [370, 200], { lab: 'Vs' }));
+  F.h1c2 = (v, a, x = {}) => w(S.I([40, 200], [40, 70], { lab: 'Is', side: 'left' }) + S.wire([[40, 70], [130, 70]]) + S.R([130, 70], [130, 200], { lab: 'R1' }) + S.R([130, 70], [250, 70], { lab: 'R2' }) +
+    S.R([250, 70], [250, 200], { lab: 'R3', val: n4(v.R3) + ' Ω' }) + S.wire([[250, 70], [370, 70]], { c: x.pc }) + S.R([370, 70], [370, 200], { lab: 'R₄ + R₅', val: n4(a.R45) + ' Ω' }) +
+    S.wire([[40, 200], [250, 200]]) + S.wire([[250, 200], [370, 200]], { c: x.pc }) + S.gnd([190, 200]) + S.dot([130, 70]) + S.dot([250, 70]) + S.dot([130, 200]) + S.dot([250, 200]) +
+    S.flag([130, 70], 'a', 'up') + S.flag([250, 70], 'b', 'up') + (x.extra || ''), 440, 255);
+  F.h1c3 = (v, a, x = {}) => w(S.I([40, 200], [40, 70], { lab: 'Is', side: 'left', val: gtxt(v.Is, 'A') }) + S.wire([[40, 70], [130, 70]]) + S.R([130, 70], [130, 200], { lab: 'R1', val: n4(v.R1) + ' Ω' }) +
+    S.wire([[130, 70], [250, 70]], { c: x.pc }) + S.R([250, 70], [250, 200], { lab: 'R₂ + Rₚ', val: n4(a.R2p) + ' Ω' }) + S.wire([[40, 200], [130, 200]]) + S.wire([[130, 200], [250, 200]], { c: x.pc }) +
+    S.gnd([190, 200]) + S.dot([130, 70]) + S.dot([130, 200]) + S.flag([130, 70], 'a', 'up') + (x.extra || ''), 330, 255);
+  F.h1c4 = (v, a, x = {}) => w(S.R([130, 70], [130, 200], { lab: 'R₁ + R₂', side: 'left', val: n4(a.R12) + ' Ω' }) + S.wire([[130, 70], [250, 70]], { c: x.pc }) + S.wire([[130, 200], [250, 200]], { c: x.pc }) +
+    S.R([250, 70], [250, 200], { lab: 'R3', val: n4(v.R3) + ' Ω' }) + h1r({}) + S.gnd([190, 200]) + S.dot([250, 70]) + S.dot([250, 200]) + S.flag([250, 70], 'b', 'up') + (x.extra || ''), 440, 255);
+  F.h1c5 = (v, a, x = {}) => w(S.R([250, 70], [250, 200], { lab: 'Rb', side: 'left', val: n4(a.Rb) + ' Ω' }) + h1r({}) + S.gnd([250, 200]) + S.flag([250, 70], 'b', 'up') + (x.extra || ''), 440, 255);
+  const gtxt = (x, u) => U.given(x, u);
   LK.add({
     id: 'hw1-1c', topic: 'dc', symset: 'hw', src: hw(1, '1(c)', '15%'),
     title: 'Superposition: one current source, one voltage source',
@@ -87,7 +101,7 @@
     ask: 'Calculate the current I(R<sub>5</sub>), in the direction of the arrow, when (i) I<sub>s</sub> acts alone (V<sub>s</sub> = 0 V), (ii) V<sub>s</sub> acts alone (I<sub>s</sub> = 0 mA), and (iii) both sources are on.',
     fig: (v) => F.h1c(v),
     calc: (v) => { const R45 = v.R4 + v.R5, Rp = par(v.R3, R45), I2 = v.Is * v.R1 / (v.R1 + v.R2 + Rp), eb = I2 * Rp, Ii = -eb / R45, R12 = v.R1 + v.R2, Rb = par(v.R3, R12), Iii = v.Vs / (R45 + Rb);
-      return { R45, Rp, I2, eb, Ii, R12, Rb, Iii, I5: Ii + Iii }; },
+      return { R2p: v.R2 + Rp, I1: v.Is - I2, R45, Rp, I2, eb, Ii, R12, Rb, Iii, I5: Ii + Iii }; },
     answers: [{ k: 'Ii', label: '(i) I(R<sub>5</sub>), I<sub>s</sub> alone', unit: 'A' }, { k: 'Iii', label: '(ii) I(R<sub>5</sub>), V<sub>s</sub> alone', unit: 'A' }, { k: 'I5', label: '(iii) I(R<sub>5</sub>), both', unit: 'A' }],
     net: (v) => [['I', '0', 'a', v.Is], ['R', 'a', '0', v.R1], ['R', 'a', 'b', v.R2], ['R', 'b', '0', v.R3], ['R', 'b', 'c', v.R4], ['V', 'c', 'd', v.Vs], ['R', 'd', '0', v.R5]],
     probe: (m, v) => ({ I5: -m.v('d') / v.R5 }),
@@ -95,16 +109,47 @@
       ['Vs alone', -U.mna([['R', 'a', '0', v.R1], ['R', 'a', 'b', v.R2], ['R', 'b', '0', v.R3], ['R', 'b', 'c', v.R4], ['V', 'c', 'd', v.Vs], ['R', 'd', '0', v.R5]]).v('d') / v.R5, a.Iii]],
     hints: ['Off means zero. A voltage source at 0 V is a <b>wire</b>. A current source at 0 A is a <b>gap</b>.', 'With V<sub>s</sub> replaced by a wire, R<sub>4</sub> and R<sub>5</sub> are in series, and that pair is in parallel with R<sub>3</sub>.'],
     sol: (v, a) => step('1 · The rule', `<p>Find I(R<sub>5</sub>) from each source on its own, then add. Keep the arrow pointing the same way every time.</p>`, 'The circuit is linear, so the effect of two sources is the sum of the effect of each. A source that is "off" gives zero: a voltage source becomes a wire, a current source becomes a gap.') +
-      step('2 · (i) I<sub>s</sub> alone: where does the current go?', cfig({ R1: 'a', R2: 'b', R3: 'c', R4: 'c', R5: 'c' }, () => F.h1c(v, { noval: true, kill: 'Vs' })) +
-        D(T`${cc(T`R_p = R_3 \parallel (R_4 + R_5) = \frac{${n4(v.R3)}\times${n4(a.R45)}}{${n4(v.R3)} + ${n4(a.R45)}} = ${st(a.Rp, 'Ω', 4)}`)}`) +
-        D(T`I(R_2) = I_s\,\frac{${ca('R_1')}}{${ca('R_1')} + ${cb('R_2')} + ${cc('R_p')}} = ${gt(v.Is, 'A')}\times\frac{${n4(v.R1)}}{${n4(v.R1)} + ${n4(v.R2)} + ${n4(a.Rp)}} = ${st(a.I2, 'A', 4)}`),
-        'V<sub>s</sub> is now a wire, so R<sub>4</sub> and R<sub>5</sub> are in series (one path from b back to the bottom rail). That path is in parallel with R<sub>3</sub>. I<sub>s</sub> splits between R<sub>1</sub> and the path through R<sub>2</sub>: a current divider.') +
-      step('3 · (i) Node b, then I(R<sub>5</sub>)', D(T`e_b = I(R_2)\,R_p = ${st(a.I2, 'A', 4)}\times${n4(a.Rp)} = ${st(a.eb, 'V', 4)}`) + D(T`I(R_5)_{(i)} = -\frac{e_b}{R_4 + R_5} = -\frac{${st(a.eb, 'V', 4)}}{${n4(a.R45)}} = \boxed{${st(a.Ii, 'A')}}`),
-        'The current in the R<sub>4</sub>, R<sub>5</sub> path flows from b, through R<sub>4</sub>, down the wire, and back through R<sub>5</sub> from <b>right to left</b>. That is against the arrow, so it is negative.') +
-      step('4 · (ii) V<sub>s</sub> alone: one loop', F.h1c(v, { noval: true, kill: 'Is' }) + D(T`R_b = R_3 \parallel (R_1 + R_2) = \frac{${n4(v.R3)}\times${n4(a.R12)}}{${n4(v.R3)} + ${n4(a.R12)}} = ${st(a.Rb, 'Ω', 4)}`) +
-        D(T`I(R_5)_{(ii)} = \frac{V_s}{R_4 + R_5 + R_b} = \frac{${gt(v.Vs, 'V')}}{${n4(a.R45)} + ${n4(a.Rb)}} = \boxed{${st(a.Iii, 'A')}}`),
-        'I<sub>s</sub> is now a gap. R<sub>1</sub> and R<sub>2</sub> are in series from b to ground, in parallel with R<sub>3</sub>. V<sub>s</sub> drives one loop: out of its + terminal, through R<sub>4</sub>, down through R<sub>b</sub>, and back through R<sub>5</sub> from left to right. That is along the arrow: positive.') +
-      step('5 · (iii) Add them', D(T`I(R_5) = ${st(a.Ii, 'A')} + ${st(a.Iii, 'A')} = \boxed{${st(a.I5, 'A')}}`), 'Both sources on: add the two answers with their signs.') +
+      step('2 · (i) Switch V<sub>s</sub> off: R<sub>4</sub> and R<sub>5</sub> are in series',
+        `<p>Start at b and follow the purple path: along R<sub>4</sub>, down the wire where V<sub>s</sub> was, back along R<sub>5</sub> to the bottom rail.</p>` +
+        cfig({ R4: 'c', R5: 'c' }, () => F.h1c(v, { noval: true, noI: true, kill: 'Vs', wc: CH.c })) +
+        D(T`${cc('R_4 + R_5')} = ${n4(v.R4)} + ${n4(v.R5)} = ${st(a.R45, 'Ω', 4)}`),
+        'Nothing branches off between R<sub>4</sub> and R<sub>5</sub>, so every bit of current through one goes through the other. One path, no side exits = series. Series resistors add.') +
+      step('3 · (i) R<sub>3</sub> is in parallel with that path',
+        `<p>The purple path is now one ${n4(a.R45)} Ω resistor. R<sub>3</sub> and it both start at b and both end on the bottom rail.</p>` +
+        cfig({ R3: 'c', 'R₄ + R₅': 'c' }, () => F.h1c2(v, a, { pc: CH.c })) +
+        D(T`${cc(T`R_p = \frac{R_3 \times (R_4 + R_5)}{R_3 + (R_4 + R_5)}`)} = \frac{${n4(v.R3)}\times${n4(a.R45)}}{${n4(v.R3)} + ${n4(a.R45)}} = ${st(a.Rp, 'Ω', 4)}`),
+        'Same start node, same end node = parallel. Two in parallel: product over sum. Check: the answer is smaller than the smaller one.') +
+      step('4 · (i) R<sub>2</sub> and R<sub>p</sub> in series, then split I<sub>s</sub> at a',
+        `<p>Everything right of b is one resistor R<sub>p</sub>, straight after R<sub>2</sub>: series. Now the current source sees just two paths from a to the rail.</p>` +
+        cfig({ R1: 'a', 'R₂ + Rₚ': 'b' }, () => F.h1c3(v, a, { pc: CH.b })) +
+        D(T`R_2 + R_p = ${n4(v.R2)} + ${n4(a.Rp)} = ${st(a.R2p, 'Ω', 4)}`) +
+        D(T`I(R_2) = I_s \times \frac{${ca('R_1')}}{${ca('R_1')} + ${cb(T`(R_2 + R_p)`)}} = ${gt(v.Is, 'A')}\times\frac{${n4(v.R1)}}{${n4(v.R1)} + ${n4(a.R2p)}} = ${st(a.I2, 'A', 4)}`),
+        'Current divider: the current down one path = total × the <b>other</b> path ÷ both added. We want the teal path, so R<sub>1</sub> goes on top. The rest, ' + U.si(a.I1, 'A', 4) + ', goes down R<sub>1</sub>.') +
+      step('5 · (i) Split I(R<sub>2</sub>) again at b',
+        `<p>That current arrives at b and splits between R<sub>3</sub> (orange) and the R<sub>4</sub>, R<sub>5</sub> path (teal). Same divider.</p>` +
+        cfig({ R3: 'a', R4: 'b', R5: 'b' }, () => F.h1c(v, { noval: true, kill: 'Vs', wc: CH.b,
+          extra: S.arrow([352, 70], 'r', '', { c: CH.b }) + S.arrow([370, 115], 'd', '', { c: CH.b }) + S.arrow([270, 200], 'l', '', { c: CH.b }) })) +
+        D(T`I_{R_4,R_5} = I(R_2) \times \frac{${ca('R_3')}}{${ca('R_3')} + ${cb(T`(R_4 + R_5)`)}} = ${st(a.I2, 'A', 4)}\times\frac{${n4(v.R3)}}{${n4(v.R3)} + ${n4(a.R45)}} = ${st(-a.Ii, 'A', 4)}`),
+        'We want the teal path, so the other path, R<sub>3</sub>, goes on top.') +
+      step('6 · (i) Which way does it flow?', D(T`I(R_5)_{(i)} = \boxed{${st(a.Ii, 'A')}}`),
+        'Follow the teal arrows above: right along R<sub>4</sub>, down the wire, then <b>right to left</b> along R<sub>5</sub>. The I(R<sub>5</sub>) arrow points left to right. Against the arrow = negative.') +
+      step('7 · (ii) Switch I<sub>s</sub> off: R<sub>1</sub> and R<sub>2</sub> are in series',
+        `<p>I<sub>s</sub> leaves a gap. Start at b and go left: along R<sub>2</sub>, through a, down R<sub>1</sub> to the rail. Nothing else leaves a now.</p>` +
+        cfig({ R1: 'c', R2: 'c' }, () => F.h1c(v, { noval: true, kill: 'Is' })) +
+        D(T`${cc('R_1 + R_2')} = ${n4(v.R1)} + ${n4(v.R2)} = ${st(a.R12, 'Ω', 4)}`),
+        'With the source gone, a only joins R<sub>1</sub> and R<sub>2</sub>. One path, no side exits = series.') +
+      step('8 · (ii) R<sub>3</sub> is in parallel with that path',
+        `<p>Both run from b down to the rail.</p>` +
+        cfig({ R3: 'c', 'R₁ + R₂': 'c' }, () => F.h1c4(v, a, { pc: CH.c })) +
+        D(T`${cc(T`R_b = \frac{R_3 \times (R_1 + R_2)}{R_3 + (R_1 + R_2)}`)} = \frac{${n4(v.R3)}\times${n4(a.R12)}}{${n4(v.R3)} + ${n4(a.R12)}} = ${st(a.Rb, 'Ω', 4)}`),
+        'Same start node, same end node = parallel. Product over sum.') +
+      step('9 · (ii) One loop: Ohm\'s law',
+        `<p>Now there is only one loop: out of V<sub>s</sub>'s + end, left along R<sub>4</sub>, down R<sub>b</sub>, right along R<sub>5</sub>, back into V<sub>s</sub>.</p>` +
+        cfig({ Vs: 'a', R4: 'a', Rb: 'a', R5: 'a' }, () => F.h1c5(v, a, {
+          extra: S.arrow([370, 95], 'u', '', { c: CH.a }) + S.arrow([268, 70], 'l', '', { c: CH.a }) + S.arrow([250, 95], 'd', '', { c: CH.a }) })) +
+        D(T`I(R_5)_{(ii)} = \frac{${ca('V_s')}}{${ca('R_4 + R_5 + R_b')}} = \frac{${gt(v.Vs, 'V')}}{${n4(a.R45)} + ${n4(a.Rb)}} = \boxed{${st(a.Iii, 'A')}}`),
+        'One loop means one current: the source voltage over the total resistance. It flows left to right along R<sub>5</sub>, the same way as the arrow: positive.') +
+      step('10 · (iii) Add them', D(T`I(R_5) = ${st(a.Ii, 'A')} + ${st(a.Iii, 'A')} = \boxed{${st(a.I5, 'A')}}`), 'Both sources on: add the two answers with their signs.') +
       trap('Switching a source off does not mean deleting it. A voltage source leaves a <b>wire</b> behind. A current source leaves a <b>gap</b>.'),
   });
 
