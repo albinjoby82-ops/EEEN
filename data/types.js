@@ -53,11 +53,11 @@
         ty('dc-sup', 'Superposition: one source at a time',
           'The word <b>superposition</b>, or it asks for the answer "due to each source acting alone".',
           ['Switch off every source but one. A voltage source that is off is a <b>wire</b>. A current source that is off is a <b>gap</b>.', 'Solve that simpler circuit for the thing asked. Series and parallel is usually enough.', 'Keep the arrow pointing the same way every time. A current against the arrow is negative.', 'Repeat for each source.', 'Add the answers, with their signs.'],
-          45, ['hw1-1c', 'hwx-sup-v', 'hwx-sup2']),
+          65, ['hw1-1c', 'hwx-sup-v', 'hwx-sup2', 'hwx-sup-pwr', 'hwx-sup3']),
         ty('dc-vcvs', 'Amplifier built from a controlled voltage source',
           'A diamond <b>voltage</b> source worth A × (a voltage somewhere else). Asks for the open-circuit voltage, the short-circuit current, or V<sub>out</sub> with a load.',
           ['The control terminals draw no current. So the input side is a plain divider.', 'Write the control voltage v<sub>d</sub> using the node voltages.', 'KCL at the output. v<sub>d</sub> contains V<sub>out</sub>, so collect V<sub>out</sub> on one side.', 'Open circuit: no load current. Short circuit: V<sub>out</sub> = 0, which makes the feedback voltage zero too.', 'With a load: R<sub>out</sub> = V<sub>o/c</sub> / I<sub>s/c</sub>, then a divider with R<sub>L</sub>.'],
-          60, ['hw1-q2', 'hwx-vcvs-g', 'hwx-vcvs-inv'], [], { big: true }),
+          85, ['hw1-q2', 'hwx-vcvs-g', 'hwx-vcvs-inv', 'hwx-vcvs-in', 'hwx-vcvs-fol'], [], { big: true }),
       ] },
 
     // ------------------------------------------------------------------ 2 Impedance
