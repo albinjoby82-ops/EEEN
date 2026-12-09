@@ -112,5 +112,73 @@
     var R = knob(f.ctl, 'R', [1000, 2200, 4700], 1, si('Ω'), function () { draw(); }), C = knob(f.ctl, 'C', [100e-9, 220e-9, 470e-9], 1, si('F'), function () { draw(); });
     hi = true; draw();
   };
+
+  // 7 · Drill: pick the resistors for a divider. Tap the numerator, tap the denominator, check. Six questions.
+  D.thevres = function (root) {
+    var f = frame(root, 'Pick the resistors. Tap the numerator, then tap the denominator resistors, then Check.',
+      'The numerator is the resistor your node is measured ACROSS (the one between the node and the reference rail). The denominator is both resistors in that series chain. Only valid if nothing else touches the midpoint (that\'s why Thévenin removes the load first).');
+    root.querySelector('.dh b').textContent = 'Drill';
+    var vs = function (p1, p2, side) { return S.V(p1, p2, { lab: 'Vs', side: side || 'left', val: '12 V' }); };
+    var node = function (p, t, dx) { var d = dx === undefined ? 14 : dx; return S.dot(p) + S.text([p[0] + d, p[1] + 4], t, { anchor: d < 0 ? 'end' : 'start', cls: 'sl b' }); };
+    var gndUp = function (p) { return '<g transform="translate(' + p[0] + ',' + p[1] + ') scale(1,-1)">' + S.gnd([0, 0]) + '</g>'; };
+    // one vertical resistor: accent while picked (NUM / DEN tag beside it), plus a transparent tap area
+    var rr = function (sel, n, p1, p2, side) {
+      var on = sel.num === n || sel.den.indexOf(n) >= 0, tag = sel.num === n ? 'NUM' : sel.den.indexOf(n) >= 0 ? 'DEN' : '';
+      var mx = p1[0], my = (p1[1] + p2[1]) / 2, top = Math.min(p1[1], p2[1]), len = Math.abs(p2[1] - p1[1]);
+      var tx = side === 'left' ? mx + 16 : mx - 16, anc = side === 'left' ? 'start' : 'end';
+      return S.R(p1, p2, { lab: n, side: side, hl: on }) +
+        (tag ? '<text x="' + tx + '" y="' + (my + 4) + '" text-anchor="' + anc + '" class="sv" style="fill:var(--hl);font-weight:700">' + tag + '</text>' : '') +
+        '<rect data-r="' + n + '" x="' + (mx - 14) + '" y="' + (top - 10) + '" width="28" height="' + (len + 20) + '" fill="transparent" style="cursor:pointer"/>';
+    };
+    var QS = [
+      { ask: 'Find V<sub>B</sub>: node B measured down to the bottom rail (ground).', num: 'R2', den: ['R1', 'R2'],
+        why: 'B is measured across R<sub>2</sub>, the resistor between B and the bottom rail. The denominator is the whole chain, R<sub>1</sub> + R<sub>2</sub>.',
+        draw: function (s) { return S.wire([[40, 30], [160, 30]]) + S.wire([[40, 200], [160, 200]]) + vs([40, 30], [40, 200]) + rr(s, 'R1', [160, 30], [160, 110], 'right') + rr(s, 'R2', [160, 110], [160, 200], 'right') + node([160, 110], 'B') + S.gnd([100, 200]); } },
+      { ask: 'Find the voltage ACROSS R<sub>1</sub>, the top resistor.', num: 'R1', den: ['R1', 'R2'],
+        why: 'Across R<sub>1</sub> means R<sub>1</sub> is the numerator. The denominator is still the whole chain, R<sub>1</sub> + R<sub>2</sub>.',
+        draw: function (s) { return S.wire([[40, 30], [160, 30]]) + S.wire([[40, 200], [160, 200]]) + vs([40, 30], [40, 200]) + rr(s, 'R1', [160, 30], [160, 110], 'right') + rr(s, 'R2', [160, 110], [160, 200], 'right') + S.dot([160, 110]) + S.gnd([100, 200]); } },
+      { ask: 'Find V<sub>B</sub>: node B measured down to the bottom rail. This divider is mirrored, on the right.', num: 'R4', den: ['R3', 'R4'],
+        why: 'B is measured across R<sub>4</sub>, the resistor between B and the bottom rail. R<sub>3</sub> sits above B, so the denominator is R<sub>3</sub> + R<sub>4</sub>.',
+        draw: function (s) { return S.wire([[240, 30], [360, 30]]) + S.wire([[240, 200], [360, 200]]) + vs([360, 30], [360, 200], 'right') + rr(s, 'R3', [240, 30], [240, 110], 'left') + rr(s, 'R4', [240, 110], [240, 200], 'left') + node([240, 110], 'B', -14) + S.gnd([300, 200]); } },
+      { ask: 'Thévenin: find V<sub>th</sub> at node A. R<sub>5</sub> is the load, so lift it out first, then read the divider.', num: 'R2', den: ['R1', 'R2'],
+        why: 'R<sub>5</sub> is lifted out (open circuit), so it never joins the sum. A is measured across R<sub>2</sub>, and the chain is R<sub>1</sub> + R<sub>2</sub>.',
+        draw: function (s) { return S.wire([[40, 30], [160, 30]]) + S.wire([[40, 200], [260, 200]]) + S.wire([[160, 110], [260, 110]]) + vs([40, 30], [40, 200]) + rr(s, 'R1', [160, 30], [160, 110], 'right') + rr(s, 'R2', [160, 110], [160, 200], 'right') + rr(s, 'R5', [260, 110], [260, 200], 'right') + node([160, 110], 'A', -14) + S.gnd([100, 200]); } },
+      { ask: 'Find V<sub>C</sub>: node C measured to the TOP rail, the 0 V reference.', num: 'R1', den: ['R1', 'R2'],
+        why: 'The reference is on top, so C is measured across R<sub>1</sub>, the resistor between C and the top rail. The denominator is still R<sub>1</sub> + R<sub>2</sub>.',
+        draw: function (s) { return S.wire([[40, 50], [160, 50]]) + S.wire([[40, 230], [160, 230]]) + vs([40, 230], [40, 50]) + gndUp([100, 50]) + S.text([130, 26], '0 V reference', { anchor: 'start', cls: 'sv' }) + rr(s, 'R1', [160, 50], [160, 130], 'right') + rr(s, 'R2', [160, 130], [160, 230], 'right') + node([160, 130], 'C'); } },
+      { ask: 'Find V<sub>N</sub>: the node N between R<sub>2</sub> and R<sub>3</sub>, measured to ground. Three resistors in one chain.', num: 'R3', den: ['R1', 'R2', 'R3'],
+        why: 'Only R<sub>3</sub> lies between N and ground, so it is the numerator. The denominator is all three resistors.',
+        draw: function (s) { return S.wire([[40, 40], [160, 40]]) + S.wire([[40, 220], [160, 220]]) + vs([40, 40], [40, 220]) + S.gnd([100, 220]) + rr(s, 'R1', [160, 40], [160, 95], 'right') + rr(s, 'R2', [160, 95], [160, 150], 'right') + rr(s, 'R3', [160, 150], [160, 220], 'right') + S.dot([160, 95]) + node([160, 150], 'N'); } }
+    ];
+    var same = function (a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); };
+    var i = 0, score = 0, first = {}, sel = { num: null, den: [], mode: 'num' }, msg = '';
+    var bNum = el('button', 'b', '1 · Numerator'), bDen = el('button', 'b', '2 · Denominator'), bChk = el('button', 'b pri', 'Check'), bRst = el('button', 'b', 'Reset');
+    var bNxt = el('button', 'b', 'Next →'), prog = el('span', 'kfix', '');
+    [bNum, bDen, bChk, bRst, bNxt].forEach(function (b) { f.ctl.appendChild(b); }); f.ctl.appendChild(prog);
+    var paint = function () {
+      var q = QS[i];
+      f.stage.innerHTML = '<p style="font-size:18px;margin:2px 0 4px">' + q.ask + '</p>' + S.svg(400, 250, q.draw(sel));
+      bNum.className = 'b' + (sel.mode === 'num' ? ' pri' : ''); bDen.className = 'b' + (sel.mode === 'den' ? ' pri' : '');
+      bNxt.textContent = i === QS.length - 1 ? 'Start again' : 'Next →';
+      prog.innerHTML = 'Q <b>' + (i + 1) + '</b> of ' + QS.length + ' · score <b>' + score + '</b>';
+      f.out.innerHTML = '<span>Numerator <b>' + (sel.num || '—') + '</b></span><span>Denominator <b>' + (sel.den.length ? sel.den.slice().sort().join(' + ') : '—') + '</b></span>' + msg;
+    };
+    f.stage.onclick = function (e) { var t = e.target.closest && e.target.closest('[data-r]'); if (!t) return; var n = t.getAttribute('data-r'); if (sel.mode === 'num') { sel.num = n; sel.mode = 'den'; } else { var k = sel.den.indexOf(n); if (k >= 0) sel.den.splice(k, 1); else sel.den.push(n); } msg = ''; paint(); };
+    bNum.onclick = function () { sel.mode = 'num'; paint(); };
+    bDen.onclick = function () { sel.mode = 'den'; paint(); };
+    bRst.onclick = function () { sel = { num: null, den: [], mode: 'num' }; msg = ''; paint(); };
+    bChk.onclick = function () {
+      var q = QS[i];
+      if (!sel.num) { msg = '<span>Tap the numerator resistor first.</span>'; paint(); return; }
+      var okN = sel.num === q.num, okD = same(sel.den, q.den), ok = okN && okD;
+      if (first[i] === undefined) { first[i] = ok; if (ok) score++; }
+      msg = ok ? '<span class="ok">✓ Right. ' + q.why + '</span>' :
+        '<span style="color:var(--hl)">✗ ' + (okN ? '' : 'The numerator is ' + q.num + '. ') + (okD ? '' : 'The denominator is ' + q.den.join(' + ') + '. ') + q.why + '</span>';
+      paint();
+    };
+    bNxt.onclick = function () { if (i === QS.length - 1) { i = 0; score = 0; first = {}; } else i++; sel = { num: null, den: [], mode: 'num' }; msg = ''; paint(); };
+    paint();
+  };
+
   window.LKDEMO = D;
 })();

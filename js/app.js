@@ -452,6 +452,7 @@
       var tn = box('Notes from zero: ' + y.topic.name + ' <small>(' + (window.LKDEMO && window.LKDEMO[y.topic.id] ? 'try-it demo + ' : '') + 'the basics)</small>');
       if (window.LKDEMO && window.LKDEMO[y.topic.id]) { var dm = el('div', 'demo'); tn.body.appendChild(dm); var mounted = false; tn.d.addEventListener('toggle', function () { if (tn.d.open && !mounted) { mounted = true; window.LKDEMO[y.topic.id](dm); } }); }
       cardsInto(tn.body, y.topic.cards()); v.appendChild(tn.d);
+      if (y.drill && window.LKDEMO && window.LKDEMO[y.drill]) { var dk = box('Drill: pick the resistors <small>(tap the numerator, then the denominator)</small>'), dkm = el('div', 'demo'), dkd = false; dk.body.appendChild(dkm); dk.d.addEventListener('toggle', function () { if (dk.d.open && !dkd) { dkd = true; window.LKDEMO[y.drill](dkm); } }); v.appendChild(dk.d); }
     } else if (pg.kind === 'mock') {
       v.appendChild(el('div', 'src', '7 questions · 200 marks · 120 minutes · new numbers, same style as the real papers. Do it on paper, against the clock. Type each answer into its box to mark it, before you open any solution.'));
       var mr = box('Exam rules and pacing'); mr.body.innerHTML = RULES; v.appendChild(mr.d);

@@ -32,7 +32,7 @@
         ty('dc-thev', 'Thévenin equivalent',
           'The words "Thévenin equivalent", <b>or</b> one awkward resistor in the middle (a bridge) that you can lift out.',
           ['Lift out the load (the part between A and B).', 'V<sub>th</sub> = the voltage between A and B with nothing connected. For a bridge that is two plain dividers.', 'R<sub>th</sub> = resistance seen from A–B with voltage sources shorted and current sources opened.', 'Diamond (controlled) source? Leave it in. Put a test voltage V<sub>t</sub> on A–B, find the current I<sub>t</sub>. R<sub>th</sub> = V<sub>t</sub>/I<sub>t</sub>.', 'Put the load back: I = V<sub>th</sub>/(R<sub>th</sub> + R<sub>load</sub>).'],
-          45, ['aut25-1a', 'aut25-1b', 'new-dc-thev']),
+          45, ['aut25-1a', 'aut25-1b', 'new-dc-thev'], [], { drill: 'thevres' }),
         ty('dc-two', 'Two unknown nodes: two KCL equations',
           '<b>Two</b> nodes you do not know, with a resistor joining them (a ladder).',
           ['Name them e<sub>1</sub> and e<sub>2</sub>.', 'KCL at node 1. KCL at node 2. Each is "currents leaving add to zero".', 'Tidy into two equations. Work in kΩ and mA to keep the numbers small.', 'Solve the pair (Cramer\'s rule, or the calculator\'s equation mode).'],
