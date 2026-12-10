@@ -44,6 +44,7 @@ window.MYNOTES = [
   { topic: '6.1.3 · SPR21 Q1(c) · Switch closes, L in parallel with R → I(L<sub>4</sub>)', items: [
     '<span class="qst">Switch closes at t = 0, I(L<sub>4</sub>) = 0 before. V<sub>1</sub> = 1 V + ε mV, R<sub>2</sub> = 2000 + η Ω, R<sub>3</sub> = 3000 + θ Ω, L<sub>4</sub> = 4 mH + λ µH. Find I(L<sub>4</sub>) at t = 5 µs. With my number (ε = 2, η = 0, θ = 7, λ = 6): V<sub>1</sub> = 1.002 V, R<sub>2</sub> = 2000 Ω, R<sub>3</sub> = 3007 Ω, L<sub>4</sub> = 4.006 mH.</span>',
     { fig: 'spr21-1c', v: { V1: 1.002, R2: 2000, R3: 3007, L4: 4.006e-3, t: 5e-6 } },
+    '<b>Reading the paper\'s figure:</b> the round switch is LTspice\'s switch, and <mark>VSW is just the small source that flips it at t = 0</mark>. In real life it is the hand that closes the switch, so ignore it completely. All the bottom wires are one ground.',
     '<b>1 · Start value.</b> <mark>Inductor current can\'t jump.</mark> $$I_L(0) = 0$$',
     '<b>2 · Final value.</b> Settled L = wire across R<sub>3</sub>, so it shorts R<sub>3</sub> out: all of R<sub>2</sub>\'s current goes through L. $$I_L(\\infty) = \\frac{V_1}{R_2} = \\frac{1.002}{2000} = 0.501\\ \\text{mA}$$',
     '<b>3 · Resistance L sees.</b> Short V<sub>1</sub>. R<sub>2</sub> and R<sub>3</sub> both go from node 3 to ground, so they are in parallel. $$R_{th} = R_2 \\parallel R_3 = \\frac{2000 \\times 3007}{2000 + 3007} = 1201.1\\ \\Omega$$',
