@@ -7,10 +7,15 @@
     var r = function (d) { return function (m, t) { try { return katex.renderToString(t, { displayMode: d, throwOnError: false, strict: false }); } catch (e) { return m; } }; };
     return h.replace(/\$\$([\s\S]+?)\$\$/g, r(true)).replace(/\$([^$\n]+?)\$/g, r(false));
   }
+  // an item is a line of HTML, or { fig: question id, v: values } to draw that question's circuit
+  function item(i) {
+    if (i && i.fig) { var q = window.LK && LK.byId[i.fig]; try { return '<li class="nfig">' + (q ? q.fig(i.v) : '') + '</li>'; } catch (e) { return ''; } }
+    return '<li>' + tex(i) + '</li>';
+  }
   function build() {
     var n = window.MYNOTES || [], h = '<h3>Notes as we go <span class="nbs"><button id="nfull"></button><button id="nclose" aria-label="Close notes">✕ close</button></span></h3>';
     if (!n.length) h += '<p class="empty">No notes yet. Say "add that to the notes" while we study and it lands here.</p>';
-    n.forEach(function (t) { h += '<h4>' + t.topic + '</h4><ul>' + t.items.map(function (i) { return '<li>' + tex(i) + '</li>'; }).join('') + '</ul>'; });
+    n.forEach(function (t) { h += '<h4>' + t.topic + '</h4><ul>' + t.items.map(item).join('') + '</ul>'; });
     p.innerHTML = h; document.getElementById('nclose').onclick = toggle; document.getElementById('nfull').onclick = full; label(); built = true;
   }
   function label() { var f = document.getElementById('nfull'); if (f) f.textContent = isFull ? '⤡ Exit full screen' : '⤢ Full screen'; p.classList.toggle('full', isFull); b.style.display = isFull && p.classList.contains('open') ? 'none' : ''; }

@@ -395,3 +395,6 @@ body.split main{margin-right:48vw}
 .sol{position:relative}
 .sol .solclose{position:absolute;top:.6rem;right:.8rem;margin:0}
 @media(max-width:600px){.sol .solclose{position:static;margin:0 0 .6rem}}
+
+.npanel li.nfig{list-style:none;margin:8px 0 8px -1.2em}.npanel li.nfig svg{width:100%;max-width:480px;max-height:300px;height:auto}
+.npanel li.qst{list-style:none;margin-left:-1.2em;color:var(--mute)}
