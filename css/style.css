@@ -212,7 +212,11 @@ ol.pat{margin:0;padding-left:1.3em}ol.pat li{margin:5px 0}ol.pat li::marker{colo
 .qb.bm{background:linear-gradient(90deg,#fffbea,#fff 40%)}
 .qb .role{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border-top:2px solid var(--c);padding-top:8px;margin-bottom:6px}
 .qb .role b{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c);padding:1px 9px}
-.qb.alone .role b,.qb.more .role b{background:#fff;color:var(--c);border:1px solid var(--c)}
+.qb.alone .role b,.qb.more .role b,.qb.phw .role b{background:#fff;color:var(--c);border:1px solid var(--c)}
+.gensep{margin:38px 0 4px;border-top:1px dashed var(--c);padding-top:10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.gensep b{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.gensep span{color:var(--mute);font-style:italic;font-size:16px}
+details.more[open]{border-bottom:1px solid var(--c);padding-bottom:6px}
 .qb .role span{color:var(--mute);font-style:italic;font-size:16px}
 .qb.got .role b{background:var(--ok);border-color:var(--ok);color:#fff}
 .qb.got .role b:after{content:" ✓"}

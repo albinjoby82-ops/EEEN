@@ -12,6 +12,8 @@
   //   steps = the pattern: the moves that never change (closed until opened)
   //   qs    = [worked, alone, alone]   more = folded extras
   //   x.hw  = this year's homework questions of this type (and their exam-style twins), shown after qs
+  //   x.phw = LAST year's homework questions of this type: extra practice only. They are folded away with `more`,
+  //           are not counted on the page, and never touch the stars, the HW badges, the minutes or the plan.
   const ty = (id, name, spot, steps, mins, qs, more = [], x = {}) => ({ id, name, spot, steps, mins, qs, more, ...x });
 
   const PATH = [
@@ -29,11 +31,11 @@
         ty('dc-node', 'One unknown node: KCL once',
           'Resistors meet at <b>one</b> node you do not know. Every other node is ground or pinned by a source.',
           ['Ground at the bottom. Call the unknown node <b>e</b>.', 'KCL at e: add up the current leaving through each resistor, (e − V<sub>other end</sub>)/R. A current source pushes its current straight in.', 'One equation, one unknown: solve for e.', 'They ask for something else (a current, V between two nodes)? Get it from e with Ohm\'s law.', 'Sine sources: same steps, the sin and cos ride along. Put t<sub>0</sub> in last, calculator in <b>radians</b>.'],
-          45, ['aut24-1a', 'aut22-1b', 'spr25-1a'], ['spr23-1b', 'spr21-1b'], { hw: ['hw1-1a', 'hw1-1b', 'hwx-node-ps', 'hwx-node-b4'] }),
+          45, ['aut24-1a', 'aut22-1b', 'spr25-1a'], ['spr23-1b', 'spr21-1b'], { hw: ['hw1-1a', 'hw1-1b', 'hwx-node-ps', 'hwx-node-b4'], phw: ['ph0-1a', 'ph0-1b', 'ph0-1c', 'ph0-2', 'ph1-1a', 'ph1-1b'] }),
         ty('dc-thev', 'Thévenin and Norton equivalents',
           'The words "Thévenin equivalent" or "Norton equivalent", <b>or</b> one awkward resistor in the middle (a bridge) that you can lift out.',
           ['Lift out the load (the part between A and B).', 'V<sub>th</sub> = the voltage between A and B with nothing connected. For a bridge that is two plain dividers.', 'R<sub>th</sub> = resistance seen from A–B with voltage sources shorted and current sources opened.', 'Diamond (controlled) source? Leave it in. Put a test voltage V<sub>t</sub> on A–B, find the current I<sub>t</sub>. R<sub>th</sub> = V<sub>t</sub>/I<sub>t</sub>.', 'Put the load back: I = V<sub>th</sub>/(R<sub>th</sub> + R<sub>load</sub>).'],
-          45, ['aut25-1a', 'aut25-1b', 'new-dc-thev'], [], { drill: 'thevres', hw: ['hw1-1d', 'hw2-1c', 'hwx-thev-n', 'hwx-thev-b'] }),
+          45, ['aut25-1a', 'aut25-1b', 'new-dc-thev'], [], { drill: 'thevres', hw: ['hw1-1d', 'hw2-1c', 'hwx-thev-n', 'hwx-thev-b'], phw: ['ph0-1d', 'ph1-1d', 'ph2-1c', 'ph2-1d'] }),
         ty('dc-two', 'Two unknown nodes: two KCL equations',
           '<b>Two</b> nodes you do not know, with a resistor joining them (a ladder).',
           ['Name them e<sub>1</sub> and e<sub>2</sub>.', 'KCL at node 1. KCL at node 2. Each is "currents leaving add to zero".', 'Tidy into two equations. Work in kΩ and mA to keep the numbers small.', 'Solve the pair (Cramer\'s rule, or the calculator\'s equation mode).'],
@@ -45,7 +47,7 @@
         ty('dc-gm', 'g<sub>m</sub> amplifier',
           'A diamond source labelled g<sub>m</sub>·v<sub>gs</sub>, and a gate with i<sub>g</sub> = 0. Asks for H = V<sub>o</sub>/V<sub>s</sub> and a gain in dB.',
           ['i<sub>g</sub> = 0, so no drop on R<sub>s</sub>: v<sub>g</sub> = V<sub>s</sub>.', 'The diamond\'s current is the only current in R<sub>1</sub>: v<sub>R1</sub> = g<sub>m</sub>v<sub>gs</sub>R<sub>1</sub>.', 'v<sub>gs</sub> = v<sub>g</sub> − v<sub>R1</sub>. It contains itself, so collect and solve.', 'V<sub>o</sub> = −g<sub>m</sub>v<sub>gs</sub>R<sub>2</sub>. Divide by V<sub>s</sub> for H.', 'dB to a ratio: |H| = 10<sup>dB/20</sup>. Then solve for g<sub>m</sub>.'],
-          100, ['aut23-3', 'spr24-3', 'new-dc-gm'], [], { big: true, hw: ['hw2-1b', 'hwx-gm-in'] }),
+          100, ['aut23-3', 'spr24-3', 'new-dc-gm'], [], { big: true, hw: ['hw2-1b', 'hwx-gm-in'], phw: ['ph2-1b'] }),
         ty('dc-pow', 'Power in a source',
           'Asks for the <b>power</b> in a source, not a voltage or current.',
           ['Find the one current through the source.', 'Current enters at the + terminal: the source <b>absorbs</b> P = VI.', 'Current leaves at the + terminal: it <b>delivers</b> power (absorbed power is negative).'],
@@ -53,11 +55,11 @@
         ty('dc-sup', 'Superposition: one source at a time',
           'The word <b>superposition</b>, or it asks for the answer "due to each source acting alone".',
           ['Switch off every source but one. A voltage source that is off is a <b>wire</b>. A current source that is off is a <b>gap</b>.', 'Solve that simpler circuit for the thing asked. Series and parallel is usually enough.', 'Keep the arrow pointing the same way every time. A current against the arrow is negative.', 'Repeat for each source.', 'Add the answers, with their signs.'],
-          65, ['hw1-1c', 'hwx-sup-v', 'hwx-sup2', 'hwx-sup-pwr', 'hwx-sup3']),
+          65, ['hw1-1c', 'hwx-sup-v', 'hwx-sup2', 'hwx-sup-pwr', 'hwx-sup3'], [], { phw: ['ph1-1c'] }),
         ty('dc-vcvs', 'Amplifier built from a controlled voltage source',
           'A diamond <b>voltage</b> source worth A × (a voltage somewhere else). Asks for the open-circuit voltage, the short-circuit current, or V<sub>out</sub> with a load.',
           ['The control terminals draw no current. So the input side is a plain divider.', 'Write the control voltage v<sub>d</sub> using the node voltages.', 'KCL at the output. v<sub>d</sub> contains V<sub>out</sub>, so collect V<sub>out</sub> on one side.', 'Open circuit: no load current. Short circuit: V<sub>out</sub> = 0, which makes the feedback voltage zero too.', 'With a load: R<sub>out</sub> = V<sub>o/c</sub> / I<sub>s/c</sub>, then a divider with R<sub>L</sub>.'],
-          85, ['hw1-q2', 'hwx-vcvs-g', 'hwx-vcvs-inv', 'hwx-vcvs-in', 'hwx-vcvs-fol'], [], { big: true }),
+          85, ['hw1-q2', 'hwx-vcvs-g', 'hwx-vcvs-inv', 'hwx-vcvs-in', 'hwx-vcvs-fol'], [], { big: true, phw: ['ph1-2'] }),
       ] },
 
     // ------------------------------------------------------------------ 2 Impedance
@@ -75,11 +77,11 @@
         ty('imp-series', 'Series R, L, C: |Z| and phase',
           'R, L and C in one line between two terminals. Asks for the magnitude and phase of Z (or Y) at a frequency.',
           ['ω = 2πf.', 'Reactances: X<sub>L</sub> = ωL and X<sub>C</sub> = 1/(ωC).', 'Series, so add: Z = R + j(X<sub>L</sub> − X<sub>C</sub>).', '|Z| = √(R² + X²) and θ = tan⁻¹(X/R).', 'Asked for Y? |Y| = 1/|Z| and the angle changes sign.', 'Asked for a frequency? Write the condition (for example ωL = R) and solve for ω, then f = ω/2π.'],
-          45, ['aut21-1d', 'spr21-1d', 'spr23-1d'], ['spr22-1d', 'aut22-1d'], { hw: ['hw3-1a', 'hwx-ser-45'] }),
+          45, ['aut21-1d', 'spr21-1d', 'spr23-1d'], ['spr22-1d', 'aut22-1d'], { hw: ['hw3-1a', 'hwx-ser-45'], phw: ['ph3-1a'] }),
         ty('imp-mix', 'Series and parallel mixed',
           'The path <b>splits</b>: two parts share both ends (parallel), and that pair sits in line with the rest.',
           ['Mark the parallel pair.', 'Reactances at this frequency.', 'The pair: Z<sub>p</sub> = Z<sub>a</sub>Z<sub>b</sub>/(Z<sub>a</sub> + Z<sub>b</sub>). Multiply top and bottom by the conjugate to get a + jb.', 'Add the series parts: real to real, imaginary to imaginary.', '|Z| and θ, the same last two moves as always.'],
-          45, ['aut25-1d', 'new-imp-mix', 'new-imp-cur'], [], { hw: ['hw3-1b', 'hw3-1c', 'hw4-1c', 'hwx-mix-i', 'hwx-lad-v'] }),
+          45, ['aut25-1d', 'new-imp-mix', 'new-imp-cur'], [], { hw: ['hw3-1b', 'hw3-1c', 'hw4-1c', 'hwx-mix-i', 'hwx-lad-v'], phw: ['ph3-1b'] }),
         ty('imp-formula', 'Write a formula for Z(jω)',
           '"Write a formula" or "analytical expression". The answer is <b>symbols only</b>, no numbers.',
           ['Spot the structure: which parts are in series, which branches are in parallel.', 'Each part: R, jωL, 1/(jωC). Series inside a branch: add the impedances.', 'Parallel branches: add the <b>admittances</b> (Y = 1/Z).', 'Wanted Z? Flip the final Y.', 'Check it: at very low frequency a capacitor is a gap. Does your formula agree?'],
@@ -120,7 +122,7 @@
         ty('op-res', 'Op-amp with resistors only',
           'An op-amp with <b>no capacitor or inductor</b>: every other part is a resistor. Asks for a node voltage or a current.',
           ['Rule 2: V<sub>−</sub> = V<sub>+</sub>. Call that voltage e.', 'The − input sits on a divider from the output. That links V<sub>out</sub> to e.', 'KCL at the + input node. No current enters the op-amp.', 'Solve for e, then read off what is asked.'],
-          60, ['hw2-q2', 'hwx-opres-bal', 'hwx-opres-ni'], [], { big: true }),
+          60, ['hw2-q2', 'hwx-opres-bal', 'hwx-opres-ni'], [], { big: true, phw: ['ph2-2'] }),
       ] },
 
     // ------------------------------------------------------------------ 4 Diodes
@@ -192,7 +194,7 @@
         ty('tr-step', 'Step or switch: one formula',
           'One capacitor <b>or</b> one inductor. A source steps, or a switch closes. "Find … at time t".',
           ['Start value x<sub>0</sub>: capacitor voltage or inductor current just before the switch. It cannot jump.', 'Final value x<sub>∞</sub>: capacitor → gap, inductor → wire. Now it is a DC question.', 'Time constant: τ = RC or τ = L/R. R is what the C or L sees with the sources off.', 'x(t) = x<sub>∞</sub> + (x<sub>0</sub> − x<sub>∞</sub>)e<sup>−(t − t<sub>0</sub>)/τ</sup>. t − t<sub>0</sub> is the time <b>since</b> the switch.', 'They want a different voltage or current? Get it from x(t) with Ohm\'s law.'],
-          45, ['aut22-1c', 'aut23-1c', 'spr21-1c'], ['spr23-1c', 'spr24-1c', 'aut21-1c', 'spr22-1c'], { hw: ['hw2-1d', 'hwx-step-t'] }),
+          45, ['aut22-1c', 'aut23-1c', 'spr21-1c'], ['spr23-1c', 'spr24-1c', 'aut21-1c', 'spr22-1c'], { hw: ['hw2-1d', 'hwx-step-t'], phw: ['ph3-1c', 'ph3-1d', 'ph3-2'] }),
         ty('tr-sq', 'Square wave into RC: steady state',
           'A <b>square wave</b> source, the words "after the initial transient", and it wants the maximum and minimum.',
           ['Period T = 1/f. Each half lasts T/2.', 'τ = RC. Compare it with T/2: the capacitor never finishes charging.', 'High half: starts at V<sub>min</sub>, heads for V<sub>high</sub>, ends at V<sub>max</sub>.', 'Low half: starts at V<sub>max</sub>, heads for V<sub>low</sub>, ends at V<sub>min</sub>.', 'Two equations, two unknowns: solve for V<sub>max</sub> and V<sub>min</sub>.'],
@@ -204,7 +206,7 @@
         ty('tr-ceq', 'Equivalent capacitance',
           'Only capacitors, between two terminals A and B.',
           ['Capacitors combine the <b>opposite</b> way to resistors.', 'Parallel (they share both ends): <b>add</b>. C = C<sub>a</sub> + C<sub>b</sub>.', 'Series (in a chain): 1/C = 1/C<sub>a</sub> + 1/C<sub>b</sub> + …', 'Collapse the parallel groups first. Then do the series chain.', 'Check: a series chain is smaller than its smallest capacitor.'],
-          30, ['hw2-1a', 'hwx-ceq-v', 'hwx-ceq2']),
+          30, ['hw2-1a', 'hwx-ceq-v', 'hwx-ceq2'], [], { phw: ['ph2-1a'] }),
       ] },
   ];
 
@@ -216,7 +218,8 @@
   PATH.forEach((t, ti) => { t.n = ti + 1;
     t.types.forEach((y, yi) => {
       y.topic = t; y.num = t.n + '.' + (yi + 1);
-      y.hw = y.hw || [];
+      y.hw = y.hw || []; y.phw = y.phw || [];
+      y.phw.forEach(id => { if (!LK.byId[id] || LK.byId[id].src.type !== 'phw') throw new Error('types.js: ' + id + ' is not a past-homework question (type ' + y.id + ')'); });
       const all = y.qs.concat(y.more, y.hw);
       all.forEach(id => { if (!LK.byId[id]) throw new Error('types.js: no question ' + id + ' (type ' + y.id + ')'); });
       const papers = []; all.forEach(id => { const s = LK.byId[id].src; if (s.type === 'exam' && papers.indexOf(s.paper) < 0) papers.push(s.paper); });

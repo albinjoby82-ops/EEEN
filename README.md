@@ -6,7 +6,8 @@ Exam-cram site for EEEN20020 (UCD). Open `index.html` in a browser, or host the 
 
 One page per question type:
 - **Spot it**: how to recognise the type on the paper. **The pattern**: the steps that never change (closed until opened).
-- The **first question is worked** step by step. The **next two are done alone** on the same page, then ticked. Extra past-paper questions of the same type are folded away under "More of this type".
+- The **first question is worked** step by step. The **next two are done alone** on the same page, then ticked.
+- **Order on every page:** real questions first (past papers, then this year's homework), then the fold **More of this type** (extra past-paper questions and last year's homework: extra practice, not counted on the page), then a line **Written for this site** with the new questions and homework twins under it.
 - **Notes from zero** (closed): a tap-and-watch demo for the topic, a "Start here" card, then the basics with check questions.
 - Tags: ★★★ = in 5 or more of the 10 past papers, ★★ = 3 or 4, ★ = 2, **NEW 2025** = first seen on the latest paper (AUT25), **RARE** = one old paper (left out of the plan).
 - Every type shows a study budget in minutes. The **Plan** page lays the types out day by day up to the exam.
@@ -18,9 +19,12 @@ Where a type has fewer than three past-paper questions, **new exam-style questio
 **Other modes**
 - **Past papers**: each past paper in order, one question per page, fully worked.
 - **Homework**: every question from this year's homework sheets (HW 0 to HW 4), in order and fully worked, plus the basics drills. Each homework question also sits on its question-type page in the exam path. Types that were on the homework carry a green **HW** badge in the sidebar, and four types that only the homework has (superposition, the VCVS amplifier, the op-amp current source, equivalent capacitance) were added to the path.
+- **Past homework (2025/26):** last year's sheets, HW 0 to HW 3 (20 questions, `data/t9c_phw.js`). Extra practice only: each one sits in the **More of this type** fold of its question type, and the Homework tab lists the four sheets after this year's. They do not change any star rating, HW badge, time budget or the plan. Solutions are short. Values are the sheet's base numbers (every Greek letter = 0), so each answer matches the official solutions.
 - Two fresh **mock exams** sit at the end of the exam path, each on one page.
 
 Every past-paper question has a **See it on the exam paper** button: it opens the question exactly as printed, side by side with the worked version (bottom half on a phone). Images are in `papers/q/`, rebuilt with `python3 tests/paper_crops.py`.
+
+Every homework question (this year's and last year's) has the same thing: **See it on the homework sheet** opens the question exactly as the sheet printed it, answer boxes empty, LTspice boxes cut off. Images are in `homework/q/`, pages in `data/hwpages.js`, rebuilt with `python3 tests/hw_crops.py <folder with the official with-solutions PDFs>`. The sheets were Word files, so their true layout only survives in the lecturer's with-solutions PDFs: the pictures are cut from those and the red answers are wiped (the script checks that no red is left). Those PDFs are not kept in the repo.
 
 Every question has an **answer box** laid out like the one printed on the paper: type the number (prefixes work: `2.5m`, `2.5 mA`, `0.0025`), press Check. Right answers tick themselves; near misses say what kind of slip it is (wrong sign, wrong prefix, rounding). The step-by-step solution is still under every question.
 
@@ -35,9 +39,10 @@ Keyboard (acts on the question with the coloured bar): `Space` next step, `A` fu
 **Files**
 - `data/types.js`: the exam path (topics in study order, question types, spot-it lines, patterns, the day plan)
 - `data/t1…t6_*.js`: past-paper questions and solutions per topic; `data/t7_new.js`: the new exam-style questions; `data/t8_hw.js`, `data/t8b_hw.js`: this year's homework (sheet values + student-number digits, LTspice parts left out)
+- `data/t9c_phw.js`: last year's homework (2025/26), extra practice; `data/hwpages.js`: page of each homework question in its sheet
 - `data/exams.js`: Learn-it cards, sample exams, mocks, data version; `data/mynotes.js`: Notes as we go
 - `js/app.js` the site, `js/demos.js` the try-it demos, `js/buddy.js` Andy, `js/extras.js` the notes pop-up
-- `homework/`, `papers/`: source PDFs
+- `homework/`, `papers/`: source PDFs (`homework/YYYY_AUT_HWn.pdf` are the question sheets; most were Word files, converted to PDF)
 - `vendor/katex/`: maths rendering (KaTeX, MIT licence)
 
 When data changes, bump `LK.version` in `data/exams.js` and the `?v=` strings in `index.html`.

@@ -112,6 +112,9 @@
     ['3', 'aut25-3', { Vl: 1, Vh: 6, f: 2e3, R: 22e3, C: 10e-9 }],
   ]);
 
-  LK.homework = { ids: LK.Q.filter(q => q.src.type === 'hw').map(q => q.id), drills: LK.Q.filter(q => q.src.type === 'drill').map(q => q.id) };
-  LK.version = '2026-12-09.10';
+  LK.homework = { ids: LK.Q.filter(q => q.src.type === 'hw').map(q => q.id), drills: LK.Q.filter(q => q.src.type === 'drill').map(q => q.id),
+    past: LK.Q.filter(q => q.src.type === 'phw').map(q => q.id) };   // last year's sheets: extra practice only
+  // the homework sheets themselves (question pictures in homework/q/, pages in data/hwpages.js)
+  LK.hwSheets = { AUT26: { name: 'Autumn 2026/27', file: (n) => `homework/2026_AUT_HW${n}.pdf` }, AUT25: { name: 'Autumn 2025/26', file: (n) => `homework/2025_AUT_HW${n}.pdf` } };
+  LK.version = '2026-12-10.1';
 })(typeof window !== 'undefined' ? window : globalThis);
