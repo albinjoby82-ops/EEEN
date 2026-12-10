@@ -206,7 +206,7 @@
         ty('tr-ceq', 'Equivalent capacitance',
           'Only capacitors, between two terminals A and B.',
           ['Capacitors combine the <b>opposite</b> way to resistors.', 'Parallel (they share both ends): <b>add</b>. C = C<sub>a</sub> + C<sub>b</sub>.', 'Series (in a chain): 1/C = 1/C<sub>a</sub> + 1/C<sub>b</sub> + …', 'Collapse the parallel groups first. Then do the series chain.', 'Check: a series chain is smaller than its smallest capacitor.'],
-          30, ['hw2-1a', 'hwx-ceq-v', 'hwx-ceq2'], [], { phw: ['ph2-1a'] }),
+          30, ['hw2-1a', 'hwx-ceq-v', 'hwx-ceq2', 'hwx-ceq3'], [], { phw: ['ph2-1a'] }),
       ] },
   ];
 

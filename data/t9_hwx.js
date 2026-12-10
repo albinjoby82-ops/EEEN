@@ -339,6 +339,31 @@
         tip('Same moves as an equivalent-resistance question, with the two rules swapped: capacitors <b>add in parallel</b> and use <b>product over sum in series</b>.'); },
   });
 
+  // ---- two branches between the same nodes, one of them a series pair, then a chain (changed circuit, for practice)
+  F.ceq3 = (v, x = {}) => w(S.term([30, 110], 'A') + S.C([30, 110], [120, 110], { lab: 'C1', val: val(x, v, 'C1', 'F') }) + S.wire([[120, 50], [120, 170]]) +
+    S.C([120, 50], [210, 50], { lab: 'C2', val: val(x, v, 'C2', 'F') }) + S.C([210, 50], [300, 50], { lab: 'C3', val: val(x, v, 'C3', 'F') }) +
+    S.C([120, 170], [300, 170], { lab: 'C4', side: 'bottom', val: val(x, v, 'C4', 'F') }) + S.wire([[300, 50], [300, 170]]) +
+    S.C([300, 110], [400, 110], { lab: 'C5', val: val(x, v, 'C5', 'F') }) + S.term([400, 110], 'B', 'right') + S.dot([120, 110]) + S.dot([300, 110]) +
+    S.text([109, 132], '1', { cls: 'sl b' }) + S.text([311, 132], '2', { cls: 'sl b' }), 450, 225);
+  LK.add({
+    id: 'hwx-ceq3', topic: 'trans', src: tw('hw2-1a', 'changed circuit'),
+    title: 'Series pair beside a single capacitor, in a chain → C<sub>AB</sub> and the voltage on C<sub>5</sub>',
+    params: { C1: cq(2.2e-9), C2: cq(1e-9), C3: cq(4.7e-9), C4: cq(1e-9), C5: cq(3.3e-9), V: p(10, 'V', null, 0, pk([5, 9, 10, 12])) },
+    ask: (v) => `(a) Calculate the equivalent capacitance C<sub>AB</sub> between A and B. (b) A DC voltage of ${U.given(v.V, 'V')} is applied between A and B, with every capacitor uncharged to start. Calculate the voltage across C<sub>5</sub>.`,
+    fig: (v) => F.ceq3(v),
+    calc: (v) => { const Cs = v.C2 * v.C3 / (v.C2 + v.C3), Cp = Cs + v.C4, Cab = 1 / (1 / v.C1 + 1 / Cp + 1 / v.C5), Qc = Cab * v.V; return { Cs, Cp, Cab, Qc, V5: Qc / v.C5 }; },
+    answers: [{ k: 'Cab', label: 'C<sub>AB</sub>', unit: 'F' }, { k: 'V5', label: 'Voltage across C<sub>5</sub>', unit: 'V' }],
+    ac: (v) => ({ w: 1e6, net: [['V', 'A', '0', v.V], ['C', 'A', '1', v.C1], ['C', '1', 'k', v.C2], ['C', 'k', '2', v.C3], ['C', '1', '2', v.C4], ['C', '2', '0', v.C5]],
+      probe: (s, c) => ({ Cab: v.C1 * c.abs(c.sub(s.v('A'), s.v('1'))) / v.V, V5: c.abs(s.v('2')) }) }),
+    hints: ['Inside out: C<sub>2</sub> and C<sub>3</sub> are a chain, so series first.', 'That pair and C<sub>4</sub> both run from node 1 to node 2: parallel. Then C<sub>1</sub>, that group and C<sub>5</sub> are a chain. For (b): Q = C<sub>AB</sub>V, and every capacitor in the chain carries that same Q.'],
+    sol: (v, a) => { const pF = (c) => n4(c * 1e12);
+      return step('1 · Innermost pair: series', cfig({ C2: 'a', C3: 'a' }, () => F.ceq3(v, { noval: true })) + D(T`${ca(T`C_s = \frac{C_2C_3}{C_2 + C_3} = \frac{${pF(v.C2)}\times${pF(v.C3)}}{${pF(v.C2)} + ${pF(v.C3)}} = ${pF(a.Cs)}\ \mathrm{pF}`)}`), 'C<sub>2</sub> and C<sub>3</sub> are a chain with nothing else joined between them. Series capacitors: product over sum.') +
+        step('2 · Beside C<sub>4</sub>: parallel', D(T`C_p = C_s + C_4 = ${pF(a.Cs)} + ${pF(v.C4)} = ${pF(a.Cp)}\ \mathrm{pF}`), 'The pair and C<sub>4</sub> both run from node 1 to node 2. Parallel capacitors add.') +
+        step('3 · (a) The chain', D(T`\frac{1}{C_{AB}} = \frac{1}{C_1} + \frac{1}{C_p} + \frac{1}{C_5} = \frac{1}{${pF(v.C1)}} + \frac{1}{${pF(a.Cp)}} + \frac{1}{${pF(v.C5)}}\ \ (\mathrm{pF}^{-1})`) + D(T`C_{AB} = \boxed{${st(a.Cab, 'F')}}`), 'What is left is A → C<sub>1</sub> → C<sub>p</sub> → C<sub>5</sub> → B: a series chain of three.') +
+        step('4 · (b) Charge, then the voltage on C<sub>5</sub>', D(T`Q = C_{AB}\,V = ${st(a.Cab, 'F', 4)}\times${gt(v.V, 'V')} = ${st(a.Qc, 'C', 4)}`) + D(T`V_5 = \frac{Q}{C_5} = \frac{${st(a.Qc, 'C', 4)}}{${gt(v.C5, 'F')}} = \boxed{${st(a.V5, 'V')}}`), 'Capacitors in a chain all carry the same charge Q. So the voltage on any one of them is Q over its own C.') +
+        trap('Using the resistor rules. Capacitors are the other way round: parallel <b>adds</b>, series is product over sum. And in (b) the smallest capacitor in the chain takes the <b>biggest</b> voltage.'); },
+  });
+
   // ================================================================ 6.1 STEP OR SWITCH (HW 2 Q1(d) circuit)
   LK.add({
     id: 'hwx-step-t', topic: 'trans', src: tw('hw2-1d'),

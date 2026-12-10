@@ -88,4 +88,25 @@ window.MYNOTES = [
     { fig: 'new-tr-pulse', v: { Vp: 5, tp: 1e-3, R2: 2200, C3: 220e-9, t: 1.5e-3 } },
     { sol: 'new-tr-pulse', v: { Vp: 5, tp: 1e-3, R2: 2200, C3: 220e-9, t: 1.5e-3 } },
   ] },
+  { topic: '6.4 Equivalent capacitance (recipe for any network)', items: [
+    '<b>Spot it:</b> only capacitors between two terminals A and B. Asks for C<sub>AB</sub> (and sometimes the charge or the voltage on one capacitor).',
+    '<mark>Capacitors are the OPPOSITE of resistors.</mark> $$\\text{parallel: } C = C_a + C_b \\qquad\\qquad \\text{series: } \\frac{1}{C} = \\frac{1}{C_a} + \\frac{1}{C_b} + \\dots$$ Two in series: product over sum. $$C = \\frac{C_a C_b}{C_a + C_b}$$',
+    '<b>1 · Label the nodes.</b> Every unbroken wire is one node. Mark A, B and each junction (1, 2, …).',
+    '<b>2 · Parallel groups.</b> Capacitors that run between the <b>same two nodes</b> are in parallel → add them.',
+    '<b>3 · Series chains.</b> Capacitors joined end to end with <b>nothing else</b> joined between them are in series → 1/C rule.',
+    '<b>4 · Work inside out.</b> Collapse the innermost group first, redraw, repeat until one capacitor is left between A and B.',
+    '<b>5 · Check:</b> a series chain is smaller than its smallest member. A parallel group is bigger than its biggest.',
+    '<b>Asked for charge or a voltage?</b> <mark>Series capacitors all carry the same charge.</mark> $$Q = C_{AB}\\,V \\qquad\\qquad V_k = \\frac{Q}{C_k}$$ The smallest capacitor in the chain takes the biggest voltage. In a parallel group, every capacitor has the same voltage.',
+    'Work in pF (or nF) the whole way so the numbers stay near 1, then put the unit back on the answer.',
+  ] },
+  { topic: '6.4.1 · HW2 Q1(a) · Equivalent capacitance of six capacitors', items: [
+    '<span class="qst">Calculate the equivalent capacitance C<sub>AB</sub> between nodes A and B. Every capacitor is 1 nF + (its symbol) pF. With my number: C<sub>1</sub> = 1.005 nF (α = 5), C<sub>2</sub> = 1.008 nF (δ = 8), C<sub>3</sub> = 1.003 nF (γ = 3), C<sub>4</sub> = 1.002 nF (ε = 2), C<sub>5</sub> = 1.007 nF (θ = 7), C<sub>6</sub> = 1.006 nF (λ = 6).</span>',
+    { fig: 'hw2-1a', v: { C1: 1.005e-9, C2: 1.008e-9, C3: 1.003e-9, C4: 1.002e-9, C5: 1.007e-9, C6: 1.006e-9 } },
+    { sol: 'hw2-1a', v: { C1: 1.005e-9, C2: 1.008e-9, C3: 1.003e-9, C4: 1.002e-9, C5: 1.007e-9, C6: 1.006e-9 } },
+  ] },
+  { topic: '6.4.2 · Same six capacitors on a DC source → charge, and the voltage across C<sub>1</sub>', items: [
+    '<span class="qst">All six capacitors are 1 nF. A DC voltage V = 12 V is applied between A and B (+ on A), and the capacitors start uncharged. Calculate (a) the charge that flows onto the network, and (b) the voltage across C<sub>1</sub>.</span>',
+    { fig: 'hwx-ceq-v', v: { C1: 1e-9, C2: 1e-9, C3: 1e-9, C4: 1e-9, C5: 1e-9, C6: 1e-9, V: 12 } },
+    { sol: 'hwx-ceq-v', v: { C1: 1e-9, C2: 1e-9, C3: 1e-9, C4: 1e-9, C5: 1e-9, C6: 1e-9, V: 12 } },
+  ] },
 ];
