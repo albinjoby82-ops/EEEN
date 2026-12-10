@@ -21,9 +21,10 @@
       '<div class="ans"><span class="l">Answer.</span>' + ans + '</div><div class="qed">∎</div></div>';
   }
   // an item is a line of HTML, or { fig: question id, v: values } to draw that question's circuit
+  function oops(id, e) { return '<li style="color:#b91c1c">Couldn\'t draw ' + id + ': ' + String(e && e.message || e) + ' (hard refresh: Ctrl+Shift+R)</li>'; }
   function item(i) {
-    if (i && i.sol) { var qs = window.LK && LK.byId[i.sol]; if (!qs) return ''; try { return '<li class="nsol">' + solHTML(qs, i.v) + '</li>'; } catch (e) { return ''; } }
-    if (i && i.fig) { var q = window.LK && LK.byId[i.fig]; try { return '<li class="nfig">' + (q ? q.fig(i.v) : '') + '</li>'; } catch (e) { return ''; } }
+    if (i && i.sol) { var qs = window.LK && LK.byId[i.sol]; if (!qs) return oops(i.sol, 'question not found'); try { return '<li class="nsol">' + solHTML(qs, i.v) + '</li>'; } catch (e) { return oops(i.sol, e); } }
+    if (i && i.fig) { var q = window.LK && LK.byId[i.fig]; if (!q) return oops(i.fig, 'question not found'); try { return '<li class="nfig">' + q.fig(i.v) + '</li>'; } catch (e) { return oops(i.fig, e); } }
     return '<li>' + tex(i) + '</li>';
   }
   function build() {

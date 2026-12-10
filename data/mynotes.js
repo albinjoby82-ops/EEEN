@@ -73,7 +73,7 @@ window.MYNOTES = [
     'Trap: assuming it reached the full target in stage 1. It only does if the pulse lasts about 5τ.',
   ] },
   { topic: '6.3.1 · AUT24 Q1(b) · Voltage pulse into RL → inductor current', items: [
-    '<span class="qst">V<sub>1</sub> has been at 0 V for a long time. At t = 0 it steps up to 5 V, stays there for 100 µs, then steps back to 0 V. R<sub>1</sub> = 1200 Ω, R<sub>2</sub> = 15 Ω, L = 100 mH. Find the inductor current I at t = 200 µs.</span>',
+    '<span class="qst">V<sub>1</sub> has been at 0 V for a long time. At t = 0 it steps up to 5 V, stays there for 100 µs, then steps back to 0 V. R<sub>1</sub> = 1200 Ω, R<sub>2</sub> = 15 Ω, L = 100 mH. Calculate the inductor current I (flowing down through R<sub>2</sub> and L) at time t = 200 µs.</span>',
     { fig: 'aut24-1b', v: { Vp: 5, tp: 100e-6, R1: 1200, R2: 15, L: 100e-3, t: 200e-6 } },
     { sol: 'aut24-1b', v: { Vp: 5, tp: 100e-6, R1: 1200, R2: 15, L: 100e-3, t: 200e-6 } },
   ] },
@@ -81,5 +81,11 @@ window.MYNOTES = [
     '<span class="qst">Same circuit. V<sub>1</sub> steps from 0 V up to 2 V at t = 0, stays there for 50 µs, then steps back to 0 V. R<sub>1</sub> = 1200 Ω, R<sub>2</sub> = 15 Ω, L = 100 mH. Find e<sub>2</sub> at t = 100 µs.</span>',
     { fig: 'spr25-1b', v: { Vp: 2, tp: 50e-6, R1: 1200, R2: 15, L: 100e-3, t: 100e-6 } },
     { sol: 'spr25-1b', v: { Vp: 2, tp: 50e-6, R1: 1200, R2: 15, L: 100e-3, t: 100e-6 } },
+  ] },
+  { topic: '6.3.3 · New question · Voltage pulse into RC → capacitor voltage e<sub>2</sub> after the pulse', items: [
+    '<span class="qst">V<sub>1</sub> has been at 0 V for a long time. At t = 0 it steps up to 5 V, stays there for 1 ms, then steps back to 0 V and stays there. R<sub>2</sub> = 2200 Ω, C<sub>3</sub> = 220 nF. Calculate the voltage e<sub>2</sub> at node 2 at t = 1.5 ms.</span>',
+    'Same two stages as 6.3.1, but a <mark>capacitor: track its voltage</mark> (it can\'t jump), and τ = RC.',
+    { fig: 'new-tr-pulse', v: { Vp: 5, tp: 1e-3, R2: 2200, C3: 220e-9, t: 1.5e-3 } },
+    { sol: 'new-tr-pulse', v: { Vp: 5, tp: 1e-3, R2: 2200, C3: 220e-9, t: 1.5e-3 } },
   ] },
 ];
