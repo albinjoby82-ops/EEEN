@@ -32,9 +32,13 @@
     n.forEach(function (t) { h += '<h4>' + t.topic + '</h4><ul>' + t.items.map(item).join('') + '</ul>'; });
     p.innerHTML = h; document.getElementById('nclose').onclick = toggle; document.getElementById('nfull').onclick = full; label(); built = true;
   }
+  // shrink any display equation wider than the panel (the pop-up is narrow)
+  function fit() {
+    [].forEach.call(p.querySelectorAll('.katex-display'), function (d) { d.style.fontSize = ''; var k = d.firstElementChild; if (!k) return; for (var i = 0, pct = 100; i < 4; i++) { var need = k.scrollWidth, have = d.clientWidth - 2; if (need <= have || have <= 40) break; pct = Math.max(55, Math.floor(pct * have / need) - 1); d.style.fontSize = pct + '%'; } });
+  }
   function label() { var f = document.getElementById('nfull'); if (f) f.textContent = isFull ? '⤡ Exit full screen' : '⤢ Full screen'; p.classList.toggle('full', isFull); b.style.display = isFull && p.classList.contains('open') ? 'none' : ''; }
-  function full() { isFull = !isFull; try { localStorage.setItem('eeen.notes-full', isFull ? '1' : '0'); } catch (e) { } label(); p.scrollTop = 0; }
-  function toggle() { if (!built) build(); p.classList.toggle('open'); b.textContent = p.classList.contains('open') ? '✕ Close notes' : '✎ Notes'; label(); }
+  function full() { isFull = !isFull; try { localStorage.setItem('eeen.notes-full', isFull ? '1' : '0'); } catch (e) { } label(); fit(); p.scrollTop = 0; }
+  function toggle() { if (!built) build(); p.classList.toggle('open'); b.textContent = p.classList.contains('open') ? '✕ Close notes' : '✎ Notes'; label(); fit(); }
   b.onclick = toggle;
   document.addEventListener('keydown', function (e) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;

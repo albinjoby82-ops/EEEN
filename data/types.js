@@ -198,7 +198,7 @@
         ty('tr-sq', 'Square wave into RC: steady state',
           'A <b>square wave</b> source, the words "after the initial transient", and it wants the maximum and minimum.',
           ['Period T = 1/f. Each half lasts T/2.', 'τ = RC. Compare it with T/2: the capacitor never finishes charging.', 'High half: starts at V<sub>min</sub>, heads for V<sub>high</sub>, ends at V<sub>max</sub>.', 'Low half: starts at V<sub>max</sub>, heads for V<sub>low</sub>, ends at V<sub>min</sub>.', 'Two equations, two unknowns: solve for V<sub>max</sub> and V<sub>min</sub>.'],
-          100, ['aut25-3', 'new-tr-sq'], [], { big: true }),
+          100, ['aut25-3', 'new-tr-sq', 'new-tr-sq2'], [], { big: true }),
         ty('tr-pulse', 'Pulse: two stages',
           'The source steps up and later steps <b>back down</b>. Two switch times.',
           ['τ first. It is the same for both stages.', 'Stage 1, pulse on: run the formula up to the end of the pulse. Write down the value it reached.', 'Stage 2, pulse off: that value is the new start. The new target is 0. The clock restarts at the end of the pulse.', 'Turn the answer into what they asked for (a node voltage).'],

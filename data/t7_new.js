@@ -404,5 +404,53 @@
       step('5 · (b) Average', D(T`\overline{V_c} = \frac{V_h + V_l}{2} = \boxed{${st(a.avg, 'V')}}`), 'No DC current can flow through a capacitor, so on average there is no drop across R. The capacitor sits at the average of the source, and a 50% square wave averages half way between its levels.') +
       tip('AUT25 asked for the period, V<sub>max</sub> and V<sub>min</sub>. A resit on the same circuit can ask for the ripple or the average. Steps 1 to 3 are the same every time.'),
   });
+  // ---- square wave into a divider, capacitor across the bottom resistor (changed circuit)
+  // x.gap: draw C as an open gap (a settled capacitor). x.short: draw Vs as a wire (source switched off).
+  F.sqdiv = (v, x = {}) => w(
+    (x.short ? S.wire([[40, 60], [40, 190]]) : S.Vsq([40, 60], [40, 190], { lab: 'Vs', side: 'left' })) +
+    S.R([40, 60], [170, 60], { lab: 'R1', val: val(x, v, 'R1', 'Ω') }) +
+    S.R([170, 60], [170, 190], { lab: 'R2', side: 'left', val: val(x, v, 'R2', 'Ω') }) +
+    S.wire([[170, 60], [290, 60]]) +
+    (x.gap ? S.wire([[290, 60], [290, 104]]) + S.wire([[290, 146], [290, 190]]) +
+      `<circle cx="290" cy="108" r="4" fill="var(--bg-card)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="290" cy="142" r="4" fill="var(--bg-card)" stroke="var(--ink)" stroke-width="1.6"/>` +
+      S.text([262, 129], 'gap', { cls: 'sv' })
+      : S.C([290, 60], [290, 190], { lab: 'C', side: 'left', val: val(x, v, 'C', 'F') })) +
+    S.wire([[40, 190], [290, 190]]) + S.gnd([105, 190]) + S.dot([170, 60]) + S.dot([170, 190]) +
+    S.vmark([322, 78], [322, 172], 'V<tspan class="ssub" dy="4">c</tspan>', { dx: 4 }) + (x.extra || ''), 380, 235);
+  const sqdivPlot = (v, a) => S.plot({ w: 340, h: 200, x: [0, 2 * a.T], y: [Math.min(0, v.Vl), v.Vh * 1.08],
+    curves: [{ f: (t) => ((t % a.T) < a.T / 2 ? v.Vl : v.Vh), c: 'var(--muted)', dash: 1, w: 1.4, n: 400 },
+      { f: (t) => { const u = t % a.T; return u < a.T / 2 ? a.Tl + (a.Vmax - a.Tl) * E(-u / a.tau) : a.Th + (a.Vmin - a.Th) * E(-(u - a.T / 2) / a.tau); }, n: 400 }],
+    marks: [{ y: a.Vmax, t: U.num(a.Vmax) }, { y: a.Vmin, t: U.num(a.Vmin) }], xm: [{ x: a.T / 2, t: 'T/2' }, { x: a.T, t: 'T' }, { x: 2 * a.T, t: '2T' }], yl: 'Vc (V)   - - Vs' });
+  LK.add({
+    id: 'new-tr-sq2', topic: 'trans', src: src('changed circuit', 'aut25-3', '50 marks'),
+    title: 'Square wave into a divider with C: steady-state max and min',
+    params: { Vl: p(0, 'V', null, 0, pk([0, 0, 1, 2])), Vh: p(10, 'V', null, 0, pk([5, 6, 8, 10, 12])), f: p(2000, 'Hz', null, 0, pk([1e3, 2e3, 5e3])), R1: p(10e3, 'Ω', null, 0, pk([4700, 10e3, 22e3])), R2: p(15e3, 'Ω', null, 0, pk([10e3, 15e3, 22e3, 33e3])), C: p(47e-9, 'F', null, 0, pk([22e-9, 47e-9, 100e-9])) },
+    hideParams: ['Vl', 'Vh', 'f'],
+    lead: (v) => `V<sub>s</sub> is a square wave between ${U.given(v.Vl, 'V')} (low) and ${U.given(v.Vh, 'V')} (high), frequency ${U.given(v.f, 'Hz')}, 50% duty cycle (low for the first half of each cycle, high for the second half).`,
+    ask: 'After the initial transient has passed: (a) sketch V<sub>c</sub>(t), (b) find its period, (c) its maximum and (d) its minimum.',
+    fig: (v) => F.sqdiv(v),
+    calc: (v) => { const k = v.R2 / (v.R1 + v.R2), Rth = par(v.R1, v.R2), Th = v.Vh * k, Tl = v.Vl * k; return { ...LK.sqCalc({ Vl: Tl, Vh: Th, f: v.f, R: Rth, C: v.C }), k, Rth, Th, Tl }; },
+    answers: [{ k: 'T', label: 'Period', unit: 's' }, { k: 'Vmax', label: 'V<sub>c,max</sub>', unit: 'V' }, { k: 'Vmin', label: 'V<sub>c,min</sub>', unit: 'V' }],
+    tran: (v) => { const tau = par(v.R1, v.R2) * v.C; return { net: [['V', '1', '0', (t) => (((t * v.f) % 1 + 1) % 1 < 0.5 ? v.Vl : v.Vh)], ['R', '1', '2', v.R1], ['R', '2', '0', v.R2], ['C', '2', '0', v.C]], t0: 0, t1: Math.ceil(12 * tau * v.f + 2) / v.f, steps: 40000, abs: 2e-5,
+      probe: (r) => ({ Vmax: r.max('2', r.t1 - 1 / v.f, r.t1), Vmin: r.min('2', r.t1 - 1 / v.f, r.t1) }) }; },
+    hints: ['Where is V<sub>c</sub> heading while the source is high? Treat C as a gap: R<sub>1</sub> and R<sub>2</sub> are a divider.', 'For τ, switch the source off (a wire). What resistance does C see between its two ends?'],
+    sol: (v, a) => step('(b) · Period', D(T`T = \frac{1}{f} = \frac{1}{${gt(v.f, 'Hz')}} = \boxed{${st(a.T, 's')}}`), 'The circuit settles to a waveform with the <b>same period</b> as the source.') +
+      step('Targets: where V<sub>c</sub> is heading in each half',
+        cfig({ R2: 'a', R1: 'b' }, () => F.sqdiv(v, { noval: true, gap: true })) +
+        D(T`V_h = V_{s,\text{high}}\times\frac{${ca('R_2')}}{${cb('R_1')} + ${ca('R_2')}} = ${gt(v.Vh, 'V')}\times\frac{${gt(v.R2, 'Ω')}}{${gt(v.R1, 'Ω')} + ${gt(v.R2, 'Ω')}} = ${st(a.Th, 'V')}`) +
+        D(T`V_l = V_{s,\text{low}}\times\frac{R_2}{R_1 + R_2} = ${v.Vl ? gt(v.Vl, 'V') : T`0\,\mathrm{V}`}\times${U.num(a.k, 4)} = ${a.Tl ? st(a.Tl, 'V') : T`0\,\mathrm{V}`}`),
+        'If the source stayed high for ever, the capacitor would become a gap. Then R<sub>1</sub> and R<sub>2</sub> are a plain divider and C sits across R<sub>2</sub>. So V<sub>c</sub> heads for the <b>divider voltage</b>, not the full source voltage.') +
+      step('Time constant', F.sqdiv(v, { noval: true, short: true }) +
+        D(T`R_{seen} = R_1 \parallel R_2 = \frac{${gt(v.R1, 'Ω')}\times${gt(v.R2, 'Ω')}}{${gt(v.R1, 'Ω')} + ${gt(v.R2, 'Ω')}} = ${st(a.Rth, 'Ω')}`) +
+        D(T`\tau = R_{seen}\,C = ${st(a.Rth, 'Ω')}\times${gt(v.C, 'F')} = ${st(a.tau, 's')}`),
+        'Switch the source off (a wire). Looking out from the capacitor, R<sub>1</sub> and R<sub>2</sub> both run from the top node to ground, so they are in parallel.') +
+      step('Shrink factor x', D(T`\frac{T}{2} = ${st(a.T / 2, 's')}, \qquad x = e^{-(T/2)/\tau} = e^{-${U.num(a.T / 2 / a.tau, 4)}} = ${U.num(a.x, 4)}`), 'x is the fraction of the gap that is <b>left</b> after one half-cycle. The same x works for both halves.') +
+      step('(c), (d) · Max and min', D(T`V_{max} = V_l + \frac{V_h - V_l}{1+x} = ${U.num(a.Tl)} + \frac{${U.num(a.Th - a.Tl)}}{1+${U.num(a.x, 4)}} = \boxed{${st(a.Vmax, 'V')}}`) +
+        D(T`V_{min} = V_l + \frac{(V_h - V_l)\,x}{1+x} = ${U.num(a.Tl)} + \frac{${U.num(a.Th - a.Tl)}\times${U.num(a.x, 4)}}{1+${U.num(a.x, 4)}} = \boxed{${st(a.Vmin, 'V')}}`),
+        'The same two formulas as the plain RC circuit, with the <b>targets</b> from above in place of the source voltages.') +
+      step('(a) · Sketch', sqdivPlot(v, a), 'Low half: V<sub>c</sub> decays from V<sub>max</sub> to V<sub>min</sub>. High half: it rises back to V<sub>max</sub>. Label both levels, T/2 and T. It never gets near the top of the square wave, because it is only heading for ' + U.given(a.Th, 'V') + '.') +
+      trap('Using the source voltages as the targets, or τ = R<sub>1</sub>C. The capacitor sees the divider: targets × R<sub>2</sub>/(R<sub>1</sub>+R<sub>2</sub>), and R<sub>1</sub>∥R<sub>2</sub> for τ.') +
+      tip('Check: V<sub>max</sub> + V<sub>min</sub> = V<sub>h</sub> + V<sub>l</sub> = ' + U.num(a.Th + a.Tl) + ' V.'),
+  });
   LK.Fnew = F;
 })(typeof window !== 'undefined' ? window : globalThis);
