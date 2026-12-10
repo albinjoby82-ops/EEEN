@@ -202,7 +202,7 @@
         ty('tr-pulse', 'Pulse: two stages',
           'The source steps up and later steps <b>back down</b>. Two switch times.',
           ['τ first. It is the same for both stages.', 'Stage 1, pulse on: run the formula up to the end of the pulse. Write down the value it reached.', 'Stage 2, pulse off: that value is the new start. The new target is 0. The clock restarts at the end of the pulse.', 'Turn the answer into what they asked for (a node voltage).'],
-          45, ['aut24-1b', 'spr25-1b', 'new-tr-pulse']),
+          45, ['aut24-1b', 'spr25-1b', 'new-tr-pulse', 'new-tr-pulse2']),
         ty('tr-ceq', 'Equivalent capacitance',
           'Only capacitors, between two terminals A and B.',
           ['Capacitors combine the <b>opposite</b> way to resistors.', 'Parallel (they share both ends): <b>add</b>. C = C<sub>a</sub> + C<sub>b</sub>.', 'Series (in a chain): 1/C = 1/C<sub>a</sub> + 1/C<sub>b</sub> + …', 'Collapse the parallel groups first. Then do the series chain.', 'Check: a series chain is smaller than its smallest capacitor.'],

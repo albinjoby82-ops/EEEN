@@ -452,5 +452,30 @@
       trap('Using the source voltages as the targets, or τ = R<sub>1</sub>C. The capacitor sees the divider: targets × R<sub>2</sub>/(R<sub>1</sub>+R<sub>2</sub>), and R<sub>1</sub>∥R<sub>2</sub> for τ.') +
       tip('Check: V<sub>max</sub> + V<sub>min</sub> = V<sub>h</sub> + V<sub>l</sub> = ' + U.num(a.Th + a.Tl) + ' V.'),
   });
+  // ---- pulse into a divider, capacitor across the bottom resistor (changed circuit)
+  LK.add({
+    id: 'new-tr-pulse2', topic: 'trans', src: src('changed circuit', 'aut24-1b'),
+    title: 'Voltage pulse into a divider with C → capacitor voltage after the pulse',
+    params: { Vp: p(6, 'V', null, 0, pk([3, 5, 6, 10])), tp: p(200e-6, 's', null, 0, pk([100e-6, 200e-6, 300e-6])), R1: p(10e3, 'Ω', null, 0, pk([4700, 10e3, 22e3])), R2: p(15e3, 'Ω', null, 0, pk([10e3, 15e3, 22e3, 33e3])), C: p(47e-9, 'F', null, 0, pk([22e-9, 47e-9])), dt: p(150e-6, 's', null, 0, pk([100e-6, 150e-6, 200e-6])) },
+    hideParams: ['Vp', 'tp', 'dt'],
+    lead: (v) => `V<sub>s</sub> has been at 0 V for a long time. At t = 0 it steps up to ${U.given(v.Vp, 'V')}, stays there for ${U.given(v.tp, 's')}, then steps back to 0 V and stays there.`,
+    ask: (v) => `Calculate the capacitor voltage V<sub>c</sub> at time t = ${U.given(v.tp + v.dt, 's')}.`,
+    fig: (v) => F.sqdiv(v),
+    calc: (v) => { const k = v.R2 / (v.R1 + v.R2), Rth = par(v.R1, v.R2), tau = Rth * v.C, Vt = v.Vp * k, V1 = Vt * (1 - E(-v.tp / tau)); return { k, Rth, tau, Vt, V1, Vc: V1 * E(-v.dt / tau) }; },
+    answers: [{ k: 'Vc', label: 'V<sub>c</sub>(t)', unit: 'V' }],
+    tran: (v) => ({ net: [['V', '1', '0', (t) => (t >= 0 && t < v.tp ? v.Vp : 0)], ['R', '1', '2', v.R1], ['R', '2', '0', v.R2], ['C', '2', '0', v.C]], t0: -v.tp * 0.1, t1: v.tp + v.dt, steps: 40000, tol: 1.5e-2, probe: (r) => ({ Vc: r.end('2') }) }),
+    hints: ['Where is V<sub>c</sub> heading while the pulse is on? Treat C as a gap: R<sub>1</sub> and R<sub>2</sub> are a divider.', 'For τ, switch the source off (a wire). Then two stages, as on the paper.'],
+    sol: (v, a) => step('1 · Time constant', F.sqdiv(v, { noval: true, short: true }) +
+        D(T`R_{seen} = R_1 \parallel R_2 = \frac{${gt(v.R1, 'Ω')}\times${gt(v.R2, 'Ω')}}{${gt(v.R1, 'Ω')} + ${gt(v.R2, 'Ω')}} = ${st(a.Rth, 'Ω')}`) + D(T`\tau = R_{seen}\,C = ${st(a.Rth, 'Ω')}\times${gt(v.C, 'F')} = ${st(a.tau, 's')}`),
+        'Switch the source off (a wire). From the capacitor, R<sub>1</sub> and R<sub>2</sub> both run from the top node to ground, so they are in parallel. The same τ applies in both stages.') +
+      step('2 · Target while the pulse is on', cfig({ R2: 'a', R1: 'b' }, () => F.sqdiv(v, { noval: true, gap: true })) +
+        D(T`V_c(\infty) = V_p\times\frac{${ca('R_2')}}{${cb('R_1')} + ${ca('R_2')}} = ${gt(v.Vp, 'V')}\times\frac{${gt(v.R2, 'Ω')}}{${gt(v.R1, 'Ω')} + ${gt(v.R2, 'Ω')}} = ${st(a.Vt, 'V')}`),
+        'If the pulse stayed on for ever the capacitor would be a gap, and it sits across R<sub>2</sub>. So it heads for the divider voltage, not the full pulse voltage.') +
+      step(`3 · Stage 1: pulse on (0 → ${U.given(v.tp, 's')})`, D(T`V_c(t_p) = V_c(\infty)\left(1 - e^{-t_p/\tau}\right) = ${st(a.Vt, 'V')}\left(1 - e^{-${U.num(v.tp / a.tau, 4)}}\right) = ${st(a.V1, 'V', 4)}`), 'Start value 0 V (the capacitor was empty). Run the formula up to the end of the pulse and write down where it got to.') +
+      step('4 · Stage 2: pulse off', D(T`V_c(t) = V_c(t_p)\,e^{-(t - t_p)/\tau} = ${st(a.V1, 'V', 4)}\times e^{-${U.num(v.dt / a.tau, 4)}} = \boxed{${st(a.Vc, 'V')}}`) +
+        S.plot({ x: [0, (v.tp + v.dt) * 1.5], y: [0, a.Vt * 1.25], curves: [{ f: (t) => (t < v.tp ? a.Vt * (1 - E(-t / a.tau)) : a.V1 * E(-(t - v.tp) / a.tau)) }], xm: [{ x: v.tp, t: 'pulse ends' }, { x: v.tp + v.dt, t: 't' }], yl: 'Vc (V)', marks: [{ y: a.Vt, t: 'target' }] }),
+        'New start value: what stage 1 reached (capacitor voltage cannot jump). New target: 0 V. The clock restarts at the end of the pulse: t − t<sub>p</sub> = ' + U.given(v.dt, 's') + '.') +
+      trap('Using the full pulse voltage as the target, or τ = R<sub>1</sub>C. The capacitor sees the divider: target × R<sub>2</sub>/(R<sub>1</sub>+R<sub>2</sub>), and R<sub>1</sub>∥R<sub>2</sub> for τ.'),
+  });
   LK.Fnew = F;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -61,4 +61,25 @@ window.MYNOTES = [
     { fig: 'aut25-3', v: { Vl: 0, Vh: 8, f: 5000, R: 10e3, C: 22e-9 } },
     { sol: 'aut25-3', v: { Vl: 0, Vh: 8, f: 5000, R: 10e3, C: 22e-9 } },
   ] },
+  { topic: '6.3 Pulse: two stages (recipe for any circuit)', items: [
+    '<b>Spot it:</b> the source steps up and later steps <b>back down</b> (a pulse). Two switch times. It asks for something <b>after</b> the pulse has ended.',
+    '<mark>Two runs of the one formula. Where stage 1 ends is where stage 2 starts.</mark>',
+    '<b>1 · Time constant.</b> Source off (wire), R<sub>seen</sub> from the L or C. <mark>Same τ in both stages.</mark> $$\\tau = \\frac{L}{R_{seen}} \\qquad \\text{or} \\qquad \\tau = R_{seen}\\,C$$',
+    '<b>2 · Target while the pulse is on.</b> L = wire, C = gap, solve the DC circuit with the pulse voltage. Inductor → target <b>current</b>. Capacitor → target <b>voltage</b>.',
+    '<b>3 · Stage 1 (pulse on, lasts t<sub>p</sub>).</b> Starts at 0. Write down the value it reaches. $$x(t_p) = x_{\\infty}\\left(1 - e^{-t_p/\\tau}\\right)$$',
+    '<b>4 · Stage 2 (pulse off).</b> Start = x(t<sub>p</sub>). Target = 0. <mark>The clock restarts: use t − t<sub>p</sub>.</mark> $$x(t) = x(t_p)\\,e^{-(t - t_p)/\\tau}$$',
+    '<b>5 · Turn it into what they asked for.</b> After the pulse the source is 0 V (a wire). Node voltage = KVL from ground through the source: $$e_2 = 0 - I\\,R_1$$ <mark class="red">so it comes out negative.</mark>',
+    'Asked for a time <b>during</b> the pulse (t less than t<sub>p</sub>)? Stage 1 only, with t in place of t<sub>p</sub>.',
+    'Trap: assuming it reached the full target in stage 1. It only does if the pulse lasts about 5τ.',
+  ] },
+  { topic: '6.3.1 · AUT24 Q1(b) · Voltage pulse into RL → inductor current', items: [
+    '<span class="qst">V<sub>1</sub> has been at 0 V for a long time. At t = 0 it steps up to 5 V, stays there for 100 µs, then steps back to 0 V. R<sub>1</sub> = 1200 Ω, R<sub>2</sub> = 15 Ω, L = 100 mH. Find the inductor current I at t = 200 µs.</span>',
+    { fig: 'aut24-1b', v: { Vp: 5, tp: 100e-6, R1: 1200, R2: 15, L: 100e-3, t: 200e-6 } },
+    { sol: 'aut24-1b', v: { Vp: 5, tp: 100e-6, R1: 1200, R2: 15, L: 100e-3, t: 200e-6 } },
+  ] },
+  { topic: '6.3.2 · SPR25 Q1(b) · Voltage pulse into RL → node voltage e<sub>2</sub> (sign trap)', items: [
+    '<span class="qst">Same circuit. V<sub>1</sub> steps from 0 V up to 2 V at t = 0, stays there for 50 µs, then steps back to 0 V. R<sub>1</sub> = 1200 Ω, R<sub>2</sub> = 15 Ω, L = 100 mH. Find e<sub>2</sub> at t = 100 µs.</span>',
+    { fig: 'spr25-1b', v: { Vp: 2, tp: 50e-6, R1: 1200, R2: 15, L: 100e-3, t: 100e-6 } },
+    { sol: 'spr25-1b', v: { Vp: 2, tp: 50e-6, R1: 1200, R2: 15, L: 100e-3, t: 100e-6 } },
+  ] },
 ];
