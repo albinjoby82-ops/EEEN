@@ -236,11 +236,11 @@
 
   // ---- the lock-in plan: what to do each day (type ids, or a mock)
   LK.plan = [
-    { date: '2026-12-09', day: 'Wed 9', what: 'DC circuits', items: ['dc-node', 'dc-thev', 'dc-sup', 'dc-two', 'dc-super', 'dc-gm', 'scr:dc'] },
-    { date: '2026-12-10', day: 'Thu 10', what: 'Phasors, then start op-amps', items: ['dc-vcvs', 'imp-series', 'imp-mix', 'imp-formula', 'scr:imp', 'op-invlp', 'op-res', 'op-nonin'] },
-    { date: '2026-12-11', day: 'Fri 11', what: 'Op-amp Q2s, then start diodes', items: ['op-twonode', 'op-passive', 'op-diff', 'scr:opamp', 'di-clip'] },
-    { date: '2026-12-12', day: 'Sat 12', what: 'Diodes, then AC power', items: ['di-rect', 'di-onoff', 'scr:diode', 'pw-xfmr', 'pw-max', 'pw-avg'] },
-    { date: '2026-12-13', day: 'Sun 13', what: 'Transformer Q3, then transients', items: ['pw-q3', 'scr:pow', 'tr-step', 'tr-ceq', 'tr-sq', 'tr-pulse', 'scr:trans'] },
+    { date: '2026-12-09', day: 'Wed 9', what: 'DC circuits', items: ['dc-node', 'dc-thev', 'dc-sup', 'dc-two', 'dc-super', 'scr:dc'] },
+    { date: '2026-12-10', day: 'Thu 10', what: 'The two amplifiers (SSD catch-up day)', items: ['dc-vcvs', 'dc-gm'] },
+    { date: '2026-12-11', day: 'Fri 11', what: 'Phasors, then the first op-amp Q2', items: ['imp-series', 'imp-mix', 'op-nonin', 'imp-formula', 'scr:imp'] },
+    { date: '2026-12-12', day: 'Sat 12', what: 'The rest of the op-amps, then rectifiers', items: ['op-invlp', 'op-res', 'op-twonode', 'op-passive', 'di-rect', 'op-diff', 'scr:opamp'] },
+    { date: '2026-12-13', day: 'Sun 13', what: 'Diodes, AC power, transients', items: ['di-onoff', 'pw-max', 'pw-avg', 'tr-step', 'tr-ceq', 'di-clip', 'pw-xfmr', 'tr-pulse', 'scr:diode', 'scr:pow', 'scr:trans', 'tr-sq', 'pw-q3'] },
     { date: '2026-12-14', day: 'Mon 14', what: 'Two mocks on paper, then redo every ↺ and ✗', items: ['mock:Mock A', 'mock:Mock B'] },
     { date: '2026-12-15', day: 'Tue 15', what: 'Exam', items: [] },
   ];
