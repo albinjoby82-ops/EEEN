@@ -7,8 +7,22 @@
     var r = function (d) { return function (m, t) { try { return katex.renderToString(t, { displayMode: d, throwOnError: false, strict: false }); } catch (e) { return m; } }; };
     return h.replace(/\$\$([\s\S]+?)\$\$/g, r(true)).replace(/\$([^$\n]+?)\$/g, r(false));
   }
+  // the site's full solution for a question, laid out the same way as on its page (numbered steps, answer, ∎)
+  function solHTML(q, v) {
+    var a = q.calc(v), t = document.createElement('template'), steps = [];
+    t.innerHTML = q.sol(v, a, q);
+    [].forEach.call(t.content.children, function (c) {
+      if (c.classList.contains('step')) { var h = c.querySelector('h4'), tl = h ? h.innerHTML.replace(/^\d+\s*·\s*/, '') : ''; if (h) h.remove(); steps.push({ t: tl, b: c.innerHTML }); }
+      else if (steps.length) steps[steps.length - 1].b += c.outerHTML;
+      else steps.push({ t: 'Before you start', b: c.outerHTML });
+    });
+    var ans = q.answers.map(function (an) { return an.label + ' = <b>' + U.si(a[an.k], an.unit) + '</b>'; }).join(' &nbsp;·&nbsp; ');
+    return '<div class="sol"><div class="lab">Solution.</div>' + steps.map(function (x, k) { return '<div class="step"><span class="n">' + (k + 1) + '.</span><div><h3>' + x.t + '</h3>' + x.b + '</div></div>'; }).join('') +
+      '<div class="ans"><span class="l">Answer.</span>' + ans + '</div><div class="qed">∎</div></div>';
+  }
   // an item is a line of HTML, or { fig: question id, v: values } to draw that question's circuit
   function item(i) {
+    if (i && i.sol) { var qs = window.LK && LK.byId[i.sol]; if (!qs) return ''; try { return '<li class="nsol">' + solHTML(qs, i.v) + '</li>'; } catch (e) { return ''; } }
     if (i && i.fig) { var q = window.LK && LK.byId[i.fig]; try { return '<li class="nfig">' + (q ? q.fig(i.v) : '') + '</li>'; } catch (e) { return ''; } }
     return '<li>' + tex(i) + '</li>';
   }
