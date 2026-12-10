@@ -36,4 +36,9 @@ window.MYNOTES = [
     { fig: 'spr21-1c', v: { V1: 1.002, R2: 2000, R3: 3007, L4: 4.006e-3, t: 5e-6 } },
     { sol: 'spr21-1c', v: { V1: 1.002, R2: 2000, R3: 3007, L4: 4.006e-3, t: 5e-6 } },
   ] },
+  { topic: '6.1.4 · HW2 Q1(d) · Switch closes onto a charged capacitor → V<sub>c</sub>', items: [
+    '<span class="qst">Before t = 0 the switch S<sub>1</sub> is open and V<sub>c</sub> = V<sub>0</sub> = 9 V. The switch closes at t = 0. V<sub>s</sub> = 5 V, R = 1000 + θ Ω, C = 220 + λ nF. Find V<sub>c</sub> at t = 250 µs. With my number (θ = 7, λ = 6): R = 1007 Ω, C = 226 nF.</span>',
+    { fig: 'hw2-1d', v: { Vs: 5, V0: 9, R: 1007, C: 226e-9, t: 250e-6 } },
+    { sol: 'hw2-1d', v: { Vs: 5, V0: 9, R: 1007, C: 226e-9, t: 250e-6 } },
+  ] },
 ];
