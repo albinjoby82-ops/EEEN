@@ -27,11 +27,53 @@
     if (i && i.fig) { var q = window.LK && LK.byId[i.fig]; if (!q) return oops(i.fig, 'question not found'); try { return '<li class="nfig">' + q.fig(i.v) + '</li>'; } catch (e) { return oops(i.fig, e); } }
     return '<li>' + tex(i) + '</li>';
   }
+  // ---- { type: 'dc-node', key: '…', f: ['…'], n: 2 } = a whole question type from the exam path:
+  //      its recipe (spot it, the steps, the formulas written here), then the first n questions of its page, fully worked.
+  var NICE = { Rl: 'R<sub>load</sub>', Ll: 'L<sub>load</sub>', Cl: 'C<sub>load</sub>', beta: 'β', om: 'ω', Rpi: 'R<sub>π</sub>', Vpp: 'V<sub>pp</sub>', f1: 'f<sub>1</sub>' };
+  function nm(k) { return NICE[k] || (k.length === 1 ? k : k.replace(/^([A-Za-z])(.+)$/, '$1<sub>$2</sub>')); }
+  function fnv(x, v) { return typeof x === 'function' ? x(v) : x || ''; }
+  function myValues(q) {
+    var sn = ''; try { sn = JSON.parse(localStorage.getItem('eeen.sn') || '""'); } catch (e) { }
+    var sym = U.symbols(sn, q.symset || 'exam'), v = {};
+    Object.keys(q.params).forEach(function (k) { var p = q.params[k]; v[k] = p.sym ? +(p.base + sym[p.sym] * p.step).toPrecision(12) : p.base; });
+    return v;
+  }
+  function givenLine(q, v) {
+    if (q.hideGiven) return '';
+    return Object.keys(q.params).filter(function (k) { return (q.hideParams || []).indexOf(k) < 0; }).map(function (k) {
+      var p = q.params[k]; return nm(k) + ' = ' + U.given(v[k], p.unit) + (p.sym ? ' (' + U.given(p.base, p.unit) + ' + ' + p.sym + ')' : ''); }).join(', ');
+  }
+  function isReal(q) { return q.src.type === 'exam' || q.src.type === 'hw' || q.src.type === 'phw'; }
+  function expand(t) {
+    if (!t.type) return [t];
+    var y = null; (LK.path || []).forEach(function (tp) { tp.types.forEach(function (x) { if (x.id === t.type) y = x; }); });
+    if (!y) return [{ topic: t.type, items: ['<span style="color:#b91c1c">No question type called ' + t.type + '</span>'] }];
+    var items = ['<b>Spot it:</b> ' + y.spot];
+    if (t.key) items.push('<mark>' + t.key + '</mark>');
+    y.steps.forEach(function (s, k) { items.push('<b>' + (k + 1) + ' ·</b> ' + s); });
+    (t.f || []).forEach(function (x) { items.push(x); });
+    var out = [{ topic: y.num + ' ' + y.name + ' (recipe)', items: items, cls: 'rec' }];
+    // same order as the type's page: past papers and homework first, then the questions written for the site
+    var all = y.qs.concat(y.hw), real = all.filter(function (id) { return isReal(LK.byId[id]); }), gen = all.filter(function (id) { return !isReal(LK.byId[id]); });
+    var seq = real.concat(y.more, y.phw, gen);
+    real.concat(gen).slice(0, t.n || 2).forEach(function (id) {
+      var q = LK.byId[id], v = myValues(q), g = givenLine(q, v);
+      var lab = q.src.type === 'new' ? 'New question' : q.src.label.replace(' · ', ' ');
+      out.push({ topic: y.num + '.' + (seq.indexOf(id) + 1) + ' · ' + lab + ' · ' + q.title, items: [
+        '<span class="qst">' + [fnv(q.note, v), fnv(q.lead, v), fnv(q.ask, v)].filter(Boolean).join(' ') + (g ? '<br><b>Given:</b> ' + g : '') + '</span>',
+        { fig: id, v: v }, { sol: id, v: v }] });
+    });
+    return out;
+  }
   function build() {
     var n = window.MYNOTES || [], h = '<h3>Notes as we go <span class="nbs"><button id="nfull"></button><button id="nclose" aria-label="Close notes">✕ close</button></span></h3>';
     if (!n.length) h += '<p class="empty">No notes yet. Say "add that to the notes" while we study and it lands here.</p>';
-    n.forEach(function (t) { h += '<h4>' + t.topic + '</h4><ul>' + t.items.map(item).join('') + '</ul>'; });
-    p.innerHTML = h; document.getElementById('nclose').onclick = toggle; document.getElementById('nfull').onclick = full; label(); built = true;
+    var all = []; n.forEach(function (t) { try { all = all.concat(expand(t)); } catch (e) { all.push({ topic: t.topic || t.type, items: ['<span style="color:#b91c1c">Couldn\'t build this section: ' + e.message + '</span>'] }); } });
+    // jump list: one chip per recipe / section, so a method is two taps away in the exam
+    var jl = all.map(function (t, k) { var m = /^(\d+\.\d+)(?![.\d])/.exec(t.topic); return m ? '<a href="#nn' + k + '" data-k="' + k + '">' + m[1] + '</a>' : ''; }).join('');
+    if (jl) h += '<div class="njump"><span>Jump to a recipe:</span>' + jl + '</div>';
+    all.forEach(function (t, k) { h += '<h4 id="nn' + k + '"' + (t.cls ? ' class="' + t.cls + '"' : '') + '>' + t.topic + '</h4><ul>' + t.items.map(item).join('') + '</ul>'; });
+    p.innerHTML = h; [].forEach.call(p.querySelectorAll('.njump a'), function (a) { a.onclick = function (e) { e.preventDefault(); var t = document.getElementById('nn' + a.getAttribute('data-k')); if (t) p.scrollTop = t.offsetTop - 70; }; }); document.getElementById('nclose').onclick = toggle; document.getElementById('nfull').onclick = full; label(); built = true;
   }
   // shrink any display equation wider than the panel (the pop-up is narrow)
   function fit() {

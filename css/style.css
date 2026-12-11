@@ -399,3 +399,7 @@ body.split main{margin-right:48vw}
 .npanel li.nfig{list-style:none;margin:8px 0 8px -1.2em}.npanel li.nfig svg{width:100%;max-width:480px;max-height:300px;height:auto}
 .npanel li.qst{list-style:none;margin-left:-1.2em;color:var(--mute)}
 .npanel li.nsol{list-style:none;margin:6px 0 6px -1.2em}.npanel li.nsol .sol svg{width:100%;max-width:460px;max-height:280px;height:auto;display:block;margin:6px auto}.npanel li.nsol h3,.npanel li.nsol .step{position:static}
+.njump{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;margin:4px 0 10px;font-size:15px}.njump span{color:var(--mute);margin-right:4px}.njump a{border:1px solid var(--hair);padding:0 7px;text-decoration:none;color:var(--acc)}.njump a:hover{background:#c8f4fb}
+.npanel h4.rec{border-top:2px solid var(--acc);padding-top:8px;margin-top:30px}
+.npanel .katex-display{overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+.npanel li.nfig svg,.npanel li.nsol svg{overflow:visible}.npanel li.nfig{padding-top:8px}

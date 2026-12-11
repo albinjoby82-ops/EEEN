@@ -14,6 +14,110 @@ window.MYNOTES = [
     'More current goes down the easier (smaller) path. The two currents add back up to the total.',
     'Example (1.7.1, I<sub>s</sub> alone): $I(R_2) = 1\\text{ mA} \\times \\frac{1200}{1200 + 4699} = 203.4\\ \\mu\\text{A}$',
   ] },
+  // ---- Topics 1 to 5: one line per question type. extras.js adds the type's "spot it" and steps from data/types.js,
+  //      then the first two questions of its page, fully worked. key = the cyan line, f = the general formulas.
+  { type: 'dc-node', key: 'Find the one unknown node voltage e with KCL. Ohm\'s law then gives anything else they ask for.', f: [
+    '<b>General KCL at e</b> (currents leaving through each resistor = current pushed in by current sources): $$\\frac{e - V_a}{R_a} + \\frac{e - V_b}{R_b} + \\frac{e - 0}{R_c} = I_{in}$$ V<sub>a</sub>, V<sub>b</sub> = the voltage at the far end of that resistor (a source voltage, or 0 for ground).',
+    '<b>Then:</b> $$I_R = \\frac{V_{\\text{one end}} - V_{\\text{other end}}}{R} \\qquad\\qquad P_R = \\frac{V_R^{\\,2}}{R}$$',
+  ] },
+  { type: 'dc-thev', key: 'Lift the load out. Find V<sub>th</sub> (open terminals) and R<sub>th</sub> (sources off). Put the load back on a 2-part circuit.', f: [
+    '$$I_{load} = \\frac{V_{th}}{R_{th} + R_{load}} \\qquad\\qquad V_{load} = V_{th}\\times\\frac{R_{load}}{R_{th} + R_{load}}$$',
+    '<b>Norton:</b> same R, and $$I_N = \\frac{V_{th}}{R_{th}} \\qquad\\qquad R_{th} = \\frac{V_{\\text{open circuit}}}{I_{\\text{short circuit}}}$$',
+    '<b>Max power into a load:</b> R<sub>load</sub> = R<sub>th</sub>, and then $$P_{max} = \\frac{V_{th}^{\\,2}}{4R_{th}}$$',
+  ] },
+  { type: 'dc-two', key: 'Two unknown nodes → two KCL equations → solve the pair.', f: [
+    '<b>Shape of the two equations</b> (ladder: source, R<sub>a</sub>, node 1, R<sub>c</sub>, node 2): $$\\frac{e_1 - V_s}{R_a} + \\frac{e_1}{R_b} + \\frac{e_1 - e_2}{R_c} = 0$$ $$\\frac{e_2 - e_1}{R_c} + \\frac{e_2}{R_d} = 0$$',
+    '<b>Solving a pair</b> a·e<sub>1</sub> + b·e<sub>2</sub> = p and c·e<sub>1</sub> + d·e<sub>2</sub> = q (Cramer): $$e_1 = \\frac{pd - bq}{ad - bc} \\qquad\\qquad e_2 = \\frac{aq - pc}{ad - bc}$$',
+  ] },
+  { type: 'dc-super', key: 'The floating source fixes the difference between its two ends, so there is still only ONE unknown.', f: [
+    '$$e_a = e_b + V$$ <b>Bubble KCL:</b> every resistor touching either end of the floating source goes in one equation: $$\\sum \\frac{e_a - V_{\\text{far end}}}{R} + \\sum \\frac{e_b - V_{\\text{far end}}}{R} = 0$$ Swap e<sub>a</sub> for e<sub>b</sub> + V and solve for e<sub>b</sub>.',
+  ] },
+  { type: 'dc-gm', key: 'Find v<sub>gs</sub> first (it contains itself, so collect it). Everything else hangs off it.', f: [
+    '$$v_{gs} = V_s - g_m v_{gs} R_1 \;\\Rightarrow\; v_{gs} = \\frac{V_s}{1 + g_m R_1}$$ $$H = \\frac{V_o}{V_s} = -\\frac{g_m R_2}{1 + g_m R_1}$$',
+    '<b>dB:</b> $$\\text{gain in dB} = 20\\log_{10}|H| \\qquad\\qquad |H| = 10^{\\,\\text{dB}/20}$$',
+    'Different resistor names on your paper? Same two moves: the resistor the diamond current flows through to ground takes g<sub>m</sub>v<sub>gs</sub>R, and the output resistor gives V<sub>o</sub>.',
+  ] },
+  { type: 'dc-pow', key: 'Find the current through the source, then P = V × I and decide the sign from the + terminal.', f: [
+    '$$P = V \\times I$$ Current goes <b>into</b> the + terminal → the source <b>absorbs</b> power (positive). Current comes <b>out of</b> the + terminal → it <b>delivers</b> power (absorbed power is negative).',
+  ] },
+  { type: 'dc-sup', key: 'One source on at a time. Off: voltage source → wire, current source → gap. Add the answers with their signs.', f: [
+    '$$x_{\\text{total}} = x_{(\\text{source 1 alone})} + x_{(\\text{source 2 alone})}$$',
+    '<b>Usual tools for each half:</b> voltage divider and current divider. $$V_{R_2} = V\\times\\frac{R_2}{R_1 + R_2} \\qquad\\qquad I_{\\text{path}} = I_{\\text{total}}\\times\\frac{R_{\\text{other}}}{R_{\\text{path}} + R_{\\text{other}}}$$',
+    '<mark class="red">Power does not superpose.</mark> Add the currents first, then P = I²R with the total.',
+  ] },
+  { type: 'dc-vcvs', key: 'Open circuit → V<sub>o/c</sub>. Short circuit → I<sub>s/c</sub>. Those two give R<sub>out</sub>, and then any load is a divider.', f: [
+    '$$R_{out} = \\frac{V_{o/c}}{I_{s/c}} \\qquad\\qquad V_{out} = V_{o/c}\\times\\frac{R_L}{R_{out} + R_L} \\qquad\\qquad P_{R_L} = \\frac{V_{out}^{\\,2}}{R_L}$$',
+  ] },
+  { type: 'imp-series', key: 'ω → the two reactances → Z = R + jX → size and angle.', f: [
+    '$$\\omega = 2\\pi f \\qquad X_L = \\omega L \\qquad X_C = \\frac{1}{\\omega C}$$ $$Z = R + j\\left(\\omega L - \\frac{1}{\\omega C}\\right)$$ $$|Z| = \\sqrt{R^2 + X^2} \\qquad\\qquad \\theta = \\tan^{-1}\\!\\frac{X}{R}$$',
+    '<b>Admittance:</b> $$|Y| = \\frac{1}{|Z|} \\qquad\\qquad \\angle Y = -\\theta$$',
+    'X positive → inductive (angle +). X negative → capacitive (angle −). Calculator in <b>degrees</b> for the angle.',
+  ] },
+  { type: 'imp-mix', key: 'Do the parallel pair first (product over sum), turn it into a + jb, then add the series parts.', f: [
+    '$$Z_R = R \\qquad Z_L = j\\omega L \\qquad Z_C = \\frac{1}{j\\omega C} = -\\frac{j}{\\omega C}$$ $$Z_p = \\frac{Z_a Z_b}{Z_a + Z_b}$$',
+    '<b>Getting rid of j on the bottom:</b> $$\\frac{1}{a + jb} = \\frac{a - jb}{a^2 + b^2}$$',
+    '<b>Asked for a current or voltage?</b> $$I = \\frac{V}{Z} \\qquad |I| = \\frac{|V|}{|Z|} \\qquad \\angle I = \\angle V - \\angle Z$$',
+  ] },
+  { type: 'imp-formula', key: 'Symbols only. Series → add impedances. Parallel → add admittances. Flip at the end if they want Z.', f: [
+    '$$Z_{\\text{series}} = Z_1 + Z_2 \\qquad\\qquad Y_{\\text{parallel}} = Y_1 + Y_2 \\qquad\\qquad Y = \\frac{1}{Z}$$ $$R \;\\to\; R \\qquad L \;\\to\; j\\omega L \\qquad C \;\\to\; \\frac{1}{j\\omega C}\\ \\ (Y_C = j\\omega C)$$',
+  ] },
+  { type: 'op-invlp', key: 'Virtual ground: H = −Z<sub>f</sub> / Z<sub>in</sub>. Everything they ask comes out of that one H.', f: [
+    '$$H = -\\frac{R_f}{R_{in}}\\cdot\\frac{1}{1 + j\\omega R_f C}$$ $$|H| = \\frac{R_f / R_{in}}{\\sqrt{1 + (\\omega R_f C)^2}} \\qquad\\qquad \\angle H = 180^\\circ - \\tan^{-1}(\\omega R_f C)$$',
+    '$$\\text{DC gain} = 20\\log_{10}\\frac{R_f}{R_{in}}\\ \\text{dB} \\qquad\\qquad f_{3\\text{dB}} = \\frac{1}{2\\pi R_f C}$$',
+    '<b>Output for an input A cos(ωt + φ):</b> $$v_{out}(t) = |H|\\,A\\cos(\\omega t + \\varphi + \\angle H)$$',
+  ] },
+  { type: 'op-nonin', key: 'Two blocks multiplied: the divider to the + input, then the gain 1 + Z<sub>f</sub>/Z<sub>g</sub>.', f: [
+    '$$H = \\frac{Z_{\\text{bottom}}}{Z_{\\text{top}} + Z_{\\text{bottom}}}\\times\\left(1 + \\frac{Z_f}{Z_g}\\right)$$ Z<sub>f</sub> = output to the − input. Z<sub>g</sub> = − input to ground.',
+    '$$|H| = |\\text{block 1}|\\times|\\text{block 2}| \\qquad\\qquad \\angle H = \\angle\\text{block 1} + \\angle\\text{block 2}$$ $$v_{out}(t) = |H|\\,A\\cos(\\omega t + \\varphi + \\angle H)$$',
+    'Two sine waves in: work out |H| and ∠H <b>at each frequency</b>, then add the two outputs.',
+  ] },
+  { type: 'op-twonode', key: 'KCL at the two nodes → one H(ω) = top/bottom → the phase condition gives ω<sub>0</sub>.', f: [
+    '$$\\angle H = \\angle(\\text{top}) - \\angle(\\text{bottom})$$ Bottom = a + jb: <b>±90°</b> → a = 0 (real part zero). <b>45° or 135°</b> → |a| = |b|. <b>0° or 180°</b> → b = 0.',
+    '$$f_0 = \\frac{\\omega_0}{2\\pi} \\qquad\\qquad v_{out}(t) = |H(\\omega_0)|\\,A\\cos(\\omega_0 t + \\varphi + \\angle H)$$',
+  ] },
+  { type: 'op-diff', key: 'One source at a time: one side is a plain inverting amp, the other is divider × non-inverting gain. Add.', f: [
+    '$$V_{out} = -\\frac{Z_f}{Z_i}\\,V_{s1} \;+\; \\frac{Z_b}{Z_a + Z_b}\\left(1 + \\frac{Z_f}{Z_i}\\right)V_{s2}$$ V<sub>s1</sub> feeds the − input through Z<sub>i</sub>. V<sub>s2</sub> feeds the + input through the divider Z<sub>a</sub> (top), Z<sub>b</sub> (to ground).',
+    '<b>Same parts on both sides</b> (difference amplifier): it amplifies the difference. $$V_{out} = \\frac{Z_f}{Z_i}\\,(V_{s2} - V_{s1})$$',
+    'DC source: capacitor = gap, inductor = wire, before anything else.',
+  ] },
+  { type: 'op-passive', key: 'No op-amp: it is just a voltage divider made of impedances.', f: [
+    '$$H = \\frac{V_{out}}{V_{in}} = \\frac{Z_{\\text{across the output}}}{Z_{\\text{total}}}$$ $$\\left|\\frac{a + jb}{c + jd}\\right| = \\frac{\\sqrt{a^2 + b^2}}{\\sqrt{c^2 + d^2}} \\qquad\\qquad \\angle = \\tan^{-1}\\!\\frac{b}{a} - \\tan^{-1}\\!\\frac{d}{c}$$',
+    '$$\\sin(x) = \\cos(x - 90^\\circ) \\qquad\\qquad v_{out}(t) = |H|\\,A\\cos(\\omega t + \\varphi + \\angle H)$$',
+  ] },
+  { type: 'op-res', key: 'V<sub>−</sub> = V<sub>+</sub> = e, and no current into either input. Then it is KCL.', f: [
+    '<b>The − input sits on a divider from the output:</b> $$e = V_{out}\\times\\frac{R_{\\text{to ground}}}{R_{\\text{feedback}} + R_{\\text{to ground}}}$$ Put that V<sub>out</sub> into the KCL at the + input node and solve for e.',
+  ] },
+  { type: 'di-clip', key: 'Find the two limits. Between them V<sub>out</sub> = V<sub>in</sub>. Outside them V<sub>out</sub> is stuck at the limit.', f: [
+    '$$V_{\\text{upper}} = +(V_{\\text{battery}} + V_{\\text{diode drop}}) \\qquad\\qquad V_{\\text{lower}} = -(V_{\\text{battery}} + V_{\\text{diode drop}})$$ Ideal diode: drop = 0. Use the battery in <b>that</b> branch for each limit.',
+    '$$T = \\frac{1}{f}$$ Peak below the limit on a side → no clipping on that side. Max = the smaller of (peak, upper limit).',
+  ] },
+  { type: 'di-rect', key: 'Find the peak that reaches the load. That is the maximum. The period and the droop follow.', f: [
+    '$$V_{\\text{load, peak}} = V_m - V_D\\ \\ (\\text{half-wave}) \\qquad\\qquad V_{\\text{load, peak}} = V_m - 2V_D\\ \\ (\\text{bridge})$$ $$T_{\\text{out}} = \\frac{1}{f}\\ \\ (\\text{half-wave}) \\qquad\\qquad T_{\\text{out}} = \\frac{1}{2f}\\ \\ (\\text{bridge})$$',
+    '<b>Transformer first:</b> $$V_{\\text{secondary}} = \\frac{V_{\\text{primary}}}{n}$$ <b>Series R<sub>s</sub>, no capacitor:</b> $$I_{max} = \\frac{V_m - V_D}{R_s + R_L}$$',
+    '<b>With a smoothing capacitor:</b> τ = R<sub>L</sub>C, and if τ is much bigger than the period the droop is about $$\\Delta V \\approx \\frac{V_{\\text{peak}}\\,T_{\\text{out}}}{R_L C}$$',
+  ] },
+  { type: 'di-onoff', key: 'Pretend OFF → find the voltage across the diode → compare with the drop.', f: [
+    '$$V_{\\text{anode}} - V_{\\text{cathode}} \\ge V_D \;\\Rightarrow\; \\text{ON} \\qquad\\qquad \\text{otherwise OFF}$$ <b>ON:</b> V<sub>anode</sub> = V<sub>cathode</sub> + V<sub>D</sub>, then solve the resistor circuit. <b>OFF:</b> no current in that branch, so no drop on its resistor.',
+  ] },
+  { type: 'di-clamp', key: 'The capacitor becomes a battery. The output is the input slid up or down, same shape.', f: [
+    '$$v_{out}(t) = v_{in}(t) + V_{\\text{shift}}$$ The shift puts one peak of the wave exactly at the diode\'s turn-on level. $$i_R(t) = \\frac{v_{out}(t)}{R} \\qquad\\qquad \\text{average of } v_{out} = V_{\\text{shift}}$$',
+  ] },
+  { type: 'pw-xfmr', key: 'Get the peak current in the load resistor, then P = ½ I² R.', f: [
+    '$$n = \\frac{N_1}{N_2} \\qquad V_2 = \\frac{V_1}{n} \\qquad I_2 = n\\,I_1 \\qquad R\' = n^2 R_L$$ $$P = \\tfrac{1}{2}\\,I_{pk}^{\\,2}\\,R = \\frac{V_{pk}^{\\,2}}{2R}$$',
+    '<b>With R<sub>s</sub>:</b> $$I_1 = \\frac{V_m}{R_s + n^2 R_L} \\qquad\\qquad P_{load} = \\tfrac12\\,I_1^{\\,2}\\,(n^2 R_L)$$',
+    'Given an rms value instead of a peak: P = I<sub>rms</sub>²R (no ½).',
+  ] },
+  { type: 'pw-max', key: 'Two conditions: the reactances cancel, and the resistances match.', f: [
+    '$$\\omega L = \\frac{1}{\\omega C} \;\\Rightarrow\; C = \\frac{1}{\\omega^2 L} \\qquad\\qquad L = \\frac{1}{\\omega^2 C}$$ $$n^2 R_L = R_s \;\\Rightarrow\; n = \\sqrt{\\frac{R_s}{R_L}}$$',
+    '<b>Power once only resistors are left:</b> $$I_{pk} = \\frac{V_m}{R_s + R_{load}} \\qquad\\qquad P = \\tfrac12\\,I_{pk}^{\\,2}\\,R_{load}$$ Fully matched (R<sub>load</sub> = R<sub>s</sub>): $$P_{max} = \\frac{V_m^{\\,2}}{8R_s}$$',
+  ] },
+  { type: 'pw-avg', key: 'Only the resistor uses average power. Find the peak current through it (or peak voltage across it).', f: [
+    '<b>Series load:</b> $$Z_{\\text{total}} = (R_s + R) + jX \\qquad I_{pk} = \\frac{V_m}{|Z_{\\text{total}}|} \\qquad P = \\tfrac12\\,I_{pk}^{\\,2}\\,R$$',
+    '<b>Parallel load:</b> find the peak voltage across the load (divider with R<sub>s</sub>), then $$P = \\frac{V_{pk}^{\\,2}}{2R}$$',
+  ] },
+  { type: 'pw-q3', key: 'Z<sub>load</sub> → × n² to the source side → divider with R<sub>s</sub> → ÷ n back to the load side.', f: [
+    '$$Z\' = n^2 Z_{load} \\qquad\\qquad V_1 = V_s\\times\\frac{Z\'}{R_s + Z\'} \\qquad\\qquad V_2 = \\frac{V_1}{n}$$ $$|V_1| = |V_s|\\,\\frac{|Z\'|}{|R_s + Z\'|} \\qquad\\qquad \\angle V_1 = \\angle V_s + \\angle Z\' - \\angle(R_s + Z\')$$',
+  ] },
   { topic: '6.1 Transients: step or switch', items: [
     '<b>One formula for every question.</b> One C or one L moves from a <b>start value</b> to a <b>final value</b> along an exponential. $$x(t) = x_{\\infty} + (x_0 - x_{\\infty})\\,e^{-(t - t_0)/\\tau}$$',
     '<b>Time constant.</b> $$\\tau = RC \\qquad \\text{or} \\qquad \\tau = \\frac{L}{R}$$',
