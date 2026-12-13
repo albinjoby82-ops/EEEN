@@ -27,7 +27,36 @@ body>*:not(#npanel){display:none!important}
 #npanel mark{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 """
-FOOT = '<div style="font-size:9px;width:100%;padding:0 13mm;display:flex;justify-content:space-between;color:#555;font-family:serif"><span>EEEN20020 · Notes as we go</span><span>page <span class="pageNumber"></span></span></div>'
+FOOT = '<div style="font-size:9px;width:100%;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;color:#555;font-family:serif"><span>EEEN20020 · Notes as we go</span><span style="font-size:16px;font-weight:700;color:#000">page <span class="pageNumber"></span></span></div>'
+
+def stamp(reader, secs):
+    """Big page number box top-right and the current section top-left on every body page, so pages are easy to find when flipping."""
+    from io import BytesIO
+    from reportlab.pdfgen import canvas
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    R, B = 'Helvetica', 'Helvetica-Bold'
+    for d in ['/usr/share/fonts/truetype/dejavu/', 'C:/Windows/Fonts/', '/Library/Fonts/']:
+        for reg, bold in [('DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'), ('arial.ttf', 'arialbd.ttf'), ('Arial.ttf', 'Arial Bold.ttf')]:
+            if os.path.exists(d + reg) and os.path.exists(d + bold):
+                pdfmetrics.registerFont(TTFont('NR', d + reg)); pdfmetrics.registerFont(TTFont('NB', d + bold)); R, B = 'NR', 'NB'; break
+        if R == 'NR': break
+    tops = sorted((s['page'], re.sub(r'\s+', ' ', s['text'])) for s in secs if s['kind'] != 'ex' and s['page'])
+    for i, page in enumerate(reader.pages, 1):
+        W, H = float(page.mediabox.width), float(page.mediabox.height)
+        cur = ''
+        for pnum, t in tops:
+            if pnum <= i: cur = t
+        buf = BytesIO(); c = canvas.Canvas(buf, pagesize=(W, H))
+        num = str(i); fs = 20; tw = c.stringWidth(num, B, fs); bw = max(36, tw + 16); bh = 26; m = 30
+        c.setFillColorRGB(0x1f/255, 0x4f/255, 0xbf/255); c.roundRect(W - m - bw, H - 8 - bh, bw, bh, 5, stroke=0, fill=1)
+        c.setFillColorRGB(1, 1, 1); c.setFont(B, fs); c.drawCentredString(W - m - bw / 2, H - 8 - bh + 7.5, num)
+        if cur:
+            c.setFillColorRGB(0.12, 0.12, 0.12); c.setFont(B, 11)
+            while len(cur) > 4 and c.stringWidth(cur, B, 11) > W - 2 * m - bw - 20: cur = cur[:-2].rstrip() + '…' if not cur.endswith('…') else cur[:-2].rstrip() + '…'
+            c.drawString(m, H - 8 - bh + 9, cur)
+        c.save(); buf.seek(0)
+        page.merge_page(PdfReader(buf).pages[0])
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 794, 'height': 1123})
@@ -46,7 +75,7 @@ async def main():
             return out;}""")
         await pg.emulate_media(media='print')
         body = '/tmp/pdf/body.pdf'
-        await pg.pdf(path=body, format='A4', print_background=True, display_header_footer=True, header_template='<span></span>', footer_template=FOOT, scale=0.86, margin={'top': '14mm', 'bottom': '16mm', 'left': '13mm', 'right': '13mm'})
+        await pg.pdf(path=body, format='A4', print_background=True, display_header_footer=True, header_template='<span></span>', footer_template=FOOT, scale=0.86, margin={'top': '17mm', 'bottom': '16mm', 'left': '13mm', 'right': '13mm'})
         rd = PdfReader(body); where = {}
         for i, page in enumerate(rd.pages):
             for k in re.findall(r'@@\d+@@', page.extract_text() or ''): where.setdefault(k, i + 1)
@@ -75,7 +104,7 @@ async def main():
           h1{font-size:24px;margin:0 0 2px} h2{font-size:18px;margin:0 0 6px;color:var(--acc)} p.s{color:#555;margin:0 0 10px}
           table{width:100%;border-collapse:collapse} td{padding:3.5px 6px;border-bottom:1px solid #ddd;vertical-align:top}
           tr{break-inside:avoid} tr.th td{font-weight:700;background:#eef2fb;border-bottom:1px solid #99a;break-after:avoid}
-          td.pg{text-align:right;font-weight:700;white-space:nowrap;width:34px} td.nm{width:36%} tr.ex td:first-child{padding-left:22px;color:#333} tr.rec td:first-child,tr.own td:first-child{font-weight:700}
+          td.pg{text-align:right;font-weight:800;font-size:16px;color:var(--acc);white-space:nowrap;width:40px} td.nm{width:36%} tr.ex td:first-child{padding-left:22px;color:#333} tr.rec td:first-child,tr.own td:first-child{font-weight:700}
           .c2{break-before:page} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
           </style><h1>EEEN20020 · Notes as we go</h1>
           <h2>Index 1 · Which method? (what you see on the paper → recipe → page)</h2><p class="s">Find the row that matches the circuit, go to that page. The recipe is first, then worked examples.</p>
@@ -86,6 +115,7 @@ async def main():
         await b.close()
         w = PdfWriter(); ir = PdfReader('/tmp/pdf/index.pdf'); n0 = len(ir.pages)
         for pp in ir.pages: w.add_page(pp)
+        stamp(rd, secs)
         for pp in rd.pages: w.add_page(pp)
         w.add_outline_item('Index', 0); parent = None
         for s in secs:
