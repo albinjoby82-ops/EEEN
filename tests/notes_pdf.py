@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SN = sys.argv[1] if len(sys.argv) > 1 else ''
 OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/pdf/EEEN20020 exam notes.pdf'
 PRINT_CSS = """
-@page{size:A4;margin:14mm 13mm 16mm}
+@page{size:A4;margin:18mm 19mm 15mm}
 html,body{background:#fff!important}
 body>*:not(#npanel){display:none!important}
 #npanel{display:block!important;position:static!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;border:0!important;padding:0!important;font-size:15.5px!important;line-height:1.45!important}
@@ -29,8 +29,11 @@ body>*:not(#npanel){display:none!important}
 """
 FOOT = '<div style="font-size:9px;width:100%;padding:0 13mm;display:flex;justify-content:space-between;align-items:center;color:#555;font-family:serif"><span>EEEN20020 · Notes as we go</span><span style="font-size:16px;font-weight:700;color:#000">page <span class="pageNumber"></span></span></div>'
 
-def stamp(reader, secs):
-    """Big page number box top-right and the current section top-left on every body page, so pages are easy to find when flipping."""
+def stamp(reader, secs, tn):
+    """Made for a printed, double-sided booklet. Every notes page gets: the page number in a black box on the OUTER
+    top corner and big at the OUTER bottom corner, the current section along the top, and a black thumb tab on the
+    outer edge for its topic (1-6, then own notes), so you can flip straight to a topic with the booklet closed.
+    Body page 1 is always a right-hand page (the index is padded to an even page count)."""
     from io import BytesIO
     from reportlab.pdfgen import canvas
     from reportlab.pdfbase import pdfmetrics
@@ -42,21 +45,45 @@ def stamp(reader, secs):
                 pdfmetrics.registerFont(TTFont('NR', d + reg)); pdfmetrics.registerFont(TTFont('NB', d + bold)); R, B = 'NR', 'NB'; break
         if R == 'NR': break
     tops = sorted((s['page'], re.sub(r'\s+', ' ', s['text'])) for s in secs if s['kind'] != 'ex' and s['page'])
+    tabs = sorted(tn, key=int) + ['own']
+    names = dict(tn, own='My own notes')
+    def fit(c, t, f, fs, wmax):
+        while len(t) > 4 and c.stringWidth(t, f, fs) > wmax: t = t[:-2].rstrip(' …') + '…'
+        return t
     for i, page in enumerate(reader.pages, 1):
         W, H = float(page.mediabox.width), float(page.mediabox.height)
         cur = ''
         for pnum, t in tops:
             if pnum <= i: cur = t
+        m = re.match(r'(\d+)\.', cur); top = m.group(1) if m and m.group(1) in tn else 'own'
+        right = i % 2 == 1                      # odd = right-hand page = outer edge on the right
         buf = BytesIO(); c = canvas.Canvas(buf, pagesize=(W, H))
-        num = str(i); fs = 20; tw = c.stringWidth(num, B, fs); bw = max(36, tw + 16); bh = 26; m = 30
-        c.setFillColorRGB(0x1f/255, 0x4f/255, 0xbf/255); c.roundRect(W - m - bw, H - 8 - bh, bw, bh, 5, stroke=0, fill=1)
-        c.setFillColorRGB(1, 1, 1); c.setFont(B, fs); c.drawCentredString(W - m - bw / 2, H - 8 - bh + 7.5, num)
+        c.setFillColorRGB(0, 0, 0); c.setStrokeColorRGB(0, 0, 0)
+        # thumb tab: black block on the outer edge, stays inside the ~5 mm a printer can't reach
+        tw, gap, y0, y1 = 30, 4, 70, H - 70
+        th = (y1 - y0 - gap * (len(tabs) - 1)) / len(tabs); k = tabs.index(top)
+        ty = y1 - (k + 1) * th - k * gap; tx = W - 14 - tw if right else 14
+        c.roundRect(tx, ty, tw, th, 4, stroke=0, fill=1)
+        c.saveState(); c.translate(tx + tw / 2, ty + th / 2); c.rotate(-90 if right else 90)
+        c.setFillColorRGB(1, 1, 1); lab = (top + '  ' if top != 'own' else '') + names[top]
+        c.setFont(B, 10); c.drawCentredString(0, -3.5, fit(c, lab, B, 10, th - 10)); c.restoreState()
+        # page number: black box, outer top corner, and large outer bottom corner
+        num = str(i); fs = 22; bw = max(40, c.stringWidth(num, B, fs) + 16); bh = 28; mx = 52
+        bx = W - mx - bw if right else mx
+        c.setFillColorRGB(0, 0, 0); c.roundRect(bx, H - 10 - bh, bw, bh, 5, stroke=0, fill=1)
+        c.setFillColorRGB(1, 1, 1); c.setFont(B, fs); c.drawCentredString(bx + bw / 2, H - 10 - bh + 8, num)
+        c.setFillColorRGB(0, 0, 0); c.setFont(B, 20)
+        (c.drawRightString if right else c.drawString)(W - mx if right else mx, 14, num)
+        # section name along the top, on the inner side of the number, underlined
         if cur:
-            c.setFillColorRGB(0.12, 0.12, 0.12); c.setFont(B, 11)
-            while len(cur) > 4 and c.stringWidth(cur, B, 11) > W - 2 * m - bw - 20: cur = cur[:-2].rstrip() + '…' if not cur.endswith('…') else cur[:-2].rstrip() + '…'
-            c.drawString(m, H - 8 - bh + 9, cur)
+            c.setFont(B, 12); room = W - 2 * mx - bw - 16; cur = fit(c, cur, B, 12, room)
+            if right: c.drawString(mx, H - 10 - bh + 9, cur)
+            else: c.drawRightString(W - mx, H - 10 - bh + 9, cur)
+            c.setLineWidth(1.2); c.line(mx, H - 10 - bh - 4, W - mx, H - 10 - bh - 4)
+        c.setFont(R, 8); (c.drawString if right else c.drawRightString)(mx if right else W - mx, 16, 'EEEN20020 · Notes as we go')
         c.save(); buf.seek(0)
         page.merge_page(PdfReader(buf).pages[0])
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 794, 'height': 1123})
@@ -75,7 +102,7 @@ async def main():
             return out;}""")
         await pg.emulate_media(media='print')
         body = '/tmp/pdf/body.pdf'
-        await pg.pdf(path=body, format='A4', print_background=True, display_header_footer=True, header_template='<span></span>', footer_template=FOOT, scale=0.86, margin={'top': '17mm', 'bottom': '16mm', 'left': '13mm', 'right': '13mm'})
+        await pg.pdf(path=body, format='A4', print_background=True, scale=0.86, margin={'top': '18mm', 'bottom': '15mm', 'left': '19mm', 'right': '19mm'})
         rd = PdfReader(body); where = {}
         for i, page in enumerate(rd.pages):
             for k in re.findall(r'@@\d+@@', page.extract_text() or ''): where.setdefault(k, i + 1)
@@ -115,7 +142,8 @@ async def main():
         await b.close()
         w = PdfWriter(); ir = PdfReader('/tmp/pdf/index.pdf'); n0 = len(ir.pages)
         for pp in ir.pages: w.add_page(pp)
-        stamp(rd, secs)
+        if n0 % 2: w.add_blank_page(); n0 += 1        # so notes page 1 is a right-hand page when printed double-sided
+        stamp(rd, secs, tn)
         for pp in rd.pages: w.add_page(pp)
         w.add_outline_item('Index', 0); parent = None
         for s in secs:
