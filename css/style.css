@@ -421,3 +421,9 @@ body.split main{margin-right:48vw}
 .fs{font-size:14px;color:var(--mute)}
 .findmix{margin:0;padding-left:20px}.findmix li{margin:4px 0}
 a.b{text-decoration:none;display:inline-block}
+/* four modes: two rows of two so nothing spills out of the sidebar */
+.mode{display:grid;grid-template-columns:1fr 1fr}
+.mode button{font-size:14.5px;padding:6px 4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mode button+button{border-left:0}
+.mode button:nth-child(2n){border-left:1px solid var(--rule)}
+.mode button:nth-child(n+3){border-top:1px solid var(--rule)}
