@@ -77,6 +77,11 @@
       rows: LK.homework.past.filter(function (id) { return LK.byId[id].src.hw === n; }).map(single(null, HWS.length + k)) });
   });
   DATA.off.push({ title: 'Basics drills', col: 'c6', n: HWS.length + PHW.length + 1, src: 'Random numbers every time', cards: LK.path[0].cards, label: 'Notes', rows: LK.homework.drills.map(single(null, HWS.length + PHW.length)) });
+  // ---------- Find it: a random real question, as printed; name the notes section (e.g. 3.3) that has its recipe ----------
+  var FIND = { pool: [], typeOf: {} };
+  LK.path.forEach(function (t) { t.types.forEach(function (y) { y.qs.concat(y.hw, y.more, y.phw).forEach(function (id) {
+    var q = LK.byId[id]; if (!q || !isReal(q) || FIND.typeOf[id]) return; FIND.typeOf[id] = y; FIND.pool.push(id); }); }); });
+  DATA.find = [{ title: 'Find it in the notes', col: 'c3', n: '', sub: 'A random real question → which notes section?', rows: [{ key: 'find', kind: 'find', title: 'Find it in the notes', num: '', items: [], more: [] }] }];
   if (!DATA[mode]) mode = 'core';
 
   var pages, cur = 0, bs = {}, active = null, paperFor = null, openG = {}, moreOpen = false, allOpen = false;
@@ -95,7 +100,8 @@
   function findPage(id) { for (var i = 0; i < pages.length; i++) if (pages[i].key === id || ids(pages[i], true).indexOf(id) >= 0) return i; return -1; }
   function restore() { cur = 0; var i = findPage(get('at2-' + mode, null)); if (i < 0) i = findPage(get('at-' + mode, null)); if (i >= 0) cur = i; }
   load(); restore();
-  (function () { var h = (location.hash || '').slice(1); try { h = decodeURIComponent(h); } catch (e) { } if (!h) return; ['core', 'papers', 'off'].some(function (m) { var keep = mode; mode = m; load(); var i = findPage(h); if (i >= 0) { cur = i; return true; } mode = keep; load(); return false; }); })();
+  var hashId = null;
+  (function () { var h = (location.hash || '').slice(1); try { h = decodeURIComponent(h); } catch (e) { } if (!h) return; ['core', 'papers', 'off'].some(function (m) { var keep = mode; mode = m; load(); var i = findPage(h); if (i >= 0) { cur = i; if (LK.byId[h]) hashId = h; return true; } mode = keep; load(); return false; }); })();
 
   // ---------- progress ----------
   function done(pg) { if (pg.kind === 'scramble') { var c0 = scrCount(pg); return c0.n > 0 && c0.d === c0.n; } return pg.items.length > 0 && pg.items.every(function (it) { return st[it.q.id] === 'got'; }); }
@@ -218,7 +224,7 @@
     n.appendChild(el('h1', '', 'EEEN Lock-In'));
     n.appendChild(el('div', 'sub sc', 'eeen20020 · electrical &amp; electronic circuits'));
     var ms = el('div', 'mode');
-    [['core', 'Exam path'], ['papers', 'Past papers'], ['off', 'Homework']].forEach(function (m) {
+    [['core', 'Exam path'], ['papers', 'Past papers'], ['off', 'Homework'], ['find', 'Find it']].forEach(function (m) {
       var b = el('button', mode === m[0] ? 'on' : '', m[1]); b.onclick = function () { setMode(m[0]); }; ms.appendChild(b);
     });
     n.appendChild(ms);
@@ -248,11 +254,11 @@
       var meta = mode === 'core' && g.n ? '<span class="gm">' + (g.days ? '<b>' + g.days + '</b> · ' : '') + (mins ? hm(mins) + ' · ' : '') + g.rows.length + (g.topic ? ' question types' : ' papers') + (g.topic && g.topic.hwSheets.length ? ' <span class="tag hwb" title="On this year\'s homework">HW ' + g.topic.hwSheets.join(' · ') + '</span>' : '') + '</span>' : (g.sub ? '<span class="gm">' + g.sub + '</span>' : '');
       var gb = el('button', 'part ' + g.col + (open ? ' open' : '') + (isCur ? ' cur' : '') + (gc.n && gc.d === gc.n ? ' alld' : ''),
         '<span class="num">' + (g.n || '') + '</span><span class="tl">' + g.title + '</span>' + (gc.n ? '<span class="cnt' + (gc.d === gc.n ? ' all' : '') + '">' + (gc.d === gc.n ? '✓' : gc.d + '/' + gc.n) + '</span>' : '') + meta);
-      gb.onclick = function () { if (g.rows.length === 1 && g.rows[0].kind === 'plan') { go(g.rows[0].idx); return; } openG[gi] = !open; nav(); };
+      gb.onclick = function () { if (g.rows.length === 1 && (g.rows[0].kind === 'plan' || g.rows[0].kind === 'find')) { go(g.rows[0].idx); return; } openG[gi] = !open; nav(); };
       n.appendChild(gb);
       if (!open) return;
       g.rows.forEach(function (pg) {
-        if (pg.kind === 'plan') return;
+        if (pg.kind === 'plan' || pg.kind === 'find') return;
         var on = pg.idx === cur;
         if (pg.kind === 'single') { n.appendChild(qlink(pg, pg.items[0], pg.num, on, function () { go(pg.idx); })); return; }
         if (pg.kind === 'scramble') {
@@ -277,6 +283,7 @@
     });
     var cut = { core: '<i>Read the question, try it, follow the worked solution. Then do the next two alone.</i> ★★★ = in 5 or more of the 10 past papers. ★★ = 3 or 4. ★ = 2. <b>NEW 2025</b> = first seen on the latest paper. <b>RARE</b> = one old paper: leave it till last. On every page the real questions (papers, homework) come first and the ones written for this site come last.',
       papers: '<i>Every past paper in order, newest first.</i> These are the same questions as the exam path, so your ticks carry over.',
+      find: '<i>The exam skill: read a question, know which part of the notes to open.</i> Every question here is real (past papers, this year\'s and last year\'s homework), shown exactly as printed. Type the notes section number, e.g. 3.3.',
       off: '<i>This year\'s homework, sheet by sheet.</i> Each question is also on its question-type page in the exam path (marked HW), so your ticks carry over. Last year\'s sheets (2025/26) come after them: extra practice only.' }[mode];
     n.appendChild(el('div', 'cut', cut + '<br>Content version ' + LK.version + '.'));
     var sb = el('label', 'snbox', 'Student number (sets α…λ on the 2021–22 papers and the homework)');
@@ -476,6 +483,7 @@
     set('at2-' + mode, pg.key);
     nav();
     v.innerHTML = ''; v.className = g.col;
+    if (pg.kind === 'find') { findItPage(v); return; }
     v.appendChild(el('div', 'head', '<span class="sc">' + (g.n ? g.n + ' · ' : '') + g.title.toLowerCase() + '</span><span>' + (pg.kind === 'plan' ? '' : 'Page <b>' + (cur + (mode === 'core' ? 0 : 1)) + '</b> of ' + (pages.length - (mode === 'core' ? 1 : 0))) + '</span>'));
     if (pg.kind === 'plan') { planPage(v); showPaper(); return; }
     if (pg.kind === 'scramble') { scrPage(v, pg); pager(v); showPaper(); fit(v); if (keepY) window.scrollTo(0, y0); return; }
@@ -597,6 +605,94 @@
     v.appendChild(el('div', 'keys', 'Enter in the answer box: check it · T: which method? · A: full solution · G: got it · M: missed it · J / K: next / previous question · ← / →: previous / next page'));
   }
 
+  // ---------- Find it in the notes ----------
+  // eeen.find = { id: current question, f: { section: [topic filter] }, r: { id: { ok, bad } }, mix: { 'typed>right': n }, hist: [last ids], n, d, streak, best }
+  var fd = get('find', {}), fv = null;   // fv = this question's state: { t0, tries: [typed], ok, shown, secs }
+  ['r', 'mix'].forEach(function (k) { if (!fd[k]) fd[k] = {}; }); if (!fd.hist) fd.hist = []; if (!fd.top) fd.top = 'all';
+  ['n', 'd', 'streak', 'best'].forEach(function (k) { if (!fd[k]) fd[k] = 0; });
+  var secName = {}; LK.path.forEach(function (t) { t.types.forEach(function (y) { secName[y.num] = y; }); });
+  function findPool() { return FIND.pool.filter(function (id) { return fd.top === 'all' || FIND.typeOf[id].topic.id === fd.top; }); }
+  function findPick() {
+    var pool = findPool(), recent = fd.hist.slice(-Math.min(15, Math.floor(pool.length / 2)));
+    var cand = pool.filter(function (id) { return recent.indexOf(id) < 0 && id !== fd.id; }); if (!cand.length) cand = pool;
+    // weight: never seen 3, missed before 4, got before 1
+    var w = cand.map(function (id) { var r = fd.r[id]; return !r ? 3 : r.bad > r.ok - 1 ? 4 : 1; }), tot = w.reduce(function (a, b) { return a + b; }, 0), x = Math.random() * tot;
+    for (var i = 0; i < cand.length; i++) { x -= w[i]; if (x < 0) return cand[i]; } return cand[cand.length - 1];
+  }
+  function findNext() { fd.id = findPick(); fd.hist.push(fd.id); fd.hist = fd.hist.slice(-40); set('find', fd); fv = null; render(); window.scrollTo(0, 0); }
+  function norm(t) { var m = /(\d+)\s*[.,·\s]\s*(\d+)/.exec(String(t)); return m ? m[1] + '.' + m[2] : ''; }
+  function findDone(ok) {   // first answer on this question counts for the score
+    if (fv.counted) return; fv.counted = true; fv.secs = Math.round((Date.now() - fv.t0) / 1000);
+    var r = fd.r[fd.id] = fd.r[fd.id] || { ok: 0, bad: 0 }; fd.n++;
+    if (ok) { r.ok++; fd.d++; fd.streak++; if (fd.streak > fd.best) fd.best = fd.streak; } else { r.bad++; fd.streak = 0; }
+    set('find', fd);
+  }
+  function findCheck(val) {
+    var y = FIND.typeOf[fd.id], t = norm(val); if (!t) return;
+    if (!secName[t]) { if (fv.tries.indexOf(t) < 0) fv.tries.push(t); render(true); var i0 = document.getElementById('findin'); if (i0) i0.focus(); return; }   // not a section: a typo, not a wrong answer
+    if (t === y.num) { findDone(true); fv.ok = true; }
+    else { findDone(false); fv.tries.push(t); var key = t + '>' + y.num; fd.mix[key] = (fd.mix[key] || 0) + 1; set('find', fd); }
+    render(true);
+    var nb = document.getElementById('findnext'); if (fv.ok && nb) nb.focus(); else { var i = document.getElementById('findin'); if (i) i.focus(); }
+  }
+  function findShow() { if (!fv || fv.ok) return; findDone(false); fv.shown = true; render(true); var nb = document.getElementById('findnext'); if (nb) nb.focus(); }
+  function findItPage(v) {
+    if (!fd.id || !FIND.typeOf[fd.id] || findPool().indexOf(fd.id) < 0) { fd.id = findPick(); fd.hist.push(fd.id); set('find', fd); }
+    if (!fv) fv = { t0: Date.now(), tries: [], ok: false, shown: false };
+    var q = LK.byId[fd.id], y = FIND.typeOf[fd.id], w = work(q), over = fv.ok || fv.shown;
+    active = q.id;
+    v.appendChild(el('div', 'head', '<span class="sc">find it in the notes</span><span>' + FIND.pool.length + ' real questions</span>'));
+    v.appendChild(el('h2', '', 'Which part of the notes?'));
+    v.appendChild(el('div', 'src', 'Read it like it\'s the exam. Don\'t solve it. Find the recipe in your notes booklet and type its section number, e.g. <b>3.3</b>.'));
+    // topic filter
+    var chips = el('div', 'findtops'); [['all', 'All topics']].concat(LK.path.map(function (t) { return [t.id, t.n + ' ' + t.name]; })).forEach(function (c) {
+      var b = el('button', 'b' + (fd.top === c[0] ? ' on' : ''), c[1]); b.onclick = function () { if (fd.top === c[0]) return; fd.top = c[0]; set('find', fd); findNext(); }; chips.appendChild(b); });
+    v.appendChild(chips);
+    var pc = fd.n ? Math.round(100 * fd.d / fd.n) : 0;
+    v.appendChild(el('div', 'findstats', '<span><b>' + fd.d + '</b> / ' + fd.n + ' first try' + (fd.n ? ' (' + pc + '%)' : '') + '</span><span>Streak <b>' + fd.streak + '</b></span><span>Best <b>' + fd.best + '</b></span>'));
+    var bx = el('section', 'qb scrq act' + (fv.ok ? ' got' : fv.shown ? ' miss' : '')); bx.id = 'b-' + q.id;
+    bx.appendChild(el('div', 'role', '<b>' + (over ? q.src.label : 'A real question') + '</b><span>' + (q.src.marks === '50 marks' ? '50 marks' : q.src.type === 'exam' ? 'A Q1 part, 20 marks' : 'Homework') + '</span>'));
+    bx.appendChild(el('div', 'pqw', rawQ(q, w)));
+    // the box: type the section
+    var fr = el('div', 'findrow');
+    fr.appendChild(el('label', '', 'Notes section'));
+    var inp = document.createElement('input'); inp.id = 'findin'; inp.placeholder = 'e.g. 3.3'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.disabled = over;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); findCheck(inp.value); } };
+    fr.appendChild(inp);
+    if (over) inp.value = y.num;
+    if (!over) { var cb = el('button', 'b pri', 'Check'); cb.onclick = function () { findCheck(inp.value); }; fr.appendChild(cb); var sb = el('button', 'b', 'Show me'); sb.onclick = findShow; fr.appendChild(sb); }
+    bx.appendChild(fr);
+    // what happened
+    var fb = '';
+    fv.tries.forEach(function (t) { var o = secName[t]; fb += '<div class="findno">✗ <b>' + t + '</b> ' + (o ? 'is ' + o.name + '. Not this one.' : 'isn\'t a section in the notes (sections run 1.1 to 6.4). Doesn\'t count.') + '</div>'; });
+    if (over) fb += '<div class="findyes"><b>' + (fv.ok ? '✓ ' : 'It\'s ') + y.num + ' · ' + y.name + '</b>' + (fv.ok && fv.secs != null ? ' <span class="fs">' + fv.secs + ' s' + (fv.tries.length ? ', ' + (fv.tries.length + 1) + ' tries' : '') + '</span>' : '') +
+      '<div class="spoty"><b>Spot it:</b> ' + y.spot + '</div></div>';
+    if (fb) bx.appendChild(el('div', 'findfb', fb));
+    if (over) {
+      var row = el('div', 'row');
+      var a = el('a', 'b', 'Attempt it on the site ↗'); a.href = '#' + encodeURIComponent(q.id); a.target = '_blank'; a.rel = 'noopener'; a.title = 'Opens ' + y.num + ' with this question, in a new tab'; row.appendChild(a);
+      var nx = el('button', 'b pri', 'Next question →'); nx.id = 'findnext'; nx.onclick = findNext; row.appendChild(nx);
+      bx.appendChild(row);
+    } else {
+      var row2 = el('div', 'row'); var a2 = el('a', 'b', 'Attempt it on the site ↗'); a2.href = '#' + encodeURIComponent(q.id); a2.target = '_blank'; a2.rel = 'noopener'; a2.title = 'Opens its question page in a new tab (gives away the section)'; row2.appendChild(a2);
+      var sk = el('button', 'b', 'Skip →'); sk.onclick = findNext; row2.appendChild(sk); bx.appendChild(row2);
+    }
+    v.appendChild(bx);
+    // mix-ups: which sections you confuse
+    var mx = Object.keys(fd.mix).map(function (k) { return [k, fd.mix[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+    if (mx.length) {
+      var mb = box('Your mix-ups <small>(you typed → it was)</small>');
+      mb.body.innerHTML = '<ul class="findmix">' + mx.map(function (m) { var p = m[0].split('>'), A = secName[p[0]], B2 = secName[p[1]];
+        return '<li><b>' + p[0] + '</b> ' + (A ? A.name : '') + ' → <b>' + p[1] + '</b> ' + (B2 ? B2.name : '') + ' <span class="fs">×' + m[1] + '</span></li>'; }).join('') + '</ul>' +
+        '<p><button class="b" id="findreset">Reset score and mix-ups</button></p>';
+      v.appendChild(mb.d);
+      mb.body.querySelector('#findreset').onclick = function () { fd.mix = {}; fd.r = {}; fd.n = fd.d = fd.streak = fd.best = 0; set('find', fd); render(true); };
+    }
+    v.appendChild(el('div', 'keys', 'Enter: check · Enter again: next question · after answering, J: next question, N: notes as we go'));
+    fit(v);
+    if (!over) setTimeout(function () { var i = document.getElementById('findin'); if (i) i.focus({ preventScroll: true }); }, 0);
+  }
+
   document.getElementById('menu').onclick = function () { document.getElementById('nav').classList.toggle('open'); };
   document.addEventListener('keydown', function (e) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -605,6 +701,7 @@
     if (k === 'ArrowRight') return go(cur + 1);
     if (k === 'ArrowLeft') return go(cur - 1);
     var pg = pages[cur], q = active && LK.byId[active];
+    if (pg.kind === 'find') { if (k === 'j') findNext(); else if (k === 's') findShow(); return; }
     if (pg.kind === 'scramble') {
       var ss = scrOf(pg), sid = ss.o[ss.i];
       if (k === 't') { scrView.type = !scrView.type; render(true); }
@@ -631,6 +728,7 @@
   });
   active = firstOpen(pages[cur]);
   if (paperOn) { var w0 = pages[cur].items.filter(function (it) { return paperOf(it.q); })[0]; paperFor = w0 ? w0.q.id : null; }
-  render(); emit();
+  if (hashId) go(cur, hashId); else render();
+  emit();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(document); });
 })();

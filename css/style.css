@@ -403,3 +403,21 @@ body.split main{margin-right:48vw}
 .npanel h4.rec{border-top:2px solid var(--acc);padding-top:8px;margin-top:30px}
 .npanel .katex-display{overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
 .npanel li.nfig svg,.npanel li.nsol svg{overflow:visible}.npanel li.nfig{padding-top:8px}
+/* Find it in the notes */
+.mode button{font-size:13.5px}
+.findtops{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.findtops .b{font-size:14px;padding:3px 10px}
+.findtops .b.on{background:var(--c);color:#fff;border-color:var(--c)}
+.findstats{display:flex;gap:22px;flex-wrap:wrap;font-size:16px;color:var(--mute);margin:6px 0 4px}.findstats b{color:var(--ink)}
+.findrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px}
+.findrow label{font-weight:700}
+.findrow input{font:inherit;font-size:22px;width:120px;padding:4px 10px;border:2px solid var(--rule);text-align:center}
+.findrow input:disabled{background:var(--tint);border-color:var(--hair)}
+.findfb{margin:6px 0 10px}
+.findno{color:#b91c1c;margin:4px 0}
+.findyes{border-left:4px solid var(--ok);background:#ecf7ef;padding:8px 12px;margin:6px 0}
+.qb.miss .findyes{border-left-color:var(--warn);background:#fdf1ea}
+.findyes .spoty{font-size:16.5px;margin-top:4px}
+.fs{font-size:14px;color:var(--mute)}
+.findmix{margin:0;padding-left:20px}.findmix li{margin:4px 0}
+a.b{text-decoration:none;display:inline-block}

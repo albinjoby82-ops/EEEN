@@ -116,5 +116,5 @@
     past: LK.Q.filter(q => q.src.type === 'phw').map(q => q.id) };   // last year's sheets: extra practice only
   // the homework sheets themselves (question pictures in homework/q/, pages in data/hwpages.js)
   LK.hwSheets = { AUT26: { name: 'Autumn 2026/27', file: (n) => `homework/2026_AUT_HW${n}.pdf` }, AUT25: { name: 'Autumn 2025/26', file: (n) => `homework/2025_AUT_HW${n}.pdf` } };
-  LK.version = '2026-12-10.1';
+  LK.version = '2026-12-13.1';
 })(typeof window !== 'undefined' ? window : globalThis);
