@@ -608,10 +608,12 @@
   // ---------- Find it in the notes ----------
   // eeen.find = { id: current question, f: { section: [topic filter] }, r: { id: { ok, bad } }, mix: { 'typed>right': n }, hist: [last ids], n, d, streak, best }
   var fd = get('find', {}), fv = null;   // fv = this question's state: { t0, tries: [typed], ok, shown, secs }
-  ['r', 'mix'].forEach(function (k) { if (!fd[k]) fd[k] = {}; }); if (!fd.hist) fd.hist = []; if (!fd.top) fd.top = 'all';
+  ['r', 'mix'].forEach(function (k) { if (!fd[k]) fd[k] = {}; }); if (!fd.hist) fd.hist = []; var ALLT = LK.path.map(function (t) { return t.id; });
+  if (!Array.isArray(fd.tops) || !fd.tops.length) fd.tops = fd.top && fd.top !== 'all' ? [fd.top] : ALLT.slice(); delete fd.top;
+  fd.tops = fd.tops.filter(function (x) { return ALLT.indexOf(x) >= 0; }); if (!fd.tops.length) fd.tops = ALLT.slice();
   ['n', 'd', 'streak', 'best'].forEach(function (k) { if (!fd[k]) fd[k] = 0; });
   var secName = {}; LK.path.forEach(function (t) { t.types.forEach(function (y) { secName[y.num] = y; }); });
-  function findPool() { return FIND.pool.filter(function (id) { return fd.top === 'all' || FIND.typeOf[id].topic.id === fd.top; }); }
+  function findPool() { return FIND.pool.filter(function (id) { return fd.tops.indexOf(FIND.typeOf[id].topic.id) >= 0; }); }
   function findPick() {
     var pool = findPool(), recent = fd.hist.slice(-Math.min(15, Math.floor(pool.length / 2)));
     var cand = pool.filter(function (id) { return recent.indexOf(id) < 0 && id !== fd.id; }); if (!cand.length) cand = pool;
@@ -644,10 +646,20 @@
     v.appendChild(el('div', 'head', '<span class="sc">find it in the notes</span><span>' + FIND.pool.length + ' real questions</span>'));
     v.appendChild(el('h2', '', 'Which part of the notes?'));
     v.appendChild(el('div', 'src', 'Read it like it\'s the exam. Don\'t solve it. Find the recipe in your notes booklet and type its section number, e.g. <b>3.3</b>.'));
-    // topic filter
-    var chips = el('div', 'findtops'); [['all', 'All topics']].concat(LK.path.map(function (t) { return [t.id, t.n + ' ' + t.name]; })).forEach(function (c) {
-      var b = el('button', 'b' + (fd.top === c[0] ? ' on' : ''), c[1]); b.onclick = function () { if (fd.top === c[0]) return; fd.top = c[0]; set('find', fd); findNext(); }; chips.appendChild(b); });
+    // topic ticks: only ticked topics come up
+    var chips = el('div', 'findtops'), allOn = fd.tops.length === ALLT.length;
+    chips.appendChild(el('span', 'ftl', 'In rotation:'));
+    var ab = el('button', 'b' + (allOn ? ' on' : ''), (allOn ? '☑' : '☐') + ' All topics'); ab.onclick = function () { fd.tops = ALLT.slice(); set('find', fd); findNext(); }; chips.appendChild(ab);
+    LK.path.forEach(function (t) {
+      var on = fd.tops.indexOf(t.id) >= 0, b = el('button', 'b' + (on ? ' on' : ''), (on ? '☑ ' : '☐ ') + t.n + ' ' + t.name);
+      b.onclick = function () {
+        if (on) { if (fd.tops.length === 1) return; fd.tops = fd.tops.filter(function (x) { return x !== t.id; }); } else fd.tops.push(t.id);
+        set('find', fd); if (findPool().indexOf(fd.id) < 0) findNext(); else render(true);
+      };
+      chips.appendChild(b);
+    });
     v.appendChild(chips);
+    v.appendChild(el('div', 'fs', findPool().length + ' questions in rotation' + (allOn ? '' : ' · untick a topic you haven\'t studied, tick it back when you have')));
     var pc = fd.n ? Math.round(100 * fd.d / fd.n) : 0;
     v.appendChild(el('div', 'findstats', '<span><b>' + fd.d + '</b> / ' + fd.n + ' first try' + (fd.n ? ' (' + pc + '%)' : '') + '</span><span>Streak <b>' + fd.streak + '</b></span><span>Best <b>' + fd.best + '</b></span>'));
     var bx = el('section', 'qb scrq act' + (fv.ok ? ' got' : fv.shown ? ' miss' : '')); bx.id = 'b-' + q.id;

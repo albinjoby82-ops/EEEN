@@ -427,3 +427,5 @@ a.b{text-decoration:none;display:inline-block}
 .mode button+button{border-left:0}
 .mode button:nth-child(2n){border-left:1px solid var(--rule)}
 .mode button:nth-child(n+3){border-top:1px solid var(--rule)}
+.findtops .ftl{font-weight:700;font-size:15px;align-self:center;margin-right:4px}
+.findtops .b:not(.on){color:var(--mute);border-color:var(--hair)}
